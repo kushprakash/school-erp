@@ -403,27 +403,33 @@
         </div>
 
         <!-- Attendance Master Dropdown -->
-        <a href="#attendanceMasterSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.attendance.*') ? 'active' : '' }}">
+        <a href="#attendanceMasterSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.attendance.*') || Route::is('school.hr.attendance') ? 'active' : '' }}">
             <div class="d-flex align-items-center">
                 <i class="bi bi-calendar-check"></i>
                 <span>Attendance Master</span>
             </div>
             <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
         </a>
-        <div class="collapse {{ Route::is('school.attendance.*') ? 'show' : '' }}" id="attendanceMasterSubmenu">
+        <div class="collapse {{ Route::is('school.attendance.*') || Route::is('school.hr.attendance') ? 'show' : '' }}" id="attendanceMasterSubmenu">
             <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
                 <a href="{{ route('school.attendance.student') }}" class="menu-item {{ Route::is('school.attendance.student') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Student Attendance</span>
                 </a>
-                <a href="{{ route('school.attendance.teacher') }}" class="menu-item {{ Route::is('school.attendance.teacher') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                @php
+                    $branchId = session('school_user_branch_id') ?? 1;
+                    $academicsDept = \App\Models\Department::where('branch_id', $branchId)->where('name', 'Academics')->first();
+                    $academicsDeptId = $academicsDept ? $academicsDept->id : '';
+                @endphp
+                <a href="{{ route('school.hr.attendance', ['department_id' => $academicsDeptId]) }}" class="menu-item {{ Route::is('school.hr.attendance') && request('department_id') == $academicsDeptId ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Teacher Attendance</span>
                 </a>
-                <a href="{{ route('school.attendance.staff') }}" class="menu-item {{ Route::is('school.attendance.staff') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                <a href="{{ route('school.hr.attendance') }}" class="menu-item {{ Route::is('school.hr.attendance') && (!request()->has('department_id') || request('department_id') != $academicsDeptId) ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Staff Attendance</span>
                 </a>
+
                 <a href="{{ route('school.hostel.attendance') }}" class="menu-item {{ Route::is('school.hostel.attendance') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Hostel Attendance</span>

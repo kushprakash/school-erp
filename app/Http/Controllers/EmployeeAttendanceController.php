@@ -47,8 +47,9 @@ class EmployeeAttendanceController extends Controller
                 ->get();
         }
 
-        return view('school.hr.attendance', compact('departments', 'employees', 'deptId', 'date'));
+        return view('school.hr.attendance.index', compact('departments', 'employees', 'deptId', 'date'));
     }
+
 
     public function store(Request $request)
     {

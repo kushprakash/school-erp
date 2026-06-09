@@ -64,11 +64,7 @@
 
     <!-- Table -->
     <div class="col-12">
-        @if(session('success'))
-            <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3">
-                <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-            </div>
-        @endif
+
 
         <div class="card-modern p-0 overflow-hidden shadow-sm border-0 bg-white" style="border-radius: 12px;">
             <div class="table-responsive">

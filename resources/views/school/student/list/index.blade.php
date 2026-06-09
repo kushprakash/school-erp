@@ -18,14 +18,6 @@
       </div>
 
       <div class="card-body">
-
-        @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-          <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        @endif
-
         {{-- ── FILTER BAR (Class + Section only) ─────────── --}}
         <div class="filter-bar">
           <form method="GET" action="{{ route('school.student.list') }}" class="row g-2 align-items-end">

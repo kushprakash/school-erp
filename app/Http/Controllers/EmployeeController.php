@@ -109,10 +109,31 @@ class EmployeeController extends Controller
             $photoPath = null;
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/employees'), $filename);
-                $photoPath = 'uploads/employees/' . $filename;
+                $school = app('current_school');
+                $schoolCode = $school->school_code ?? 'school_' . $school->id;
+                
+                $branchId = $this->getBranchId();
+                $branch = \App\Models\Branch::find($branchId);
+                $branchCode = $branch ? $branch->code : 'branch_' . $branchId;
+                $folderPath = "schools/{$schoolCode}/branches/{$branchCode}/employees";
+
+                $bunnyService = new \App\Services\BunnyStorageService();
+                if ($bunnyService->isConfigured()) {
+                    $uploadResult = $bunnyService->upload($file, $folderPath);
+                    if ($uploadResult['success']) {
+                        $photoPath = $uploadResult['url'];
+                    } else {
+                        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $file->move(public_path('uploads/employees'), $filename);
+                        $photoPath = 'uploads/employees/' . $filename;
+                    }
+                } else {
+                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('uploads/employees'), $filename);
+                    $photoPath = 'uploads/employees/' . $filename;
+                }
             }
+
 
             Employee::create([
                 'branch_id' => $this->getBranchId(),
@@ -201,10 +222,40 @@ class EmployeeController extends Controller
             
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/employees'), $filename);
-                $photoPath = 'uploads/employees/' . $filename;
+                $school = app('current_school');
+                $schoolCode = $school->school_code ?? 'school_' . $school->id;
+                
+                $branchId = $employee->branch_id ?? $this->getBranchId();
+                $branch = \App\Models\Branch::find($branchId);
+                $branchCode = $branch ? $branch->code : 'branch_' . $branchId;
+                $folderPath = "schools/{$schoolCode}/branches/{$branchCode}/employees";
+
+                $bunnyService = new \App\Services\BunnyStorageService();
+                if ($bunnyService->isConfigured()) {
+                    $uploadResult = $bunnyService->upload($file, $folderPath);
+                    if ($uploadResult['success']) {
+                        // Delete old photo if it is on Bunny or local public
+                        if ($employee->photo) {
+                            $oldPath = $bunnyService->extractPath($employee->photo);
+                            if ($oldPath) {
+                                $bunnyService->delete($oldPath);
+                            } else if (file_exists(public_path($employee->photo))) {
+                                @unlink(public_path($employee->photo));
+                            }
+                        }
+                        $photoPath = $uploadResult['url'];
+                    } else {
+                        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $file->move(public_path('uploads/employees'), $filename);
+                        $photoPath = 'uploads/employees/' . $filename;
+                    }
+                } else {
+                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('uploads/employees'), $filename);
+                    $photoPath = 'uploads/employees/' . $filename;
+                }
             }
+
 
             $employee->update([
                 'user_id' => $request->user_id,
