@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -27,6 +28,31 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+
+        // Insert default departments and designations for existing branches
+        $branches = DB::table('branches')->get();
+        $defaultDepartments = ['Academics', 'Administration', 'Finance', 'Human Resource', 'Transport', 'Security'];
+        $defaultDesignations = ['Principal', 'Vice Principal', 'Teacher', 'Accountant', 'Receptionist', 'Driver', 'Librarian'];
+
+        foreach ($branches as $branch) {
+            foreach ($defaultDepartments as $deptName) {
+                DB::table('departments')->insert([
+                    'branch_id' => $branch->id,
+                    'name' => $deptName,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            foreach ($defaultDesignations as $desgName) {
+                DB::table('designations')->insert([
+                    'branch_id' => $branch->id,
+                    'name' => $desgName,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
 
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
