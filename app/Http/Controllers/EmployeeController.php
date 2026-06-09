@@ -135,8 +135,9 @@ class EmployeeController extends Controller
             ]);
 
             AuditLogController::log('employees', 'create', 'Registered new employee: ' . $request->name);
-            return redirect()->route('school.student.list')->with('success', 'Employee registered successfully.'); // Note: we'll route back to index
+            return redirect()->route('school.employees.index')->with('success', 'Employee registered successfully.');
         } catch (\Exception $e) {
+
             Log::error('Employee Register Error: ' . $e->getMessage());
             return back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
