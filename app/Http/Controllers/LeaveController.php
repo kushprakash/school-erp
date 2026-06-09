@@ -40,8 +40,9 @@ class LeaveController extends Controller
         $leaves = $query->latest()->get();
         $employees = Employee::where('branch_id', $branchId)->where('status', 'active')->get();
 
-        return view('school.hr.leaves', compact('leaves', 'employees'));
+        return view('school.hr.leaves.index', compact('leaves', 'employees'));
     }
+
 
     public function store(Request $request)
     {

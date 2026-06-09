@@ -41,8 +41,9 @@ class PayrollController extends Controller
             ->with('employee.designation', 'employee.department')
             ->get();
 
-        return view('school.hr.payroll', compact('payrolls', 'month', 'year'));
+        return view('school.hr.payroll.index', compact('payrolls', 'month', 'year'));
     }
+
 
     public function generate(Request $request)
     {
