@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class TenantDatabaseResolver
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $host = $request->getHost();
+        $isMasterPath = $request->is('master') || $request->is('master/*');
+
+        if ($isMasterPath) {
+            // Keep master database connection
+            return $next($request);
+        }
+
+        $school = null;
+
+        // 1. Fallback for testing/debugging via query param or session
+        if ($request->has('school_code')) {
+            $code = $request->query('school_code');
+            $school = \App\Models\School::where('school_code', $code)->first();
+            if ($school) {
+                session(['current_school_code' => $code]);
+            }
+        } elseif (session()->has('current_school_code')) {
+            $school = \App\Models\School::where('school_code', session('current_school_code'))->first();
+        }
+
+        // 2. Resolve via Domain / Subdomain if not resolved by testing fallback
+        if (!$school) {
+            $subdomain = null;
+            $hostParts = explode('.', $host);
+
+            // e.g., ps001.schoolwala.com or ps001.localhost
+            if (count($hostParts) > 1) {
+                $lastTwo = implode('.', array_slice($hostParts, -2));
+                if ($lastTwo === 'schoolwala.com' || $lastTwo === 'localhost') {
+                    $subdomain = $hostParts[0];
+                    if (in_array($subdomain, ['www', 'schoolwala', 'master'])) {
+                        $subdomain = null;
+                    }
+                }
+            }
+
+            if ($subdomain) {
+                $school = \App\Models\School::where('subdomain', $subdomain)->where('status', 'active')->first();
+            } else {
+                // Check custom domains mapping
+                $schoolDomain = \App\Models\SchoolDomain::where('domain', $host)->where('status', 'active')->first();
+                if ($schoolDomain) {
+                    $school = $schoolDomain->school;
+                } else {
+                    // Check direct custom domain field in schools table
+                    $school = \App\Models\School::where('custom_domain', $host)->where('status', 'active')->first();
+                }
+            }
+        }
+
+        // 3. Connect to Tenant Database if school is found
+        if ($school) {
+            // Update tenant database connection config on the fly
+            config([
+                'database.connections.tenant.host' => $school->database_host ?? '127.0.0.1',
+                'database.connections.tenant.port' => '3306',
+                'database.connections.tenant.database' => $school->database_name,
+                'database.connections.tenant.username' => $school->database_username ?? 'root',
+                'database.connections.tenant.password' => $school->database_password ?? '',
+            ]);
+
+            // Clear old instances and set connection as default
+            \Illuminate\Support\Facades\DB::purge('tenant');
+            \Illuminate\Support\Facades\DB::setDefaultConnection('tenant');
+
+            // Share current school instance globally
+            app()->instance('current_school', $school);
+            \Illuminate\Support\Facades\View::share('current_school', $school);
+        }
+
+        return $next($request);
+    }
+}

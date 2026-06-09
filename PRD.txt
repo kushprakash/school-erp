@@ -1,0 +1,795 @@
+Aapke latest requirement ke hisab se maine PRD ko update kiya hai. Is architecture me:
+
+* Super Admin → `schoolwala.com/master`
+* School Creation ke time alag database create hoga
+* School Domain Mapping hoga
+* Custom Domain (pathshala.com) support hoga
+* DNS CNAME schoolwala.com par point karega
+* School open hote hi uske database se logo, school name, theme load hoga
+* School install ke time migration + seed data + dynamic school_id injection support hoga
+
+# SCHOOLWALA ERP SAAS
+
+## Product Requirement Document (PRD)
+
+# 1. Project Overview
+
+SchoolWala ek Multi-Tenant SaaS School ERP System hoga.
+
+Har School ke liye:
+
+* Separate Database
+* Separate Branding
+* Separate Domain
+* Separate Users
+* Separate Branches
+* Separate Backup
+
+Provide kiya jayega.
+
+System Laravel 12 par build hoga.
+
+---
+
+# 2. URL Architecture
+
+## Master Portal
+
+URL:
+
+schoolwala.com/master
+
+Purpose:
+
+* Super Admin Login
+* School Management
+* Subscription Management
+* Billing
+* Reports
+* Support
+
+---
+
+## Public Login Portal
+
+URL:
+
+schoolwala.com
+
+Features:
+
+* School Login
+* School Code Login
+* School Search
+* Forgot Password
+
+---
+
+## School Custom Domain
+
+Example:
+
+pathshala.com
+
+DNS:
+
+CNAME
+
+pathshala.com
+→ schoolwala.com
+
+When User Opens:
+
+[https://pathshala.com](https://pathshala.com)
+
+System Will:
+
+1. Detect Current Domain
+2. Search Domain in Master DB
+3. Find School
+4. Connect School Database
+5. Load School Settings
+6. Load School Logo
+7. Load School Name
+8. Show School Login Page
+
+---
+
+# 3. Master Database
+
+Database Name:
+
+master_db
+
+---
+
+## schools
+
+id
+
+school_code
+
+school_name
+
+owner_name
+
+mobile
+
+email
+
+logo
+
+favicon
+
+theme_color
+
+database_name
+
+database_host
+
+database_username
+
+database_password
+
+subdomain
+
+custom_domain
+
+status
+
+plan_id
+
+created_at
+
+updated_at
+
+---
+
+## school_domains
+
+id
+
+school_id
+
+domain
+
+is_primary
+
+status
+
+created_at
+
+---
+
+## plans
+
+id
+
+name
+
+price
+
+max_students
+
+max_branches
+
+max_users
+
+features_json
+
+status
+
+---
+
+## subscriptions
+
+id
+
+school_id
+
+plan_id
+
+amount
+
+start_date
+
+end_date
+
+status
+
+---
+
+## super_admins
+
+id
+
+name
+
+email
+
+password
+
+role
+
+status
+
+---
+
+## school_statistics
+
+id
+
+school_id
+
+students
+
+teachers
+
+branches
+
+fee_collection
+
+last_sync
+
+---
+
+# 4. School Creation Process
+
+Super Admin
+
+↓
+
+Create School
+
+↓
+
+Enter:
+
+School Code
+
+School Name
+
+Owner Name
+
+Mobile
+
+Email
+
+Custom Domain
+
+Subdomain
+
+Plan
+
+↓
+
+System Generates Database
+
+Example:
+
+school_ps001
+
+↓
+
+Insert School Record
+
+↓
+
+Run Migration
+
+↓
+
+Run Seeder
+
+↓
+
+Create Default Branch
+
+↓
+
+Create School Admin
+
+↓
+
+Create Permissions
+
+↓
+
+Activate School
+
+---
+
+# 5. Dynamic School Installation
+
+When School Created
+
+System Executes
+
+1. Create Database
+
+CREATE DATABASE school_ps001
+
+2. Configure Tenant Connection
+
+3. Run Migrations
+
+4. Run Seeders
+
+5. Create Default Branch
+
+6. Create School Admin
+
+7. Insert School Settings
+
+8. Insert Branding Data
+
+---
+
+# 6. Dynamic school_id Injection
+
+Some seeded tables may require school_id.
+
+Example:
+
+templates
+
+sms_templates
+
+email_templates
+
+notification_templates
+
+settings
+
+During Installation
+
+Current School ID:
+
+25
+
+Seeder Automatically Inserts
+
+school_id = 25
+
+Example:
+
+Template
+
+school_id = 25
+
+title = Admission Template
+
+This value will be injected dynamically during school installation.
+
+---
+
+# 7. School Database Structure
+
+Example:
+
+school_ps001
+
+---
+
+## branches
+
+id
+
+name
+
+code
+
+address
+
+mobile
+
+email
+
+status
+
+created_at
+
+---
+
+## users
+
+id
+
+branch_id
+
+role_id
+
+name
+
+mobile
+
+email
+
+password
+
+status
+
+created_at
+
+---
+
+## roles
+
+id
+
+name
+
+status
+
+---
+
+## permissions
+
+id
+
+name
+
+group_name
+
+---
+
+## students
+
+id
+
+branch_id
+
+admission_no
+
+roll_no
+
+name
+
+father_name
+
+mother_name
+
+mobile
+
+photo
+
+status
+
+created_at
+
+---
+
+## teachers
+
+id
+
+branch_id
+
+employee_code
+
+name
+
+mobile
+
+email
+
+status
+
+created_at
+
+---
+
+## attendance
+
+id
+
+branch_id
+
+student_id
+
+attendance_date
+
+status
+
+created_at
+
+---
+
+## fee_heads
+
+id
+
+branch_id
+
+name
+
+amount
+
+status
+
+---
+
+## fee_collections
+
+id
+
+branch_id
+
+student_id
+
+amount
+
+payment_mode
+
+receipt_no
+
+created_at
+
+---
+
+## exams
+
+id
+
+branch_id
+
+name
+
+exam_date
+
+status
+
+---
+
+## marks
+
+id
+
+branch_id
+
+student_id
+
+subject_id
+
+exam_id
+
+marks
+
+---
+
+## homeworks
+
+id
+
+branch_id
+
+class_id
+
+section_id
+
+subject_id
+
+title
+
+description
+
+---
+
+## notices
+
+id
+
+branch_id
+
+title
+
+description
+
+---
+
+## settings
+
+id
+
+school_id
+
+key_name
+
+key_value
+
+---
+
+# 8. White Label Branding
+
+Each School Can Set
+
+School Name
+
+Logo
+
+Favicon
+
+Theme Color
+
+Email Settings
+
+SMS Settings
+
+WhatsApp Settings
+
+Invoice Prefix
+
+Receipt Prefix
+
+Certificate Templates
+
+---
+
+# 9. Domain Resolution Flow
+
+Visitor Opens
+
+pathshala.com
+
+↓
+
+Laravel Middleware
+
+↓
+
+Read Current Host
+
+↓
+
+Search school_domains Table
+
+↓
+
+Get School
+
+↓
+
+Load Database Credentials
+
+↓
+
+Connect Tenant Database
+
+↓
+
+Load School Settings
+
+↓
+
+Show School ERP
+
+---
+
+# 10. Branch Management
+
+School Admin Can:
+
+Create Branch
+
+Edit Branch
+
+Disable Branch
+
+Assign Branch Admin
+
+Transfer Students
+
+Transfer Teachers
+
+---
+
+# 11. User Roles
+
+School Admin
+
+Principal
+
+Branch Admin
+
+Teacher
+
+Receptionist
+
+Accountant
+
+Librarian
+
+Transport Manager
+
+Hostel Manager
+
+Parent
+
+Student
+
+Custom Role
+
+---
+
+# 12. Reporting
+
+School Admin
+
+Total Students
+
+Total Teachers
+
+Branch Wise Reports
+
+Fee Reports
+
+Attendance Reports
+
+Exam Reports
+
+---
+
+Super Admin
+
+Total Schools
+
+Total Revenue
+
+Plan Reports
+
+Subscription Reports
+
+School Growth Reports
+
+---
+
+# 13. Backup System
+
+Per School Database Backup
+
+Manual Backup
+
+Scheduled Backup
+
+One Click Restore
+
+Without Affecting Other Schools
+
+---
+
+# 14. Technology Stack
+
+Framework:
+Laravel 12
+
+Database:
+MySQL
+
+Multi-Tenancy:
+Stancl Tenancy
+
+Roles:
+Spatie Permission
+
+Queue:
+Laravel Queue
+
+Cache:
+Redis
+
+Storage:
+AWS S3 / MinIO
+
+Server:
+Ubuntu + Nginx
+
+SSL:
+Let's Encrypt
+
+Frontend:
+Laravel Blade + Bootstrap 5
+
+Authentication:
+Laravel Sanctum / Session Auth
+
+**Ek architecture change recommend karunga:** agar har school ka alag database hai, to tenant database ki transactional tables me `school_id` mat rakhiye. Sirf `branch_id` rakhiye. `school_id` sirf master database aur un seed/settings tables me rakhiye jahan cross-tenant reference ki actual zarurat ho. Isse design clean aur scalable rahega.

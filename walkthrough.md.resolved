@@ -1,0 +1,77 @@
+# Multi-Tenant SaaS School ERP Implementation Walkthrough
+
+This document outlines the architecture, database configurations, routing mechanisms, and testing procedures implemented for the Multi-Tenant School ERP system.
+
+---
+
+## 1. System Architecture
+
+The project employs a **database-per-tenant isolation model** to separate master billing and tenant data.
+
+```mermaid
+graph TD
+    User([HTTP Request]) --> Resolver[TenantDatabaseResolver Middleware]
+    Resolver --> CheckMaster{Is Master Portal?}
+    CheckMaster -- Yes --> ConnectMaster[Connect to 'mysql' master_db]
+    CheckMaster -- No --> ResolveSchool[Lookup Domain / Subdomain / testing school_code]
+    ResolveSchool --> ConnectTenant[Update 'tenant' connection settings & Set Default]
+    ConnectMaster --> MasterController[Master Controller - Manage Schools / Plans]
+    ConnectTenant --> SchoolController[School Controller - ERP Modules]
+    SchoolController --> Sync[Sync Stats back to Master DB]
+```
+
+### Database Connections (`config/database.php`)
+- **`mysql`**: Connects to the main `master_db`. Models `School`, `SchoolDomain`, `Plan`, `Subscription`, `SuperAdmin`, and `SchoolStatistic` explicitly declare `protected $connection = 'mysql'`.
+- **`tenant`**: Resolved dynamically during runtime. Tenant-specific models inherit from a base `TenantModel` class, which declares `protected $connection = 'tenant'`.
+
+---
+
+## 2. Dynamic Installation Pipeline
+
+When a new school is created inside the SaaS Master Portal, the system runs the following installation pipeline in `MasterController.php`:
+
+1. **Database Creation**: Runs `CREATE DATABASE school_{code}` dynamically.
+2. **Master Registration**: Creates `School`, `SchoolDomain`, and initial `Subscription` records.
+3. **Database Migration**: Fires `Artisan::call('migrate', ['--path' => 'database/migrations/tenant'])` targeting the newly created database on connection `tenant`.
+4. **Database Seeding**: Dynamic `school_id` is injected into config `tenant.current_school_id`, and `TenantDatabaseSeeder` is executed to load default roles, permissions, and templates.
+5. **Default Branch & User Deployment**: Creates the first school branch and registers the administrator credentials in the tenant tables.
+6. **Statistics Cache Initialization**: Inserts a blank row into `school_statistics` inside the master database.
+
+---
+
+## 3. White-Labeling & Customization
+
+- **URL Mapping**: Supports both `.schoolwala.com` subdomains and custom apex domains (e.g. `pathshala.com`).
+- **Dynamic CSS Theme Injection**: Blade templates utilize the active school's primary color (stored in `theme_color`) via CSS variables, instantly styling sidebars, menus, and actions.
+- **Dynamic Config Storage**: Prefixes, email/SMS templates, and headers are loaded from the tenant database settings key-value store.
+- **Live Statistics Sync**: A listener model triggers synchronization of branch, student, teacher, and fee totals to the master database's cache on every mutation, enabling dashboard analytics.
+
+---
+
+## 4. Key Files Created & Modified
+
+### Database Schemas
+- Master Tables: [0001_01_01_000000_create_users_table.php](file:///e:/xampp/htdocs/school-erp/database/migrations/0001_01_01_000000_create_users_table.php), [2026_06_04_051008_create_plans_table.php](file:///e:/xampp/htdocs/school-erp/database/migrations/2026_06_04_051008_create_plans_table.php), [2026_06_04_051009_create_schools_table.php](file:///e:/xampp/htdocs/school-erp/database/migrations/2026_06_04_051009_create_schools_table.php)
+- Tenant Tables: Located under `database/migrations/tenant/`
+
+### Controllers & Middleware
+- [TenantDatabaseResolver.php](file:///e:/xampp/htdocs/school-erp/app/Http/Middleware/TenantDatabaseResolver.php): The core middleware that switches databases and resolves tenant branding.
+- [MasterController.php](file:///e:/xampp/htdocs/school-erp/app/Http/Controllers/MasterController.php): Controls super admin login, reports, and the installation pipeline.
+- [SchoolController.php](file:///e:/xampp/htdocs/school-erp/app/Http/Controllers/SchoolController.php): Handles tenant operations (students, teachers, fees, attendance, white-labeled settings, and manual database backup exports).
+
+### Views
+- Public Search Landing Page: [public.blade.php](file:///e:/xampp/htdocs/school-erp/resources/views/school/public.blade.php)
+- Master Dashboard: [dashboard.blade.php](file:///e:/xampp/htdocs/school-erp/resources/views/master/dashboard.blade.php)
+- School ERP Dashboard: [dashboard.blade.php](file:///e:/xampp/htdocs/school-erp/resources/views/school/dashboard.blade.php)
+- White-label Config & Backups: [settings.blade.php](file:///e:/xampp/htdocs/school-erp/resources/views/school/settings.blade.php)
+
+---
+
+## 5. Testing & Verification
+
+For quick development and testing:
+1. **Unified Base URL (`http://127.0.0.1:8000/`)**:
+   - If accessed directly (with no subdomain or code query param), it dynamically detects that no tenant is resolved and renders the **Public Search & Selector Portal**.
+   - If a GET query parameter is appended (e.g. `http://127.0.0.1:8000/?school_code=GP001`), the resolver middleware sets up the database connection and serves that school's custom-branded login page directly on the base URL.
+2. **Subdomain Resolution**: Accessing `http://{school_subdomain}.localhost:8000/` resolves the school database automatically and serves the branded login screen.
+3. **Database Backup**: Log in to a school's ERP dashboard, navigate to **Branding & Settings**, and click **Backup Now** to export the entire isolated tenant database as an SQL dump.
