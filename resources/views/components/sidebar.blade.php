@@ -486,6 +486,117 @@
             </div>
         </div>
 
+        <!-- Library Management Dropdown -->
+        <a href="#libraryManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.library.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-book-half"></i>
+                <span>Library Master</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.library.*') ? 'show' : '' }}" id="libraryManagementSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.library.books') }}" class="menu-item {{ Route::is('school.library.books') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Book Master</span>
+                </a>
+                <a href="{{ route('school.library.issues') }}" class="menu-item {{ Route::is('school.library.issues') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Issue Book</span>
+                </a>
+                <a href="{{ route('school.library.returns') }}" class="menu-item {{ Route::is('school.library.returns') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Return Book</span>
+                </a>
+                <a href="{{ route('school.library.fines') }}" class="menu-item {{ Route::is('school.library.fines') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fine Management</span>
+                </a>
+                <a href="{{ route('school.library.reports') }}" class="menu-item {{ Route::is('school.library.reports') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Certificate Management Dropdown -->
+        <a href="#certificateManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.certificates.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-award"></i>
+                <span>Certificate Master</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.certificates.*') ? 'show' : '' }}" id="certificateManagementSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.certificates.issue_form', 'bonafide') }}" class="menu-item {{ request()->is('school/certificates/issue/bonafide') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Bonafide Certificate</span>
+                </a>
+                <a href="{{ route('school.certificates.issue_form', 'character') }}" class="menu-item {{ request()->is('school/certificates/issue/character') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Character Certificate</span>
+                </a>
+                <a href="{{ route('school.certificates.issue_form', 'transfer') }}" class="menu-item {{ request()->is('school/certificates/issue/transfer') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Transfer Certificate</span>
+                </a>
+                <a href="{{ route('school.certificates.issue_form', 'migration') }}" class="menu-item {{ request()->is('school/certificates/issue/migration') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Migration Certificate</span>
+                </a>
+                <a href="{{ route('school.certificates.issue_form', 'custom') }}" class="menu-item {{ request()->is('school/certificates/issue/custom') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Custom Certificate</span>
+                </a>
+                <a href="{{ route('school.certificates.templates') }}" class="menu-item {{ Route::is('school.certificates.templates') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Template Manager</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ID Card Management Dropdown -->
+        <a href="#idCardManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.id_cards.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-person-badge"></i>
+                <span>ID Card Master</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.id_cards.*') ? 'show' : '' }}" id="idCardManagementSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.id_cards.settings') }}" class="menu-item {{ Route::is('school.id_cards.settings') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>ID Card Settings</span>
+                </a>
+                <a href="{{ route('school.id_cards.student') }}" class="menu-item {{ Route::is('school.id_cards.student') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Student ID Card</span>
+                </a>
+                <a href="{{ route('school.id_cards.staff') }}" class="menu-item {{ Route::is('school.id_cards.staff') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Staff ID Card</span>
+                </a>
+                <a href="{{ route('school.id_cards.qrcode') }}" class="menu-item {{ Route::is('school.id_cards.qrcode') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>QR Code Generator</span>
+                </a>
+                <a href="{{ route('school.id_cards.barcode') }}" class="menu-item {{ Route::is('school.id_cards.barcode') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Barcode Generator</span>
+                </a>
+                <a href="{{ route('school.id_cards.bulk') }}" class="menu-item {{ Route::is('school.id_cards.bulk') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Bulk Print Card</span>
+                </a>
+                <a href="{{ route('school.id_cards.templates') }}" class="menu-item {{ Route::is('school.id_cards.templates') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Template Manager</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Video Class Management Dropdown -->
         <a href="#videoManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.video.*') ? 'active' : '' }}">
             <div class="d-flex align-items-center">
@@ -635,6 +746,80 @@
                 <a href="{{ route('school.hr.reports') }}" class="menu-item {{ Route::is('school.hr.reports') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>HR Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Office Expense Dropdown -->
+        <a href="#expenseManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.expense.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-wallet2"></i>
+                <span>Office Expense</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.expense.*') ? 'show' : '' }}" id="expenseManagementSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.expense.categories') }}" class="menu-item {{ Route::is('school.expense.categories') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Expense Category</span>
+                </a>
+                <a href="{{ route('school.expense.entries') }}" class="menu-item {{ Route::is('school.expense.entries') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Expense Entry</span>
+                </a>
+                <a href="{{ route('school.expense.vendors') }}" class="menu-item {{ Route::is('school.expense.vendors') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Vendor Master</span>
+                </a>
+                <a href="{{ route('school.expense.approvals') }}" class="menu-item {{ Route::is('school.expense.approvals') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Expense Approval</span>
+                </a>
+                <a href="{{ route('school.expense.reports') }}" class="menu-item {{ Route::is('school.expense.reports') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Inventory Management Dropdown -->
+        <a href="#inventoryManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.inventory.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-box-seam"></i>
+                <span>Inventory Master</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.inventory.*') ? 'show' : '' }}" id="inventoryManagementSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.inventory.items') }}" class="menu-item {{ Route::is('school.inventory.items') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Item Master</span>
+                </a>
+                <a href="{{ route('school.inventory.categories') }}" class="menu-item {{ Route::is('school.inventory.categories') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Category Master</span>
+                </a>
+                <a href="{{ route('school.inventory.purchases') }}" class="menu-item {{ Route::is('school.inventory.purchases') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Purchase Entry</span>
+                </a>
+                <a href="{{ route('school.inventory.stock_in') }}" class="menu-item {{ Route::is('school.inventory.stock_in') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Stock In</span>
+                </a>
+                <a href="{{ route('school.inventory.stock_out') }}" class="menu-item {{ Route::is('school.inventory.stock_out') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Stock Out</span>
+                </a>
+                <a href="{{ route('school.inventory.vendors') }}" class="menu-item {{ Route::is('school.inventory.vendors') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Vendor Master</span>
+                </a>
+                <a href="{{ route('school.inventory.reports') }}" class="menu-item {{ Route::is('school.inventory.reports') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Reports</span>
                 </a>
             </div>
         </div>

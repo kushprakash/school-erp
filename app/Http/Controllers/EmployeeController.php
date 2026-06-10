@@ -428,7 +428,7 @@ class EmployeeController extends Controller
             ->take(12)
             ->get();
 
-        return view('school.hr.reports', compact(
+        return view('school.hr.reports.index', compact(
             'totalEmployees', 'activeEmployees', 'suspendedEmployees', 'resignedEmployees', 
             'departmentBreakdown', 'monthlyExpenditure'
         ));

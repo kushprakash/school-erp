@@ -27,6 +27,11 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeAttendanceController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\IdCardController;
 
 // 1. Public Portal & School Tenant Login
 Route::get('/', [SchoolController::class, 'showLogin'])->name('school.login');
@@ -576,6 +581,136 @@ Route::prefix('school')->group(function () {
 
         // Reports
         Route::get('/reports', [EmployeeController::class, 'reports'])->name('school.hr.reports');
+    });
+
+    // Office Expense Module
+    Route::prefix('expense')->group(function () {
+        // Categories
+        Route::get('/categories', [ExpenseController::class, 'categories'])->name('school.expense.categories');
+        Route::post('/categories', [ExpenseController::class, 'storeCategory'])->name('school.expense.categories.store');
+        Route::post('/categories/update/{id}', [ExpenseController::class, 'updateCategory'])->name('school.expense.categories.update');
+        Route::delete('/categories/delete/{id}', [ExpenseController::class, 'deleteCategory'])->name('school.expense.categories.delete');
+
+        // Vendors
+        Route::get('/vendors', [ExpenseController::class, 'vendors'])->name('school.expense.vendors');
+        Route::post('/vendors', [ExpenseController::class, 'storeVendor'])->name('school.expense.vendors.store');
+        Route::post('/vendors/update/{id}', [ExpenseController::class, 'updateVendor'])->name('school.expense.vendors.update');
+        Route::delete('/vendors/delete/{id}', [ExpenseController::class, 'deleteVendor'])->name('school.expense.vendors.delete');
+
+        // Expense Entries
+        Route::get('/entries', [ExpenseController::class, 'entries'])->name('school.expense.entries');
+        Route::post('/entries', [ExpenseController::class, 'storeEntry'])->name('school.expense.entries.store');
+        Route::post('/entries/update/{id}', [ExpenseController::class, 'updateEntry'])->name('school.expense.entries.update');
+        Route::delete('/entries/delete/{id}', [ExpenseController::class, 'deleteEntry'])->name('school.expense.entries.delete');
+
+        // Approvals
+        Route::get('/approvals', [ExpenseController::class, 'approvals'])->name('school.expense.approvals');
+        Route::post('/approvals/process/{id}', [ExpenseController::class, 'processApproval'])->name('school.expense.approvals.process');
+
+        // Reports
+        Route::get('/reports', [ExpenseController::class, 'reports'])->name('school.expense.reports');
+    });
+
+    // Inventory Management Module
+    Route::prefix('inventory')->group(function () {
+        // Categories
+        Route::get('/categories', [InventoryController::class, 'categories'])->name('school.inventory.categories');
+        Route::post('/categories', [InventoryController::class, 'storeCategory'])->name('school.inventory.categories.store');
+        Route::post('/categories/update/{id}', [InventoryController::class, 'updateCategory'])->name('school.inventory.categories.update');
+        Route::delete('/categories/delete/{id}', [InventoryController::class, 'deleteCategory'])->name('school.inventory.categories.delete');
+
+        // Items
+        Route::get('/items', [InventoryController::class, 'items'])->name('school.inventory.items');
+        Route::post('/items', [InventoryController::class, 'storeItem'])->name('school.inventory.items.store');
+        Route::post('/items/update/{id}', [InventoryController::class, 'updateItem'])->name('school.inventory.items.update');
+        Route::delete('/items/delete/{id}', [InventoryController::class, 'deleteItem'])->name('school.inventory.items.delete');
+
+        // Vendors
+        Route::get('/vendors', [InventoryController::class, 'vendors'])->name('school.inventory.vendors');
+        Route::post('/vendors', [InventoryController::class, 'storeVendor'])->name('school.inventory.vendors.store');
+        Route::post('/vendors/update/{id}', [InventoryController::class, 'updateVendor'])->name('school.inventory.vendors.update');
+        Route::delete('/vendors/delete/{id}', [InventoryController::class, 'deleteVendor'])->name('school.inventory.vendors.delete');
+
+        // Purchase Entries
+        Route::get('/purchases', [InventoryController::class, 'purchases'])->name('school.inventory.purchases');
+        Route::post('/purchases', [InventoryController::class, 'storePurchase'])->name('school.inventory.purchases.store');
+        Route::post('/purchases/update/{id}', [InventoryController::class, 'updatePurchase'])->name('school.inventory.purchases.update');
+        Route::delete('/purchases/delete/{id}', [InventoryController::class, 'deletePurchase'])->name('school.inventory.purchases.delete');
+
+        // Stock In
+        Route::get('/stock-in', [InventoryController::class, 'stockIn'])->name('school.inventory.stock_in');
+        Route::post('/stock-in', [InventoryController::class, 'storeStockIn'])->name('school.inventory.stock_in.store');
+        Route::delete('/stock-in/delete/{id}', [InventoryController::class, 'deleteStockIn'])->name('school.inventory.stock_in.delete');
+
+        // Stock Out
+        Route::get('/stock-out', [InventoryController::class, 'stockOut'])->name('school.inventory.stock_out');
+        Route::post('/stock-out', [InventoryController::class, 'storeStockOut'])->name('school.inventory.stock_out.store');
+        Route::delete('/stock-out/delete/{id}', [InventoryController::class, 'deleteStockOut'])->name('school.inventory.stock_out.delete');
+
+        // Reports
+        Route::get('/reports', [InventoryController::class, 'reports'])->name('school.inventory.reports');
+    });
+
+    // Library Management Module
+    Route::prefix('library')->group(function () {
+        // Books
+        Route::get('/books', [LibraryController::class, 'books'])->name('school.library.books');
+        Route::post('/books', [LibraryController::class, 'storeBook'])->name('school.library.books.store');
+        Route::post('/books/update/{id}', [LibraryController::class, 'updateBook'])->name('school.library.books.update');
+        Route::delete('/books/delete/{id}', [LibraryController::class, 'deleteBook'])->name('school.library.books.delete');
+
+        // Issues & Returns
+        Route::get('/issues', [LibraryController::class, 'issueList'])->name('school.library.issues');
+        Route::post('/issues', [LibraryController::class, 'storeIssue'])->name('school.library.issues.store');
+        Route::get('/returns', [LibraryController::class, 'returnList'])->name('school.library.returns');
+        Route::post('/returns', [LibraryController::class, 'storeReturn'])->name('school.library.returns.store');
+
+        // Fines
+        Route::get('/fines', [LibraryController::class, 'fines'])->name('school.library.fines');
+        Route::post('/fines/pay/{id}', [LibraryController::class, 'payFine'])->name('school.library.fines.pay');
+
+        // Reports
+        Route::get('/reports', [LibraryController::class, 'reports'])->name('school.library.reports');
+    });
+
+    // Certificate Management Module
+    Route::prefix('certificates')->group(function () {
+        Route::get('/templates', [CertificateController::class, 'templates'])->name('school.certificates.templates');
+        Route::post('/templates', [CertificateController::class, 'storeTemplate'])->name('school.certificates.templates.store');
+        Route::post('/templates/update/{id}', [CertificateController::class, 'updateTemplate'])->name('school.certificates.templates.update');
+        Route::delete('/templates/delete/{id}', [CertificateController::class, 'deleteTemplate'])->name('school.certificates.templates.delete');
+
+        Route::get('/issue/{type?}', [CertificateController::class, 'issueForm'])->name('school.certificates.issue_form');
+        Route::post('/issue', [CertificateController::class, 'issue'])->name('school.certificates.issue');
+        Route::post('/preview', [CertificateController::class, 'compilePreview'])->name('school.certificates.preview');
+        Route::get('/print/{id}', [CertificateController::class, 'print'])->name('school.certificates.print');
+    });
+
+    // ID Card Management Module
+    Route::prefix('id-cards')->group(function () {
+        Route::get('/settings', [IdCardController::class, 'settings'])->name('school.id_cards.settings');
+        Route::post('/settings', [IdCardController::class, 'saveSettings'])->name('school.id_cards.settings.save');
+
+        Route::get('/templates', [IdCardController::class, 'templates'])->name('school.id_cards.templates');
+        Route::post('/templates', [IdCardController::class, 'storeTemplate'])->name('school.id_cards.templates.store');
+        Route::post('/templates/update/{id}', [IdCardController::class, 'updateTemplate'])->name('school.id_cards.templates.update');
+        Route::delete('/templates/delete/{id}', [IdCardController::class, 'deleteTemplate'])->name('school.id_cards.templates.delete');
+
+        Route::get('/student', [IdCardController::class, 'studentCard'])->name('school.id_cards.student');
+        Route::post('/student', [IdCardController::class, 'issueStudentCard'])->name('school.id_cards.student.issue');
+
+        Route::get('/staff', [IdCardController::class, 'staffCard'])->name('school.id_cards.staff');
+        Route::post('/staff', [IdCardController::class, 'issueStaffCard'])->name('school.id_cards.staff.issue');
+
+        Route::get('/qr-code', [IdCardController::class, 'qrCode'])->name('school.id_cards.qrcode');
+        Route::get('/barcode', [IdCardController::class, 'barcode'])->name('school.id_cards.barcode');
+
+        Route::get('/bulk', [IdCardController::class, 'bulkPrint'])->name('school.id_cards.bulk');
+        Route::post('/print-bulk', [IdCardController::class, 'printBulk'])->name('school.id_cards.print_bulk');
+        Route::get('/print/{id}', [IdCardController::class, 'printCard'])->name('school.id_cards.print');
+        
+        Route::get('/print-student/{id}', [IdCardController::class, 'printStudentCard'])->name('school.id_cards.print_student');
+        Route::get('/print-staff/{id}', [IdCardController::class, 'printStaffCard'])->name('school.id_cards.print_staff');
     });
 
     // Ajax Routes

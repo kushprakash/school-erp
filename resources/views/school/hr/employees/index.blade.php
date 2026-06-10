@@ -106,7 +106,7 @@
                                     <div class="text-dark small"><i class="bi bi-envelope me-1 text-muted"></i>{{ $emp->email ?: '-' }}</div>
                                     <div class="text-secondary small"><i class="bi bi-telephone me-1 text-muted"></i>{{ $emp->mobile ?: '-' }}</div>
                                 </td>
-                                <td class="fw-bold text-dark">${{ number_format($emp->basic_salary, 2) }}</td>
+                                <td class="fw-bold text-dark">₹{{ number_format($emp->basic_salary, 2) }}</td>
                                 <td>
                                     @if($emp->status === 'active')
                                         <span class="badge bg-success">Active</span>

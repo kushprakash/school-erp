@@ -96,7 +96,7 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label text-muted small fw-bold">BASIC MONTHLY SALARY ($) <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">BASIC MONTHLY SALARY (₹) <span class="text-danger">*</span></label>
                         <input type="number" name="basic_salary" class="form-control form-control-modern" step="0.01" value="{{ old('basic_salary', '0.00') }}" required>
                     </div>
                     <div class="col-md-8">

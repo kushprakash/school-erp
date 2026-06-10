@@ -82,7 +82,7 @@
                             <tr>
                                 <td class="ps-4 fw-bold text-dark">{{ $fh->name }}</td>
                                 <td>{{ $fh->branch->name ?? '-' }}</td>
-                                <td><strong class="text-primary">${{ number_format($fh->amount, 2) }}</strong></td>
+                                <td><strong class="text-primary">₹{{ number_format($fh->amount, 2) }}</strong></td>
                                 <td><span class="badge badge-modern bg-success-subtle text-success">Active</span></td>
                             </tr>
                         @empty
@@ -120,7 +120,7 @@
                                     <small class="text-muted">Branch: {{ $col->branch->name ?? '-' }}</small>
                                 </td>
                                 <td><span class="badge bg-light text-secondary border px-2.5 py-1 rounded-pill">{{ strtoupper($col->payment_mode) }}</span></td>
-                                <td><strong class="text-success">${{ number_format($col->amount, 2) }}</strong></td>
+                                <td><strong class="text-success">₹{{ number_format($col->amount, 2) }}</strong></td>
                                 <td class="small text-muted">{{ $col->created_at->format('d M, Y H:i') }}</td>
                             </tr>
                         @empty

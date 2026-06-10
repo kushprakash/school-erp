@@ -192,25 +192,25 @@
             <thead>
                 <tr>
                     <th>Salary Component</th>
-                    <th style="text-align: right;">Amount ($)</th>
+                    <th style="text-align: right;">Amount (₹)</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td>Basic Salary</td>
-                    <td class="amount">${{ number_format($payroll->basic_salary, 2) }}</td>
+                    <td class="amount">₹{{ number_format($payroll->basic_salary, 2) }}</td>
                 </tr>
                 <tr>
                     <td>Allowances (HRA, DA, Special)</td>
-                    <td class="amount text-success">+${{ number_format($payroll->allowances, 2) }}</td>
+                    <td class="amount text-success">+₹{{ number_format($payroll->allowances, 2) }}</td>
                 </tr>
                 <tr>
                     <td>Deductions (Tax, PF, LWP)</td>
-                    <td class="amount text-danger">-${{ number_format($payroll->deductions, 2) }}</td>
+                    <td class="amount text-danger">-₹{{ number_format($payroll->deductions, 2) }}</td>
                 </tr>
                 <tr class="total-row">
                     <td>Net Salary Disbursed</td>
-                    <td class="amount">${{ number_format($payroll->net_salary, 2) }}</td>
+                    <td class="amount">₹{{ number_format($payroll->net_salary, 2) }}</td>
                 </tr>
             </tbody>
         </table>

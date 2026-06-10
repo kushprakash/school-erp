@@ -31,10 +31,10 @@
             <div class="card-stat d-flex align-items-center justify-content-between">
                 <div>
                     <h6 class="text-muted fw-bold mb-1">ANNUAL REVENUE</h6>
-                    <h2 class="fw-bold mb-0">${{ number_format($totalRevenue, 2) }}</h2>
+                    <h2 class="fw-bold mb-0">₹{{ number_format($totalRevenue, 2) }}</h2>
                 </div>
                 <div class="icon-box bg-warning-subtle text-warning">
-                    <i class="fa-solid fa-dollar-sign"></i>
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
                 </div>
             </div>
         </div>
@@ -118,7 +118,7 @@
                                         </div>
                                         <div>
                                             <small class="text-muted d-block">Revenue</small>
-                                            <strong class="text-success">${{ number_format($school->statistics->fee_collection ?? 0, 2) }}</strong>
+                                            <strong class="text-success">₹{{ number_format($school->statistics->fee_collection ?? 0, 2) }}</strong>
                                         </div>
                                     </div>
                                     @if(isset($school->statistics->last_sync))
@@ -189,7 +189,7 @@
                             <label class="form-label text-muted small fw-bold">PLAN / PRICING TIER</label>
                             <select name="plan_id" class="form-select" required>
                                 @foreach($plans as $plan)
-                                    <option value="{{ $plan->id }}">{{ $plan->name }} - ${{ $plan->price }}/mo (Max students: {{ $plan->max_students }})</option>
+                                    <option value="{{ $plan->id }}">{{ $plan->name }} - ₹{{ $plan->price }}/mo (Max students: {{ $plan->max_students }})</option>
                                 @endforeach
                             </select>
                         </div>

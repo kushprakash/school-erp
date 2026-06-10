@@ -12,19 +12,7 @@
         </div>
     </div>
 
-    <!-- Alert Messages -->
-    <div class="col-12">
-        @if(session('success'))
-            <div class="alert alert-success border-0 shadow-sm rounded-3 mb-0">
-                <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-0">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-            </div>
-        @endif
-    </div>
+  
 
     <!-- Payroll Generation & Month Selection -->
     <div class="col-12">
@@ -84,10 +72,10 @@
                                         <div class="fw-bold text-dark">{{ $pay->employee->name }}</div>
                                         <div class="text-secondary small">{{ $pay->employee->employee_code }} | {{ $pay->employee->designation->name ?? '' }}</div>
                                     </td>
-                                    <td class="text-dark fw-semibold">${{ number_format($pay->basic_salary, 2) }}</td>
-                                    <td class="text-success">+${{ number_format($pay->allowances, 2) }}</td>
-                                    <td class="text-danger">-${{ number_format($pay->deductions, 2) }}</td>
-                                    <td class="text-dark fw-bold">${{ number_format($pay->net_salary, 2) }}</td>
+                                    <td class="text-dark fw-semibold">₹{{ number_format($pay->basic_salary, 2) }}</td>
+                                    <td class="text-success">+₹{{ number_format($pay->allowances, 2) }}</td>
+                                    <td class="text-danger">-₹{{ number_format($pay->deductions, 2) }}</td>
+                                    <td class="text-dark fw-bold">₹{{ number_format($pay->net_salary, 2) }}</td>
                                     <td>
                                         @if($pay->status === 'paid')
                                             <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Paid</span>
@@ -125,9 +113,11 @@
         </div>
     @endif
 </div>
+@endsection
 
+@section('modals')
 <!-- Details Modal -->
-<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+<div class="modal" id="detailsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 10px;">
             <form id="detailsForm" onsubmit="submitDetailsForm(event)">
@@ -139,11 +129,11 @@
                 </div>
                 <div class="modal-body py-4">
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">ALLOWANCES ($)</label>
+                        <label class="form-label text-muted small fw-bold">ALLOWANCES (₹)</label>
                         <input type="number" step="0.01" min="0" id="details_allowances" name="allowances" class="form-control form-control-modern" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">DEDUCTIONS ($)</label>
+                        <label class="form-label text-muted small fw-bold">DEDUCTIONS (₹)</label>
                         <input type="number" step="0.01" min="0" id="details_deductions" name="deductions" class="form-control form-control-modern" required>
                     </div>
                     <div class="mb-0">
@@ -161,7 +151,7 @@
 </div>
 
 <!-- Pay Modal -->
-<div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true">
+<div class="modal" id="payModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 10px;">
             <form id="payForm" onsubmit="submitPayForm(event)">
@@ -174,7 +164,7 @@
                 <div class="modal-body py-4">
                     <div class="mb-3 text-center">
                         <span class="text-muted small fw-bold d-block mb-1">TOTAL NET PAYOUT</span>
-                        <h3 class="fw-bold text-success" id="pay_amount_title">$0.00</h3>
+                        <h3 class="fw-bold text-success" id="pay_amount_title">₹0.00</h3>
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">PAYMENT DATE</label>
@@ -237,7 +227,7 @@
 
     function openPayModal(id, amount) {
         $('#pay_id').val(id);
-        $('#pay_amount_title').text('$' + amount.toFixed(2));
+        $('#pay_amount_title').text('₹' + amount.toFixed(2));
         $('#payModal').modal('show');
     }
 

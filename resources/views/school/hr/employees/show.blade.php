@@ -61,7 +61,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="text-muted small fw-bold d-block mb-0.5">CURRENT SALARY</label>
-                    <span class="text-success fw-bold fs-5">${{ number_format($employee->basic_salary, 2) }}</span>
+                    <span class="text-success fw-bold fs-5">₹{{ number_format($employee->basic_salary, 2) }}</span>
                 </div>
                 <div class="mb-0">
                     <label class="text-muted small fw-bold d-block mb-0.5">STATUS</label>
@@ -258,9 +258,9 @@
                                 @forelse($employee->increments as $inc)
                                     <tr>
                                         <td class="fw-semibold text-dark">{{ $inc->increment_date->format('d M Y') }}</td>
-                                        <td class="text-secondary small">${{ number_format($inc->previous_salary, 2) }}</td>
-                                        <td class="text-success fw-bold">+${{ number_format($inc->increment_amount, 2) }}</td>
-                                        <td class="text-dark fw-bold">${{ number_format($inc->new_salary, 2) }}</td>
+                                        <td class="text-secondary small">₹{{ number_format($inc->previous_salary, 2) }}</td>
+                                        <td class="text-success fw-bold">+₹{{ number_format($inc->increment_amount, 2) }}</td>
+                                        <td class="text-dark fw-bold">₹{{ number_format($inc->new_salary, 2) }}</td>
                                         <td class="text-secondary small">{{ $inc->remarks ?: '-' }}</td>
                                     </tr>
                                 @empty
@@ -345,10 +345,10 @@
                 <div class="modal-body py-4">
                     <div class="mb-3">
                         <span class="text-muted small fw-bold d-block mb-1">CURRENT BASE SALARY</span>
-                        <h5 class="fw-bold text-success">${{ number_format($employee->basic_salary, 2) }}</h5>
+                        <h5 class="fw-bold text-success">₹{{ number_format($employee->basic_salary, 2) }}</h5>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">INCREMENT AMOUNT ($) <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">INCREMENT AMOUNT (₹) <span class="text-danger">*</span></label>
                         <input type="number" name="increment_amount" class="form-control form-control-modern" step="0.01" required placeholder="e.g. 500.00">
                     </div>
                     <div class="mb-3">

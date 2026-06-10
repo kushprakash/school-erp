@@ -85,7 +85,7 @@
 
     <div class="col-md-6">
         <div class="card-modern shadow-sm border-0 p-4 bg-white" style="border-radius: 12px; min-height: 350px;">
-            <h6 class="fw-bold text-dark mb-4"><i class="bi bi-currency-dollar text-success me-2"></i>Salary Expenditure Logs (Last 12 Months)</h6>
+            <h6 class="fw-bold text-dark mb-4"><i class="bi bi-currency-rupee text-success me-2"></i>Salary Expenditure Logs (Last 12 Months)</h6>
             <div class="table-responsive">
                 <table class="table table-modern align-middle mb-0">
                     <thead>
@@ -98,7 +98,7 @@
                         @forelse($monthlyExpenditure as $exp)
                             <tr>
                                 <td class="fw-bold text-dark">{{ date('F Y', mktime(0, 0, 0, $exp->month, 1, $exp->year)) }}</td>
-                                <td class="text-end fw-bold text-success">${{ number_format($exp->total, 2) }}</td>
+                                <td class="text-end fw-bold text-success">₹{{ number_format($exp->total, 2) }}</td>
                             </tr>
                         @empty
                             <tr>

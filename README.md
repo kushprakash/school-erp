@@ -535,16 +535,16 @@ notification_logs
 
 ## Menus
 
-* Employee Master
-* Department
-* Designation
-* Payroll
-* Leave Management
-* Attendance
-* Increment
-* Promotion
-* Experience Letter
-* Reports
+* Employee Master -- completed
+* Department -- completed
+* Designation -- completed
+* Payroll -- completed
+* Leave Management -- completed
+* Attendance -- completed
+* Increment -- completed
+* Promotion -- completed
+* Experience Letter -- completed
+* Reports -- completed
 
 ### Tables
 
@@ -589,11 +589,11 @@ transactions
 
 ## Menus
 
-* Expense Category
-* Expense Entry
-* Vendor Master
-* Expense Approval
-* Reports
+* Expense Category -- completed
+* Expense Entry -- completed
+* Vendor Master -- completed
+* Expense Approval -- completed
+* Reports -- completed
 
 ### Tables
 
@@ -610,13 +610,13 @@ expense_approvals
 
 ## Menus
 
-* Item Master
-* Category Master
-* Purchase Entry
-* Stock In
-* Stock Out
-* Vendor Master
-* Reports
+* Item Master -- completed
+* Category Master -- completed
+* Purchase Entry -- completed
+* Stock In -- completed
+* Stock Out -- completed
+* Vendor Master -- completed
+* Reports -- completed
 
 ### Tables
 
@@ -627,18 +627,17 @@ purchases
 stocks
 vendors
 ```
-
 ---
 
 # 19. LIBRARY MANAGEMENT
 
 ## Menus
 
-* Book Master
-* Issue Book
-* Return Book
-* Fine Management
-* Reports
+* Book Master -- completed
+* Issue Book -- completed
+* Return Book -- completed
+* Fine Management -- completed
+* Reports -- completed
 
 ### Tables
 
@@ -655,11 +654,11 @@ library_fines
 
 ## Menus
 
-* Bonafide Certificate
-* Character Certificate
-* Transfer Certificate
-* Migration Certificate
-* Custom Certificate
+* Bonafide Certificate -- completed
+* Character Certificate -- completed
+* Transfer Certificate -- completed
+* Migration Certificate -- completed
+* Custom Certificate -- completed
 
 ### Tables
 
