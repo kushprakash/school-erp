@@ -19,6 +19,34 @@
         </div>
     </div>
 
+    <!-- Filters -->
+    <div class="col-12">
+        <div class="card-modern shadow-sm border-0 bg-white p-4" style="border-radius: 12px;">
+            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-funnel text-primary me-2"></i>Filter Records</h6>
+            <form method="POST" action="{{ route('school.id_cards.staff') }}" class="row g-3 align-items-end">
+                @csrf
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">DEPARTMENT</label>
+                    <select name="department_id" class="form-select form-control-modern" onchange="this.form.submit()">
+                        <option value="">All Departments</option>
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">SEARCH KEYWORD</label>
+                    <input type="text" name="search" class="form-control form-control-modern" value="{{ request('search') }}" placeholder="Name, Emp Code, etc.">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-secondary w-100 fw-bold">
+                        <i class="bi bi-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @if(session('success'))
     <div class="col-12">
         <div class="alert alert-success alert-dismissible border-0 shadow-sm" role="alert" style="border-radius: 8px;">
@@ -41,7 +69,7 @@
         <div class="card-modern shadow-sm border-0 p-0 overflow-hidden bg-white" style="border-radius: 12px;">
             <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold text-dark mb-0"><i class="bi bi-people text-primary me-2"></i>All Staff</h6>
-                <span class="badge bg-primary px-2 py-1 fw-bold">{{ count($employees) }}</span>
+                <span class="badge bg-primary px-2 py-1 fw-bold">{{ $employees->total() }}</span>
             </div>
             <div class="card-body p-4">
                 <div class="table-responsive">
@@ -89,6 +117,9 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="mt-4">
+                    {{ $employees->links('pagination::bootstrap-5') }}
+                </div>
             </div>
         </div>
     </div>
@@ -102,11 +133,9 @@
 <script>
     $(document).ready(function() {
         $('#staffTable').DataTable({
-            "pageLength": 25,
-            "language": {
-                "search": "",
-                "searchPlaceholder": "Search staff..."
-            }
+            "paging": false,
+            "searching": false,
+            "info": false
         });
     });
 </script>

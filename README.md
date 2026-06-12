@@ -138,25 +138,51 @@ student_documents
 * Family Wise Communication
 
 ---
+# SCHOOL ERP - FEE MANAGEMENT MODULE PRD
 
-# 4. FEE MANAGEMENT
+## Overview
 
-## Menus
+Existing School Management Software me complete Fee Management Module develop karna hai.
 
-* Fee Type
-* Fee Group
-* Fee Structure
-* Assign Fee Structure
-* Fee Collection
-* Fee Due
-* Fine Rules
-* Scholarship
-* Sibling Discount
-* Refund
-* Online Payment
-* Fee Reports
+### Existing Modules
 
-### Fee Types
+* Student Management
+* Hostel Master
+* Transport Master
+
+### Integration Rules
+
+* Hostel Fee Hostel Master se automatically fetch hogi.
+* Transport Fee Transport Master se automatically fetch hogi.
+* Student ko Hostel ya Transport assign hone par fee structure me automatically include hoga.
+* Demand Slip database me save nahi hogi.
+* Sirf Fee Collection, Discount, Fine aur Refund transactions save honge.
+
+---
+
+# MENUS
+
+1. Fee Type Master
+2. Fee Group Master
+3. Fee Structure Master
+4. Assign Fee Structure
+5. Demand Slip Print (Single/Bulk)
+6. Quick Fee Collection
+7. Fee Collection
+8. Fee Due Management
+9. Fine Rules
+10. Scholarship Management
+11. Student Discount
+12. Sibling Discount
+13. Refund Management
+14. Online Payment
+15. Fee Reports
+
+---
+
+# FEE TYPE MASTER
+
+Default Fee Types
 
 * Admission Fee
 * Tuition Fee
@@ -168,22 +194,529 @@ student_documents
 * Smart Class Fee
 * Activity Fee
 
-### Tables
-
-```sql
-fee_types
-fee_groups
-fee_structures
-fee_structure_items
-student_fee_assignments
-fee_collections
-fee_dues
-fee_refunds
-sibling_discounts
-scholarships
-```
+Admin can add, edit and delete fee types.
 
 ---
+
+# FEE GROUP MASTER
+
+Examples:
+
+* Monthly Fee
+* Quarterly Fee
+* Half Yearly Fee
+* Annual Fee
+* One Time Fee
+
+---
+
+# FEE STRUCTURE MASTER
+
+Structure Contains:
+
+* Academic Session
+* Class
+* Section (Optional)
+* Fee Group
+* Fee Types
+* Amount
+
+Example:
+
+Tuition Fee = 700
+Transport Fee = 800
+Electric Fee = 200
+
+Total Fee = 1700
+
+---
+
+# ASSIGN FEE STRUCTURE
+
+Assign To:
+
+* Student Wise
+* Class Wise
+* Section Wise
+
+Fields:
+
+* Start Month
+* End Month
+* Effective Date
+
+Student specific override allowed.
+
+---
+
+# STUDENT STATUS MANAGEMENT
+
+Student Status Types:
+
+* Active
+* Dropped
+* Inactive
+* TC Issued
+* Left School
+
+Fields:
+
+* Status
+* Effective Date
+* Remarks
+
+---
+
+# STUDENT DROPOUT / REACTIVATION LOGIC
+
+## Fee Generation Rule
+
+Fee Calculation, Demand Slip and Due Calculation sirf Active students ke liye hoga.
+
+Example:
+
+Student Active Till:
+31-Aug-2026
+
+Drop Date:
+01-Sep-2026
+
+Result:
+
+✓ August tak fee show hogi
+
+✗ September onward fee generate nahi hogi
+
+✗ Demand Slip me nahi aayega
+
+✗ Due List me nahi aayega
+
+✗ Auto Fee Calculation nahi hoga
+
+---
+
+## Existing Due Handling
+
+Drop hone se pehle ka due delete nahi hoga.
+
+Example:
+
+August Due = 2000
+
+September me student drop ho gaya.
+
+Outstanding Due = 2000
+
+Remain karega.
+
+Lekin September onward new fee generate nahi hogi.
+
+---
+
+## Re-Admission / Reactivation
+
+Fields:
+
+* Rejoin Date
+* Reactivation Date
+
+Example:
+
+Drop Date:
+01-Sep-2026
+
+Rejoin Date:
+15-Dec-2026
+
+September = No Fee
+October = No Fee
+November = No Fee
+
+December se fee calculation restart hogi.
+
+Dropped period ka fee auto-generate nahi hoga.
+
+---
+
+## Collection Rule
+
+Dropped Student ki purani outstanding due fee collect ki ja sakti hai.
+
+Lekin new fee generate nahi hogi jab tak student Active na ho.
+
+---
+
+# DEMAND SLIP PRINT
+
+IMPORTANT:
+
+Demand Slip Database me save nahi hogi.
+
+Realtime Generate Hogi.
+
+Filters:
+
+* Session
+* Class
+* Section
+* Student
+
+Options:
+
+* Single Print
+* Bulk Print
+
+Pagination:
+
+* 50
+* 100
+* 250
+* 500
+
+Bulk Demand Slip me by default sirf Active Students show honge.
+
+Admin Option:
+
+☐ Include Dropped Students
+
+Demand Slip Show:
+
+Student Details
+
+Month Wise:
+
+* Total
+* Paid
+* Due
+
+Fee Type Wise:
+
+* Fee Type
+* Amount
+* Paid
+* Due
+
+Print Available.
+
+---
+
+# QUICK FEE COLLECTION
+
+Layout:
+
+## Left Side (col-md-4)
+
+Admission ID Search
+
+After Search:
+
+Student Profile
+
+* Photo
+* Admission No
+* Name
+* Father Name
+* Class
+* Section
+* Mobile
+
+---
+
+## Right Side (col-md-8)
+
+Month Wise Due List
+
+Columns:
+
+* Month
+* Total
+* Paid
+* Due
+* View
+
+---
+
+# MONTH WISE VIEW
+
+When Click View:
+
+Expand Row
+
+Show:
+
+Fee Type | Amount | Paid | Due
+
+Example:
+
+Tuition Fee
+Transport Fee
+Exam Fee
+Library Fee
+
+---
+
+# PAYMENT ALLOCATION LOGIC
+
+Example:
+
+Tuition Fee = 700
+Transport Fee = 800
+Electric Fee = 200
+
+Total = 1700
+
+Parent Pays = 500
+
+Allocation:
+
+Tuition Fee:
+
+Paid = 500
+Due = 200
+
+Transport Fee:
+
+Paid = 0
+Due = 800
+
+Electric Fee:
+
+Paid = 0
+Due = 200
+
+Month Due = 1200
+
+System automatically payment ko fee type wise sequence me allocate karega.
+
+---
+
+# MONTH PAYMENT SUMMARY
+
+Each Month Row Show:
+
+* Total Fee
+* Total Paid
+* Total Due
+* Fee Type Wise Paid Amount
+
+Example:
+
+June
+
+Tuition Fee Paid = 500
+Transport Fee Paid = 300
+
+Total Paid = 800
+
+---
+
+# FINAL DUE CALCULATION
+
+All unpaid dues accumulate.
+
+Example:
+
+April Due = 1200
+
+May Due = 1700
+
+Outstanding Due = 2900
+
+Bottom me Grand Total Due show hoga.
+
+---
+
+# DISCOUNT MANAGEMENT
+
+Types:
+
+1. Scholarship
+2. Student Discount
+3. Sibling Discount
+
+Discount Modes:
+
+* Fixed Amount
+* Percentage
+
+Discount month wise apply hoga.
+
+Affect:
+
+* Fee Calculation
+* Due Calculation
+* Receipt
+* Reports
+
+---
+
+# FINE RULES
+
+Fine Types:
+
+* Fixed Fine
+* Daily Fine
+* Monthly Fine
+
+Configuration:
+
+* Due Date
+* Grace Days
+* Fine Amount
+
+Auto Calculate During Collection.
+
+---
+
+# FEE COLLECTION
+
+Features:
+
+* Partial Payment
+* Full Payment
+* Advance Payment
+* Due Payment
+
+Modes:
+
+* Cash
+* UPI
+* Card
+* Bank Transfer
+* Cheque
+
+Generate Receipt
+
+Receipt Reprint Available
+
+Bottom Section:
+
+Collection History
+
+Columns:
+
+* Receipt No
+* Date
+* Amount
+* Mode
+* Print
+
+---
+
+# REFUND MANAGEMENT
+
+Fields:
+
+* Receipt Reference
+* Refund Amount
+* Refund Reason
+* Refund Date
+
+---
+
+# ONLINE PAYMENT
+
+Ready For:
+
+* Razorpay
+* PhonePe
+* Paytm
+
+Features:
+
+* Verification
+* Payment Status
+* Auto Receipt
+
+---
+
+# REPORTS
+
+1. Daily Collection Report
+2. Date Wise Collection Report
+3. Class Wise Collection Report
+4. Student Ledger
+5. Outstanding Due Report
+6. Discount Report
+7. Scholarship Report
+8. Fine Collection Report
+9. Payment Mode Report
+10. Transport Fee Report
+11. Hostel Fee Report
+12. Monthly Collection Summary
+
+Export:
+
+* PDF
+* Excel
+* Print
+
+---
+
+# STUDENT LEDGER
+
+Complete History:
+
+* Charges
+* Discounts
+* Fines
+* Collections
+* Refunds
+
+Running Balance Required.
+
+---
+
+# DATABASE RULES
+
+Store:
+
+* Fee Structure
+* Fee Assignment
+* Fee Collection
+* Discounts
+* Fines
+* Refunds
+* Student Status History
+
+Do NOT Store:
+
+* Demand Slip
+
+Demand Slip always runtime generate hogi.
+
+---
+
+# AUDIT LOG
+
+Track:
+
+* Created By
+* Updated By
+* Date Time
+* IP Address
+* Drop Date
+* Drop Reason
+* Reactivation Date
+* Reactivated By
+* Remarks
+
+---
+
+# PERFORMANCE REQUIREMENTS
+
+* Server Side Datatables
+* Pagination
+* Fast Admission Search
+* Fast Due Calculation
+* 10,000+ Students Support
+
+Responsive:
+
+* Desktop
+* Tablet
+* Mobile
+
 
 # 5. TRANSPORT MASTER
 
@@ -673,11 +1206,11 @@ student_certificates
 
 ## Menus
 
-* Student ID Card
-* Staff ID Card
-* QR Code
-* Barcode
-* Bulk Print
+* Student ID Card -- completed
+* Staff ID Card -- completed
+* QR Code -- completed
+* Barcode -- completed
+* Bulk Print -- completed
 
 ### Tables
 

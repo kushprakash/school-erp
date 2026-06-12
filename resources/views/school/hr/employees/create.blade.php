@@ -57,6 +57,20 @@
                         <label class="form-label text-muted small fw-bold">QUALIFICATION</label>
                         <input type="text" name="qualification" class="form-control form-control-modern" value="{{ old('qualification') }}" placeholder="e.g. M.Sc. B.Ed.">
                     </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">BLOOD GROUP</label>
+                        <select name="blood_group" class="form-select form-control-modern">
+                            <option value="">Choose...</option>
+                            <option value="A+" {{ old('blood_group') === 'A+' ? 'selected' : '' }}>A+</option>
+                            <option value="A-" {{ old('blood_group') === 'A-' ? 'selected' : '' }}>A-</option>
+                            <option value="B+" {{ old('blood_group') === 'B+' ? 'selected' : '' }}>B+</option>
+                            <option value="B-" {{ old('blood_group') === 'B-' ? 'selected' : '' }}>B-</option>
+                            <option value="O+" {{ old('blood_group') === 'O+' ? 'selected' : '' }}>O+</option>
+                            <option value="O-" {{ old('blood_group') === 'O-' ? 'selected' : '' }}>O-</option>
+                            <option value="AB+" {{ old('blood_group') === 'AB+' ? 'selected' : '' }}>AB+</option>
+                            <option value="AB-" {{ old('blood_group') === 'AB-' ? 'selected' : '' }}>AB-</option>
+                        </select>
+                    </div>
                     <div class="col-md-8">
                         <label class="form-label text-muted small fw-bold">EXPERIENCE DETAILS</label>
                         <input type="text" name="experience" class="form-control form-control-modern" value="{{ old('experience') }}" placeholder="e.g. 5 Years in High School Science">
@@ -64,6 +78,10 @@
                     <div class="col-md-4">
                         <label class="form-label text-muted small fw-bold">PROFILE PHOTO</label>
                         <input type="file" name="photo" class="form-control form-control-modern" accept="image/*">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">ADDRESS</label>
+                        <textarea name="address" class="form-control form-control-modern" rows="2" placeholder="Full Address">{{ old('address') }}</textarea>
                     </div>
                 </div>
 

@@ -1,766 +1,653 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bulk ID Cards Print</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <title>School ID Card Designs</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Great+Vibes&display=swap"
+        rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background: #f0f2f5;
-            padding: 20px;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
-        .no-print {
-            background: #fff;
-            padding: 14px 24px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            margin-bottom: 25px;
+        body{
+            margin:10px;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #1e293b;
+        }
+
+        .header-title h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .showcase {
             display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 14px;
-            color: #333;
-        }
-        .no-print button {
-            background: #4e73df;
-            color: #fff;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .no-print button:hover { background: #2e59d9; }
-
-        /* Grid Layout for A4 printing */
-        .cards-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 8mm;
-            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
         }
 
-        /* Container wrapping front and back card pairs */
-        .card-pair {
-            display: flex;
-            gap: 6mm;
-            justify-content: center;
-            page-break-inside: avoid;
-            break-inside: avoid;
-        }
-
-        /* CR80 standard vertical: 54mm × 85.6mm */
+        /* Base Card Styling */
         .id-card {
-            width: 54mm;
-            height: 85.6mm;
-            background: #ffffff;
-            border-radius: 4mm;
+            width: 204px;
+            height: 330px;
+            border-radius: 10px;
+            box-shadow: 0 6px 19px rgba(0, 0, 0, 0.1);
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(0,0,0,0.1);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
+            background-color: var(--bg-tint);
+            border: 1px solid var(--primary-dark);
         }
 
-        .bg-overlay {
-            position: absolute;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            opacity: 0.08;
-            pointer-events: none;
-            z-index: 0;
-            @if($template->background_image)
-            background-image: url('{{ asset($template->background_image) }}');
-            @endif
-        }
-
-        /* SVG Top Waves Styling */
-        .top-waves {
+        /* Pattern Overlay */
+        .pattern-overlay {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            height: 32mm;
-            z-index: 1;
-            pointer-events: none;
-        }
-        .top-waves svg {
-            width: 100%;
             height: 100%;
+            opacity: 0.15;
+            z-index: 0;
         }
 
-        /* Card Header Content (Logo & Name) */
-        .card-header-content {
-            position: absolute;
-            top: 3.5mm;
-            left: 3.5mm;
-            right: 3.5mm;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            z-index: 5;
-        }
-        .logo-text-area {
-            display: flex;
-            flex-direction: column;
-            max-width: 70%;
-        }
-        .logo-title {
-            color: {{ $template->header_text_color ?: '#ffffff' }};
-            font-size: 8px;
-            font-weight: 800;
-            line-height: 1.1;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .logo-subtitle {
-            color: {{ $template->header_text_color ?: '#ffffff' }};
-            font-size: 6.5px;
-            font-weight: 600;
-            opacity: 0.95;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .logo-image-area {
-            width: 8mm;
-            height: 8mm;
-            background: #ffffff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border: 1.5px solid #ffffff;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .logo-image-area img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .logo-svg {
-            width: 5mm;
-            height: 5mm;
-            color: {{ $template->accent_color ?: '#FF6F20' }};
-        }
-
-        /* Body Section */
-        .card-body {
+        .card-content {
             position: relative;
             z-index: 2;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            padding-top: 24mm;
-            flex-grow: 1;
-        }
-
-        /* Circular Photo with Accent Border */
-        .photo-box {
-            width: 22mm;
-            height: 22mm;
-            border-radius: 50%;
-            border: 3px solid {{ $template->accent_color ?: '#FF6F20' }};
-            background: #f4f5f7;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
-            margin-bottom: 2mm;
-        }
-        .photo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .photo-placeholder {
-            font-size: 28px;
-            color: #b0b5c0;
-        }
-
-        /* Name and Designation */
-        .holder-name {
-            color: {{ $template->body_text_color ?: '#141E30' }};
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            text-align: center;
-            padding: 0 2mm;
-            margin-bottom: 0.5mm;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            width: 100%;
-        }
-        .holder-type-tag {
-            color: {{ $template->accent_color ?: '#FF6F20' }};
-            font-size: 8px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 2.5mm;
-        }
-
-        /* Details Grid */
-        .info-table {
-            width: 86%;
-            border-collapse: collapse;
-            font-size: 7.5px;
-            margin-bottom: 2mm;
-        }
-        .info-table td {
-            padding: 3px 0;
-            vertical-align: middle;
-        }
-        .info-table tr:not(:last-child) {
-            border-bottom: 1px solid rgba(224, 224, 224, 0.5);
-        }
-        .info-lbl {
-            font-weight: 700;
-            color: #707584;
-            text-align: left;
-            width: 45%;
-            padding-right: 5px;
-            border-right: 1.5px solid {{ $template->accent_color ?: '#FF6F20' }};
-            text-transform: uppercase;
-            font-size: 6.5px;
-        }
-        .info-val {
-            font-weight: 600;
-            color: {{ $template->body_text_color ?: '#141E30' }};
-            padding-left: 8px;
-            text-align: left;
-            width: 55%;
-        }
-        .blood-value {
-            color: #e53e3e;
-            font-weight: 800;
-        }
-
-        /* Bottom waves */
-        .bottom-waves {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 20mm;
-            z-index: 1;
-            pointer-events: none;
-        }
-        .bottom-waves svg {
-            width: 100%;
             height: 100%;
         }
 
-        /* QR Code & Barcode Positioning */
-        .qr-box-absolute {
-            position: absolute;
-            bottom: 3.5mm;
-            right: 3.5mm;
-            z-index: 5;
-            background: #ffffff;
-            padding: 2px;
-            border-radius: 4px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        /* Back side logo & details */
-        .back-logo-section {
-            margin-top: 15mm;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 4mm;
-        }
-        .back-logo-section .logo-text-area {
-            max-width: 65%;
-        }
-        .back-logo-section .logo-title {
-            color: {{ $template->accent_color ?: '#FF6F20' }};
-            font-size: 9px;
-        }
-        .back-logo-section .logo-subtitle {
-            color: {{ $template->card_bg_color ?: '#141E30' }};
-            font-size: 7px;
-        }
-        .back-logo-section .logo-image-area {
-            border-color: {{ $template->accent_color ?: '#FF6F20' }};
-        }
-
-        .terms-section {
-            width: 86%;
-            font-size: 6px;
-            line-height: 1.3;
-            color: #606573;
-            text-align: center;
-            margin: 2mm 0;
-            padding: 0 2px;
-        }
-        .terms-title {
-            font-weight: 700;
-            color: {{ $template->body_text_color ?: '#141E30' }};
-            display: block;
-            margin-bottom: 2px;
-            text-transform: uppercase;
-        }
-
-        .barcode-section {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 3mm;
-            z-index: 2;
-        }
-        .barcode-box {
-            background: #ffffff;
-            padding: 3px 8px;
-            border-radius: 4px;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        /* Signature and validity section */
-        .sig-validity-row {
-            width: 86%;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-top: auto;
-            margin-bottom: 12mm;
-            z-index: 2;
-        }
-        .validity-box {
-            font-size: 6px;
-            color: #606573;
-            line-height: 1.2;
-        }
-        .validity-box strong {
-            color: {{ $template->body_text_color ?: '#141E30' }};
-        }
-        .signature-box {
+        /* Header (Centered) */
+        .card-header {
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 18mm;
+            padding: 10px 12px 5px 12px;
+            text-align: center;
+            gap: 4px;
         }
-        .signature-img-wrap {
-            height: 6mm;
+
+        .school-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .school-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .school-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            line-height: 1.1;
+            text-transform: uppercase;
+            margin-top: -12px;
+        }
+
+        .tagline {
+            font-size: 6px;
+            color: var(--text-color);
+            margin-top: 1px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 6px;
+            position: relative;
+        }
+
+        .student-photo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-light);
+            background-color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .banner {
+            background-color: var(--primary-dark);
+            color: white;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            position: absolute;
+            bottom: -6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-size: 8px;
+        }
+
+        /* Student Info */
+        .student-info {
+            margin-top: 16px;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-grow: 1;
+            align-items: flex-start;
+        }
+
+        .info-row {
+            display: flex;
+            font-size: 8px;
+            color: var(--text-color);
+            line-height: 1.3;
             width: 100%;
+            justify-content: flex-start;
+        }
+
+        .info-row.multi {
+            justify-content: space-between;
+        }
+
+        .info-group {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .label {
+            width: 48px;
+            font-weight: 800;
+            color: var(--text-color);
+            flex-shrink: 0;
+            text-align: left;
+        }
+
+        .label.short {
+            width: 22px;
+            margin-left: 1px;
+        }
+
+        .colon {
+            width: 6px;
+            font-weight: 800;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .value {
+            flex-grow: 1;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        /* Extras Section (Barcode) */
+        .extras {
+            padding: 0 12px;
+            height: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .barcode {
+            width: 89px;
+            height: 12px;
+            background: repeating-linear-gradient(to right,
+                    var(--text-color) 0,
+                    var(--text-color) 2px,
+                    transparent 2px,
+                    transparent 4px,
+                    var(--text-color) 4px,
+                    var(--text-color) 5px,
+                    transparent 5px,
+                    transparent 7px,
+                    var(--text-color) 7px,
+                    var(--text-color) 10px,
+                    transparent 10px,
+                    transparent 12px);
+        }
+
+        /* Footer */
+        .card-footer {
+            background-color: var(--primary-dark);
+            color: white;
+            text-align: center;
+            padding: 12px 10px 10px 10px;
+            font-size: 6px;
+            position: relative;
+            margin-top: auto;
+        }
+
+        /* Wavy / Curved Top Edge */
+        .footer-curve {
+            position: absolute;
+            top: -11px;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            line-height: 0;
+        }
+
+        .footer-curve svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .footer-curve svg path {
+            fill: var(--primary-dark);
+        }
+
+        .address-line {
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 1px;
-        }
-        .signature-img-wrap img {
-            max-height: 100%;
-            max-width: 100%;
-            object-fit: contain;
-        }
-        .signature-line {
-            width: 100%;
-            height: 1px;
-            background: rgba(0,0,0,0.3);
+            gap: 2px;
             margin-bottom: 2px;
+            font-weight: 600;
+            margin-top:-8px;
+            font-size:8px;
         }
-        .signature-lbl {
-            font-size: 5px;
-            font-weight: 700;
-            color: #606573;
-            text-transform: uppercase;
+
+        .contact-line {
+            font-weight: 800;
+            font-size:8px;
+            color:white;
+        }
+
+        .pin-icon {
+            width: 6px;
+            height: 6px;
+            fill: white;
         }
 
         @media print {
-            body { background: #fff; padding: 0; }
-            .no-print { display: none !important; }
-            .id-card { box-shadow: none; border: 1px solid rgba(0,0,0,0.15); }
-            .cards-grid { gap: 10mm; }
+            .no-print {
+                display: none !important;
+            }
+            body {
+                margin: 10;
+                padding: 0;
+                background-color: white;
+            }
+            .id-card {
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+                margin-right: 20px;
+            }
+        }
+
+        /* --- Style 1: Sky Blue --- */
+        .style-1 {
+            --primary-dark: #1976D2;
+            --primary-light: #42A5F5;
+            --bg-tint: #F5F9FF;
+            --text-color: #263238;
+        }
+
+        .style-1 .pattern-overlay {
+            background-image: radial-gradient(var(--primary-light) 15%, transparent 16%),
+                radial-gradient(var(--primary-light) 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* --- Style 2: Green --- */
+        .style-2 {
+            --primary-dark: #2E7D32;
+            --primary-light: #66BB6A;
+            --bg-tint: #F1FFF4;
+            --text-color: #263238;
+        }
+
+        .style-2 .pattern-overlay {
+            background:
+                linear-gradient(30deg, var(--primary-light) 12%, transparent 12.5%, transparent 87%, var(--primary-light) 87.5%, var(--primary-light)),
+                linear-gradient(150deg, var(--primary-light) 12%, transparent 12.5%, transparent 87%, var(--primary-light) 87.5%, var(--primary-light)),
+                linear-gradient(30deg, var(--primary-light) 12%, transparent 12.5%, transparent 87%, var(--primary-light) 87.5%, var(--primary-light)),
+                linear-gradient(150deg, var(--primary-light) 12%, transparent 12.5%, transparent 87%, var(--primary-light) 87.5%, var(--primary-light)),
+                linear-gradient(60deg, transparent 25%, var(--primary-light) 25.5%, var(--primary-light) 27%, transparent 27.5%, transparent 75%, var(--primary-light) 75.5%, var(--primary-light) 77%, transparent 77.5%),
+                linear-gradient(60deg, transparent 25%, var(--primary-light) 25.5%, var(--primary-light) 27%, transparent 27.5%, transparent 75%, var(--primary-light) 75.5%, var(--primary-light) 77%, transparent 77.5%);
+            background-size: 40px 70px;
+            background-position: 0 0, 0 0, 20px 35px, 20px 35px, 0 0, 20px 35px;
+            opacity: 0.1;
+        }
+
+        /* --- Style 3: Purple --- */
+        .style-3 {
+            --primary-dark: #6A1B9A;
+            --primary-light: #AB47BC;
+            --bg-tint: #FCF7FF;
+            --text-color: #263238;
+        }
+
+        .style-3 .pattern-overlay {
+            background: repeating-radial-gradient(circle at 50% 100%,
+                    transparent 0,
+                    transparent 10px,
+                    var(--primary-light) 10px,
+                    var(--primary-light) 11px);
+            background-size: 40px 20px;
+            opacity: 0.15;
+        }
+
+        /* --- Style 4: Orange --- */
+        .style-4 {
+            --primary-dark: #EF6C00;
+            --primary-light: #FFA726;
+            --bg-tint: #FFF8F0;
+            --text-color: #263238;
+        }
+
+        .style-4 .pattern-overlay {
+            background:
+                repeating-linear-gradient(45deg, var(--primary-light) 0, var(--primary-light) 1px, transparent 1px, transparent 15px),
+                repeating-linear-gradient(-45deg, var(--primary-light) 0, var(--primary-light) 1px, transparent 1px, transparent 15px);
+            opacity: 0.2;
+        }
+
+        @media (max-width: 1400px) {
+            .showcase {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .showcase {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
+
 <body>
-    <div class="no-print">
-        <i class="bi bi-collection-fill text-primary"></i>
-        <strong>{{ $holders->count() }}</strong> ID cards ready to print.
-        <button onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print All Cards</button>
+
+    <div class="no-print" style="margin: 10px;">
+        <button onclick="window.print()" style="padding: 10px 20px; background-color: #1e293b; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">
+            🖨️ Print All ID Cards
+        </button>
     </div>
 
-    @php
-        $accentColor = $template->accent_color ?: '#FF6F20';
-        $cardBgColor = $template->card_bg_color ?: '#141E30';
-    @endphp
-
-    <div class="cards-grid">
+    <div class="showcase">
         @foreach($holders as $holder)
-        @php
-            $isStudent  = $holderType === 'student';
-            $photo      = $holder->photo ? asset($holder->photo) : null;
-            $holderName = $holder->name;
-            $blood       = $holder->blood_group ?? 'N/A';
-            $contact     = $isStudent ? ($holder->student_mobile ?? 'N/A') : ($holder->mobile ?? 'N/A');
-
-            if ($isStudent) {
-                $ac = $academics[$holder->id] ?? null;
-                $className   = $ac?->schoolClass?->name ?? 'N/A';
-                $sectionName = $ac?->section?->name ?? 'N/A';
-                $rollNo      = $ac?->roll_no ?? 'N/A';
-                $admNo       = $holder->admission_no ?? 'N/A';
-                $dob         = $holder->dob ? \Carbon\Carbon::parse($holder->dob)->format('d M Y') : 'N/A';
-                $fatherName  = $holder->family?->father_name ?? 'N/A';
-                $motherName  = $holder->family?->mother_name ?? 'N/A';
-                $guardianNo  = $holder->family?->guardian_mobile ?? ($holder->family?->father_mobile ?? 'N/A');
-                $address     = $holder->family?->address ?? 'N/A';
-                $qrContent   = "STU:{$admNo}|{$holderName}|{$className}-{$sectionName}";
-                $barcodeVal  = $admNo;
-            } else {
-                $designation = $holder->designation?->name ?? 'N/A';
-                $department  = $holder->department?->name  ?? 'N/A';
-                $empCode     = $holder->employee_code ?? 'N/A';
-                $joiningDate = $holder->joining_date ? \Carbon\Carbon::parse($holder->joining_date)->format('d M Y') : 'N/A';
-                $address     = $holder->address ?? 'N/A';
-                $qrContent   = "STF:{$empCode}|{$holderName}|{$designation}";
-                $barcodeVal  = $empCode;
-            }
-
-            $cardIndex = $loop->index;
-        @endphp
-
-        <div class="card-pair">
-            <!-- ==================== FRONT SIDE ==================== -->
-            <div class="id-card">
-                <div class="bg-overlay"></div>
-
-                <!-- Top Curved Waves Layer -->
-                <div class="top-waves">
-                    <svg viewBox="0 0 200 110" preserveAspectRatio="none">
-                        <path d="M0,0 L200,0 L200,85 C140,55 60,115 0,75 Z" fill="{{ $cardBgColor }}" />
-                        <path d="M0,0 L200,0 L200,75 C140,45 60,105 0,65 Z" fill="#ffffff" />
-                        <path d="M0,0 L200,0 L200,65 C140,35 60,95 0,55 Z" fill="{{ $accentColor }}" />
-                    </svg>
-                </div>
-
-                <!-- Header Content -->
-                <div class="card-header-content">
-                    <div class="logo-text-area">
-                        <div class="logo-title">{{ $template->footer_title ?: 'INSTITUTION' }}</div>
-                        <div class="logo-subtitle">EDUCATION FIRST</div>
-                    </div>
-                    <div class="logo-image-area">
-                        @if($template->logo_image)
-                            <img src="{{ asset($template->logo_image) }}" alt="">
-                        @else
-                            <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                            </svg>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- Card Body -->
-                <div class="card-body">
-                    @if($template->show_photo)
-                    <div class="photo-box">
-                        @if($photo)
-                            <img src="{{ $photo }}" alt="">
-                        @else
-                            <span class="photo-placeholder"><i class="bi bi-person-fill"></i></span>
-                        @endif
-                    </div>
-                    @endif
-
-                    @if($template->show_name)
-                        <div class="holder-name">{{ $holderName }}</div>
-                    @endif
+            @php
+                $isStudent = $holderType === 'student';
+                $photo = $holder->photo ? asset($holder->photo) : null;
+                $holderName = $holder->name ?? 'N/A';
+                
+                if ($isStudent) {
+                    $academic = $academics[$holder->id] ?? null;
+                    $className = $academic->schoolClass->name ?? 'N/A';
+                    $sectionName = $academic->section->name ?? 'N/A';
+                    $classSection = $className . ' / ' . $sectionName;
+                    $rollNo = $academic->roll_no ?? 'N/A';
+                    $fatherName = $holder->family->father_name ?? 'N/A';
+                    $dob = $holder->dob ? \Carbon\Carbon::parse($holder->dob)->format('d/m/Y') : 'N/A';
+                    $bloodGroup = $holder->blood_group ?? 'N/A';
+                    $contact = $holder->student_mobile ?? 'N/A';
+                    $address = $holder->family->address ?? 'N/A';
                     
-                    <div class="holder-type-tag">
-                        {{ $isStudent ? 'STUDENT' : 'STAFF' }}
-                    </div>
+                    $lbl1 = 'Father'; $val1 = $fatherName;
+                    $lbl2 = 'Class';  $val2 = $classSection;
+                    $lbl3 = 'Roll';   $val3 = $rollNo;
+                    $lbl4 = 'DOB';    $val4 = $dob;
+                    $lbl5 = 'Blood';  $val5 = $bloodGroup;
+                    $lbl6 = 'Contact';$val6 = $contact;
+                    $lbl7 = 'Address';$val7 = $address;
+                } else {
+                    $classSection = $holder->designation->name ?? 'N/A';
+                    $rollNo = $holder->employee_code ?? 'N/A';
+                    $fatherName = $holder->department->name ?? 'N/A';
+                    $dob = $holder->joining_date ? \Carbon\Carbon::parse($holder->joining_date)->format('d/m/Y') : 'N/A';
+                    $bloodGroup = $holder->blood_group ?? 'N/A';
+                    $contact = $holder->mobile ?? 'N/A';
+                    $address = $holder->address ?? 'N/A';
+                    
+                    $lbl1 = 'Dept';   $val1 = $fatherName;
+                    $lbl2 = 'Desig';  $val2 = $classSection;
+                    $lbl3 = 'Emp ID'; $val3 = $rollNo;
+                    $lbl4 = 'Joined'; $val4 = $dob;
+                    $lbl5 = 'Blood';  $val5 = $bloodGroup;
+                    $lbl6 = 'Mobile'; $val6 = $contact;
+                    $lbl7 = 'Address';$val7 = $address;
+                }
+            @endphp
 
-                    <!-- Details Grid -->
-                    <table class="info-table">
-                        @if($isStudent)
-                            @if($template->show_admission_no)
-                            <tr>
-                                <td class="info-lbl">Student ID</td>
-                                <td class="info-val">{{ $admNo }}</td>
-                            </tr>
-                            @endif
-                            @if($template->show_class_section)
-                            <tr>
-                                <td class="info-lbl">Class</td>
-                                <td class="info-val">{{ $className }} - {{ $sectionName }}</td>
-                            </tr>
-                            @endif
-                            @if($template->show_roll_no)
-                            <tr>
-                                <td class="info-lbl">Roll No</td>
-                                <td class="info-val">{{ $rollNo }}</td>
-                            </tr>
-                            @endif
-                            @if($template->show_dob && $dob && $dob !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">DOB</td>
-                                <td class="info-val">{{ $dob }}</td>
-                            </tr>
-                            @endif
-                            @if($template->show_blood_group)
-                            <tr>
-                                <td class="info-lbl">Blood Grp</td>
-                                <td class="info-val"><span class="blood-value">{{ $blood }}</span></td>
-                            </tr>
-                            @endif
-                        @else
-                            <tr>
-                                <td class="info-lbl">Emp ID</td>
-                                <td class="info-val">{{ $empCode }}</td>
-                            </tr>
-                            <tr>
-                                <td class="info-lbl">Designation</td>
-                                <td class="info-val">{{ $designation }}</td>
-                            </tr>
-                            <tr>
-                                <td class="info-lbl">Department</td>
-                                <td class="info-val">{{ $department }}</td>
-                            </tr>
-                            @if($joiningDate && $joiningDate !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">Joined</td>
-                                <td class="info-val">{{ $joiningDate }}</td>
-                            </tr>
-                            @endif
-                            @if($template->show_blood_group)
-                            <tr>
-                                <td class="info-lbl">Blood Grp</td>
-                                <td class="info-val"><span class="blood-value">{{ $blood }}</span></td>
-                            </tr>
-                            @endif
-                        @endif
-                    </table>
-                </div>
-
-                <!-- Bottom Wave -->
-                <div class="bottom-waves">
-                    <svg viewBox="0 0 200 90" preserveAspectRatio="none">
-                        <path d="M0,90 L200,90 L200,25 C140,55 60,-5 0,35 Z" fill="{{ $cardBgColor }}" />
-                        <path d="M0,90 L200,90 L200,35 C140,65 60,5 0,45 Z" fill="#ffffff" />
-                        <path d="M0,90 L200,90 L200,45 C140,75 60,15 0,55 Z" fill="{{ $accentColor }}" />
-                    </svg>
-                </div>
-
-                <!-- QR Code -->
-                @if($template->show_qr_code)
-                <div class="qr-box-absolute">
-                    <div id="front_qr_{{ $cardIndex }}"></div>
-                </div>
-                @endif
-            </div>
-
-            <!-- ==================== BACK SIDE ==================== -->
-            <div class="id-card">
-                <div class="bg-overlay"></div>
-
-                <!-- Top Curved Waves Layer -->
-                <div class="top-waves">
-                    <svg viewBox="0 0 200 110" preserveAspectRatio="none">
-                        <path d="M0,0 L200,0 L200,85 C140,55 60,115 0,75 Z" fill="{{ $cardBgColor }}" />
-                        <path d="M0,0 L200,0 L200,75 C140,45 60,105 0,65 Z" fill="#ffffff" />
-                        <path d="M0,0 L200,0 L200,65 C140,35 60,95 0,55 Z" fill="{{ $accentColor }}" />
-                    </svg>
-                </div>
-
-                <!-- Logo Section -->
-                <div class="back-logo-section">
-                    <div class="logo-image-area">
-                        @if($template->logo_image)
-                            <img src="{{ asset($template->logo_image) }}" alt="">
-                        @else
-                            <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                            </svg>
-                        @endif
-                    </div>
-                    <div class="logo-text-area">
-                        <div class="logo-title">{{ $template->footer_title ?: 'INSTITUTION' }}</div>
-                        <div class="logo-subtitle">EDUCATION FIRST</div>
+          
+        @if(!isset($templateId) || $templateId == '1')
+        <!-- Style 1: Sky Blue -->
+        <div class="id-card style-1 ">
+            <div class="pattern-overlay"></div>
+            <div class="card-content">
+                <div class="card-header">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
+                    <div class="school-info">
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
                     </div>
                 </div>
 
-                <!-- Card Body Back -->
-                <div class="card-body" style="padding-top: 0;">
-                    <!-- Contact & Guardian Details Grid -->
-                    <table class="info-table" style="margin-top: 1mm;">
-                        @if($isStudent)
-                            @if($fatherName && $fatherName !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">Father</td>
-                                <td class="info-val">{{ $fatherName }}</td>
-                            </tr>
-                            @endif
-                            @if($motherName && $motherName !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">Mother</td>
-                                <td class="info-val">{{ $motherName }}</td>
-                            </tr>
-                            @endif
-                            @if($guardianNo && $guardianNo !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">Emergency</td>
-                                <td class="info-val">{{ $guardianNo }}</td>
-                            </tr>
-                            @endif
-                        @else
-                            @if($contact && $contact !== 'N/A')
-                            <tr>
-                                <td class="info-lbl">Mobile</td>
-                                <td class="info-val">{{ $contact }}</td>
-                            </tr>
-                            @endif
-                            @if($holder->email)
-                            <tr>
-                                <td class="info-lbl">Email</td>
-                                <td class="info-val" style="font-size: 6px; word-break: break-all;">{{ $holder->email }}</td>
-                            </tr>
-                            @endif
-                        @endif
-                        @if($address && $address !== 'N/A')
-                        <tr>
-                            <td class="info-lbl">Address</td>
-                            <td class="info-val" style="font-size: 6.5px; line-height: 1.2;">{{ $address }}</td>
-                        </tr>
-                        @endif
-                        @if($template->footer_phone)
-                        <tr>
-                            <td class="info-lbl">School Ph</td>
-                            <td class="info-val">{{ $template->footer_phone }}</td>
-                        </tr>
-                        @endif
-                    </table>
-
-                    <!-- Terms Section -->
-                    <div class="terms-section">
-                        <span class="terms-title">Terms of Use</span>
-                        If found, please return to the school administration office. This card is non-transferable and must be presented on demand.
-                    </div>
-
-                    <!-- Barcode Section -->
-                    @if($template->show_barcode)
-                    <div class="barcode-section">
-                        <div class="barcode-box">
-                            <svg id="back_bc_{{ $cardIndex }}"></svg>
-                        </div>
-                    </div>
-                    @endif
-
-                    <!-- Signature & Validity -->
-                    <div class="sig-validity-row">
-                        <div class="validity-box">
-                            @if($template->show_validity && $template->validity_text)
-                                Validity: <br><strong>{{ $template->validity_text }}</strong>
-                            @endif
-                        </div>
-                        <div class="signature-box">
-                            <div class="signature-img-wrap">
-                                @if($template->signature_image)
-                                    <img src="{{ asset($template->signature_image) }}" alt="Sig">
-                                @endif
-                            </div>
-                            <div class="signature-line"></div>
-                            <span class="signature-lbl">Principal</span>
-                        </div>
-                    </div>
+                <div class="profile-section">
+                    <img src="{{ $photo ?? 'https://via.placeholder.com/130' }}" alt="Student Photo" class="student-photo"
+                        onerror="this.src='https://via.placeholder.com/130'">
+                    <div class="banner">{{ $holderName }}</div>
                 </div>
 
-                <!-- Bottom Wave -->
-                <div class="bottom-waves">
-                    <svg viewBox="0 0 200 90" preserveAspectRatio="none">
-                        <path d="M0,90 L200,90 L200,25 C140,55 60,-5 0,35 Z" fill="{{ $cardBgColor }}" />
-                        <path d="M0,90 L200,90 L200,35 C140,65 60,5 0,45 Z" fill="#ffffff" />
-                        <path d="M0,90 L200,90 L200,45 C140,75 60,15 0,55 Z" fill="{{ $accentColor }}" />
-                    </svg>
+                <div class="student-info">
+                    <div class="info-row"><span class="label">{{ $lbl1 }}</span><span class="colon">:</span><span class="value">{{ $val1 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl2 }}</span><span class="colon">:</span><span class="value">{{ $val2 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl3 }}</span><span class="colon">:</span><span class="value">{{ $val3 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl4 }}</span><span class="colon">:</span><span class="value">{{ $val4 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl5 }}</span><span class="colon">:</span><span class="value">{{ $val5 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl6 }}</span><span class="colon">:</span><span class="value">{{ $val6 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl7 }}</span><span class="colon">:</span><span class="value" style="font-size: 9.5px;">{{ $val7 }}</span></div>
+                </div>
+
+                <div class="extras">
+                    <div class="barcode"></div>
+                </div>
+
+                <div class="card-footer ">
+                    <div class="footer-curve">
+                        <svg viewBox="0 0 320 20" preserveAspectRatio="none">
+                            <path d="M0,20 L320,20 L320,0 C250,20 70,20 0,0 Z"></path>
+                        </svg>
+                    </div>
+                    <div class="address-line" >
+                        <svg class="pin-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
+                    </div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
                 </div>
             </div>
         </div>
+
+        @elseif(isset($templateId) && $templateId == '2')
+        <!-- Style 2: Green -->
+        <div class="id-card style-2 ">
+            <div class="pattern-overlay"></div>
+            <div class="card-content">
+                <div class="card-header">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
+                    <div class="school-info">
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <img src="{{ $photo ?? 'https://via.placeholder.com/130' }}" alt="Student Photo" class="student-photo"
+                        onerror="this.src='https://via.placeholder.com/130'">
+                    <div class="banner">{{ $holderName }}</div>
+                </div>
+
+                <div class="student-info">
+                    <div class="info-row"><span class="label">{{ $lbl1 }}</span><span class="colon">:</span><span class="value">{{ $val1 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl2 }}</span><span class="colon">:</span><span class="value">{{ $val2 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl3 }}</span><span class="colon">:</span><span class="value">{{ $val3 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl4 }}</span><span class="colon">:</span><span class="value">{{ $val4 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl5 }}</span><span class="colon">:</span><span class="value">{{ $val5 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl6 }}</span><span class="colon">:</span><span class="value">{{ $val6 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl7 }}</span><span class="colon">:</span><span class="value" style="font-size: 9.5px;">{{ $val7 }}</span></div>
+                </div>
+
+
+                <div class="extras">
+                    <div class="barcode"></div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="footer-curve">
+                        <svg viewBox="0 0 320 20" preserveAspectRatio="none">
+                            <path d="M0,20 L320,20 L320,0 C250,20 70,20 0,0 Z"></path>
+                        </svg>
+                    </div>
+                    <div class="address-line">
+                        <svg class="pin-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
+                    </div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
+                </div>
+            </div>
+        </div>
+
+        @elseif(isset($templateId) && $templateId == '3')
+        <!-- Style 3: Purple -->
+        <div class="id-card style-3 ">
+            <div class="pattern-overlay"></div>
+            <div class="card-content">
+                <div class="card-header">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
+                    <div class="school-info">
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <img src="{{ $photo ?? 'https://via.placeholder.com/130' }}" alt="Student Photo" class="student-photo"
+                        onerror="this.src='https://via.placeholder.com/130'">
+                    <div class="banner">{{ $holderName }}</div>
+                </div>
+
+                <div class="student-info">
+                    <div class="info-row"><span class="label">{{ $lbl1 }}</span><span class="colon">:</span><span class="value">{{ $val1 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl2 }}</span><span class="colon">:</span><span class="value">{{ $val2 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl3 }}</span><span class="colon">:</span><span class="value">{{ $val3 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl4 }}</span><span class="colon">:</span><span class="value">{{ $val4 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl5 }}</span><span class="colon">:</span><span class="value">{{ $val5 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl6 }}</span><span class="colon">:</span><span class="value">{{ $val6 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl7 }}</span><span class="colon">:</span><span class="value" style="font-size: 9.5px;">{{ $val7 }}</span></div>
+                </div>
+
+                <div class="extras">
+                    <div class="barcode"></div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="footer-curve">
+                        <svg viewBox="0 0 320 20" preserveAspectRatio="none">
+                            <path d="M0,20 L320,20 L320,0 C250,20 70,20 0,0 Z"></path>
+                        </svg>
+                    </div>
+                    <div class="address-line">
+                        <svg class="pin-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
+                    </div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
+                </div>
+            </div>
+        </div>
+
+        @elseif(isset($templateId) && $templateId == '4')
+        <!-- Style 4: Orange -->
+        <div class="id-card style-4 ">
+            <div class="pattern-overlay"></div>
+            <div class="card-content">
+                <div class="card-header">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
+                    <div class="school-info">
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <img src="{{ $photo ?? 'https://via.placeholder.com/130' }}" alt="Student Photo" class="student-photo"
+                        onerror="this.src='https://via.placeholder.com/130'">
+                    <div class="banner">{{ $holderName }}</div>
+                </div>
+
+                <div class="student-info">
+                    <div class="info-row"><span class="label">{{ $lbl1 }}</span><span class="colon">:</span><span class="value">{{ $val1 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl2 }}</span><span class="colon">:</span><span class="value">{{ $val2 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl3 }}</span><span class="colon">:</span><span class="value">{{ $val3 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl4 }}</span><span class="colon">:</span><span class="value">{{ $val4 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl5 }}</span><span class="colon">:</span><span class="value">{{ $val5 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl6 }}</span><span class="colon">:</span><span class="value">{{ $val6 }}</span></div>
+                    <div class="info-row"><span class="label">{{ $lbl7 }}</span><span class="colon">:</span><span class="value" style="font-size: 9.5px;">{{ $val7 }}</span></div>
+                </div>
+
+                <div class="extras">
+                    <div class="barcode"></div>
+                </div>
+
+                <div class="card-footer ">
+                    <div class="footer-curve">
+                        <svg viewBox="0 0 320 20" preserveAspectRatio="none">
+                            <path d="M0,20 L320,20 L320,0 C250,20 70,20 0,0 Z"></path>
+                        </svg>
+                    </div>
+                    <div class="address-line">
+                        <svg class="pin-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
+                    </div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
+                </div>
+            </div>
+        </div>
+
+        @endif
         @endforeach
     </div>
 
-    @php
-        $qrDataArray = [];
-        foreach ($holders as $h) {
-            if ($holderType === 'student') {
-                $ac = $academics[$h->id] ?? null;
-                $qrDataArray[] = [
-                    'qr' => 'STU:' . ($h->admission_no ?? '') . '|' . $h->name . '|' . ($ac?->schoolClass?->name ?? 'N/A') . '-' . ($ac?->section?->name ?? 'N/A'),
-                    'bc' => $h->admission_no ?? '',
-                ];
-            } else {
-                $qrDataArray[] = [
-                    'qr' => 'STF:' . ($h->employee_code ?? '') . '|' . $h->name . '|' . ($h->designation?->name ?? ''),
-                    'bc' => $h->employee_code ?? '',
-                ];
-            }
-        }
-    @endphp
-    <script>
-        var qrData = @json($qrDataArray);
-
-        window.onload = function() {
-            qrData.forEach(function(item, idx) {
-                // Generate QR Code
-                @if($template->show_qr_code)
-                var qrDiv = document.getElementById('front_qr_' + idx);
-                if (qrDiv) {
-                    try {
-                        new QRCode(qrDiv, {
-                            text: item.qr || 'N/A',
-                            width: 42,
-                            height: 42,
-                            colorDark: '#000000',
-                            colorLight: '#ffffff',
-                            correctLevel: QRCode.CorrectLevel.M
-                        });
-                    } catch(e) {
-                        console.error("QR Code error at index " + idx, e);
-                    }
-                }
-                @endif
-
-                // Generate Barcode
-                @if($template->show_barcode)
-                var bcEl = document.getElementById('back_bc_' + idx);
-                if (bcEl && item.bc) {
-                    try {
-                        JsBarcode(bcEl, item.bc, {
-                            format: 'CODE128',
-                            width: 1.0,
-                            height: 16,
-                            displayValue: false,
-                            margin: 0
-                        });
-                    } catch(e) {
-                        console.error("Barcode error at index " + idx, e);
-                    }
-                }
-                @endif
-            });
-
-            // Trigger Auto-Print
-            setTimeout(function() {
-                window.print();
-            }, 800);
-        };
-    </script>
 </body>
+
 </html>

@@ -58,6 +58,20 @@
                         <label class="form-label text-muted small fw-bold">QUALIFICATION</label>
                         <input type="text" name="qualification" class="form-control form-control-modern" value="{{ old('qualification', $employee->qualification) }}" placeholder="e.g. M.Sc. B.Ed.">
                     </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">BLOOD GROUP</label>
+                        <select name="blood_group" class="form-select form-control-modern">
+                            <option value="">Choose...</option>
+                            <option value="A+" {{ old('blood_group', $employee->blood_group) === 'A+' ? 'selected' : '' }}>A+</option>
+                            <option value="A-" {{ old('blood_group', $employee->blood_group) === 'A-' ? 'selected' : '' }}>A-</option>
+                            <option value="B+" {{ old('blood_group', $employee->blood_group) === 'B+' ? 'selected' : '' }}>B+</option>
+                            <option value="B-" {{ old('blood_group', $employee->blood_group) === 'B-' ? 'selected' : '' }}>B-</option>
+                            <option value="O+" {{ old('blood_group', $employee->blood_group) === 'O+' ? 'selected' : '' }}>O+</option>
+                            <option value="O-" {{ old('blood_group', $employee->blood_group) === 'O-' ? 'selected' : '' }}>O-</option>
+                            <option value="AB+" {{ old('blood_group', $employee->blood_group) === 'AB+' ? 'selected' : '' }}>AB+</option>
+                            <option value="AB-" {{ old('blood_group', $employee->blood_group) === 'AB-' ? 'selected' : '' }}>AB-</option>
+                        </select>
+                    </div>
                     <div class="col-md-8">
                         <label class="form-label text-muted small fw-bold">EXPERIENCE DETAILS</label>
                         <input type="text" name="experience" class="form-control form-control-modern" value="{{ old('experience', $employee->experience) }}" placeholder="e.g. 5 Years in High School Science">
@@ -71,6 +85,10 @@
                                 <a href="{{ asset($employee->photo) }}" target="_blank" class="small text-decoration-none ms-1">View image</a>
                             </div>
                         @endif
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">ADDRESS</label>
+                        <textarea name="address" class="form-control form-control-modern" rows="2" placeholder="Full Address">{{ old('address', $employee->address) }}</textarea>
                     </div>
                 </div>
 

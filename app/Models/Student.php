@@ -80,4 +80,9 @@ class Student extends TenantModel
     {
         return $this->hasMany(HostelStudent::class);
     }
+
+    public function feeAssignments()
+    {
+        return $this->hasMany(FeeAssignment::class);
+    }
 }

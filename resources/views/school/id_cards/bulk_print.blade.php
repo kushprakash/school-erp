@@ -84,14 +84,7 @@
                         <button type="button" class="btn btn-link btn-sm p-0 text-secondary" onclick="clearAll()">Clear</button>
                     </div>
                     <div class="d-flex gap-2 align-items-center">
-                        <select name="template_id" class="form-select form-control-modern" style="width: 250px;" required>
-                            <option value="">-- Choose Template --</option>
-                            @foreach($templates as $tpl)
-                                @if($tpl->holder_type === $holderType || $tpl->holder_type === 'staff' && $holderType === 'employee')
-                                    <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
-                                @endif
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="template_id" value="{{ $templates->first()->id ?? 1 }}">
                         <button type="submit" class="btn btn-primary fw-bold px-4" onclick="return validateBulkForm()">
                             <i class="bi bi-printer-fill me-1"></i>Print Selected
                         </button>
@@ -176,11 +169,6 @@
         const checked = document.querySelectorAll('.holder-checkbox:checked');
         if (checked.length === 0) {
             alert('Please select at least one person to print.');
-            return false;
-        }
-        const tpl = document.querySelector('select[name="template_id"]');
-        if (!tpl || !tpl.value) {
-            alert('Please select a template.');
             return false;
         }
         return true;

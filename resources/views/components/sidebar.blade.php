@@ -304,6 +304,70 @@
             </div>
         </div>
 
+        <!-- Fee Master Dropdown -->
+        <a href="#feeMasterSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.fee.*') ? 'active' : '' }}">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-cash-coin"></i>
+                <span>Fee Master</span>
+            </div>
+            <i class="bi bi-chevron-down" style="margin-right: 0; width: auto; font-size: 12px;"></i>
+        </a>
+        <div class="collapse {{ Route::is('school.fee.*') ? 'show' : '' }}" id="feeMasterSubmenu">
+            <div class="ms-3 border-start border-secondary ps-2 mb-2 mt-1">
+                <a href="{{ route('school.fee.types') }}" class="menu-item {{ Route::is('school.fee.types') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fee Type Master</span>
+                </a>
+                <a href="{{ route('school.fee.groups') }}" class="menu-item {{ Route::is('school.fee.groups') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fee Group Master</span>
+                </a>
+                <a href="{{ route('school.fee.structures') }}" class="menu-item {{ Route::is('school.fee.structures') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fee Structure Master</span>
+                </a>
+                <a href="{{ route('school.fee.fine_rules') }}" class="menu-item {{ Route::is('school.fee.fine_rules') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fine Rules Master</span>
+                </a>
+                <a href="{{ route('school.fee.assignments') }}" class="menu-item {{ Route::is('school.fee.assignments') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Assign Fees</span>
+                </a>
+                <a href="{{ route('school.fee.demand_slip') }}" class="menu-item {{ Route::is('school.fee.demand_slip') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Demand Slip</span>
+                </a>
+                <a href="{{ route('school.fee.collection') }}" class="menu-item {{ Route::is('school.fee.collection') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fee Collection</span>
+                </a>
+                
+                <div class="menu-divider" style="padding: 10px 15px 5px; font-size: 11px; text-transform: uppercase; color: #a0aec0; font-weight: 600; letter-spacing: 0.5px;">Discounts & Refunds</div>
+                
+                <a href="{{ route('school.fee.discounts', ['type' => 'scholarship']) }}" class="menu-item {{ request('type') == 'scholarship' ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Scholarship</span>
+                </a>
+                <a href="{{ route('school.fee.discounts', ['type' => 'student_discount']) }}" class="menu-item {{ request('type') == 'student_discount' ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Student Discount</span>
+                </a>
+                <a href="{{ route('school.fee.discounts', ['type' => 'sibling_discount']) }}" class="menu-item {{ request('type') == 'sibling_discount' ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Sibling Discount</span>
+                </a>
+                <a href="{{ route('school.fee.refunds') }}" class="menu-item {{ Route::is('school.fee.refunds') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Refund Management</span>
+                </a>
+                <a href="{{ route('school.fee.reports') }}" class="menu-item {{ Route::is('school.fee.reports') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
+                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
+                    <span>Fee Reports</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Transport Management Dropdown -->
         <a href="#transportManagementSubmenu" data-bs-toggle="collapse" class="menu-item d-flex justify-content-between align-items-center {{ Route::is('school.transport.*') ? 'active' : '' }}">
             <div class="d-flex align-items-center">
@@ -578,21 +642,10 @@
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Staff ID Card</span>
                 </a>
-                <a href="{{ route('school.id_cards.qrcode') }}" class="menu-item {{ Route::is('school.id_cards.qrcode') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
-                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
-                    <span>QR Code Generator</span>
-                </a>
-                <a href="{{ route('school.id_cards.barcode') }}" class="menu-item {{ Route::is('school.id_cards.barcode') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
-                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
-                    <span>Barcode Generator</span>
-                </a>
+               
                 <a href="{{ route('school.id_cards.bulk') }}" class="menu-item {{ Route::is('school.id_cards.bulk') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
                     <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
                     <span>Bulk Print Card</span>
-                </a>
-                <a href="{{ route('school.id_cards.templates') }}" class="menu-item {{ Route::is('school.id_cards.templates') ? 'active' : '' }}" style="padding: 10px 15px; font-size: 13px;">
-                    <i class="bi bi-dash" style="width: auto; margin-right: 8px;"></i>
-                    <span>Template Manager</span>
                 </a>
             </div>
         </div>

@@ -1019,28 +1019,55 @@
 
 @section('scripts')
 <script>
-    function showPreview(id) {
+    const studentDummyData = `
+        <div class="info-row"><span class="label">Father</span><span class="colon">:</span><span class="value">Mr Raj Kumar</span></div>
+        <div class="info-row"><span class="label">Class</span><span class="colon">:</span><span class="value">I / A</span></div>
+        <div class="info-row"><span class="label">Roll</span><span class="colon">:</span><span class="value">5</span></div>
+        <div class="info-row"><span class="label">DOB</span><span class="colon">:</span><span class="value">22/02/2222</span></div>
+        <div class="info-row"><span class="label">Blood</span><span class="colon">:</span><span class="value">B+</span></div>
+        <div class="info-row"><span class="label">Contact</span><span class="colon">:</span><span class="value">7255818469</span></div>
+        <div class="info-row"><span class="label">Address</span><span class="colon">:</span><span class="value" style="font-size: 9.5px;">Goraul Chowk Bus Stop Goraul, NH 77</span></div>
+    `;
+
+    const staffDummyData = `
+        <div class="info-row"><span class="label" style="width:85px;">Department</span><span class="colon">:</span><span class="value">Academics</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">Designation</span><span class="colon">:</span><span class="value">Teacher</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">Employee ID</span><span class="colon">:</span><span class="value">EMP1001</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">DOJ</span><span class="colon">:</span><span class="value">09/06/2026</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">Blood Group</span><span class="colon">:</span><span class="value">O+</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">Contact</span><span class="colon">:</span><span class="value">9546042639</span></div>
+        <div class="info-row"><span class="label" style="width:85px;">Address</span><span class="colon">:</span><span class="value" style="font-size: 9px;">Goraul Chowk Bus Stop Goraul, NH 77</span></div>
+    `;
+
+    function showPreview(id, type = 'student') {
         document.querySelectorAll('.preview-box').forEach(el => el.style.display = 'none');
-        document.getElementById('preview-' + id).style.display = 'block';
+        let previewBox = document.getElementById('preview-' + id);
+        if (previewBox) {
+            previewBox.style.display = 'block';
+            let infoBox = previewBox.querySelector('.student-info');
+            if (infoBox) {
+                infoBox.innerHTML = type === 'staff' ? staffDummyData : studentDummyData;
+            }
+        }
     }
 
     document.getElementById('student_template').addEventListener('change', function() {
-        showPreview(this.value);
+        showPreview(this.value, 'student');
     });
     
     document.getElementById('staff_template').addEventListener('change', function() {
-        showPreview(this.value);
+        showPreview(this.value, 'staff');
     });
 
     // On page load
-    showPreview(document.getElementById('student_template').value);
+    showPreview(document.getElementById('student_template').value, 'student');
     
     // Switch on focus so user sees what they're editing
     document.getElementById('student_template').addEventListener('focus', function() {
-        showPreview(this.value);
+        showPreview(this.value, 'student');
     });
     document.getElementById('staff_template').addEventListener('focus', function() {
-        showPreview(this.value);
+        showPreview(this.value, 'staff');
     });
 </script>
 @endsection

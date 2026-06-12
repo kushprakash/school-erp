@@ -7,7 +7,7 @@
     if ($isStudent) {
         $className = $academic->schoolClass->name ?? 'N/A';
         $sectionName = $academic->section->name ?? 'N/A';
-        $classSection = $className . ' - ' . $sectionName;
+        $classSection = $className . ' / ' . $sectionName;
         $rollNo = $academic->roll_no ?? 'N/A';
         $fatherName = $holder->family->father_name ?? 'N/A';
         $dob = $holder->dob ? \Carbon\Carbon::parse($holder->dob)->format('d/m/Y') : 'N/A';
@@ -31,12 +31,12 @@
         $contact = $holder->mobile ?? 'N/A';
         $address = $holder->address ?? 'N/A';
         
-        $lbl1 = 'Dept';   $val1 = $fatherName;
-        $lbl2 = 'Desig';  $val2 = $classSection;
-        $lbl3 = 'Emp ID'; $val3 = $rollNo;
-        $lbl4 = 'Joined'; $val4 = $dob;
-        $lbl5 = 'Blood';  $val5 = $bloodGroup;
-        $lbl6 = 'Mobile'; $val6 = $contact;
+        $lbl1 = 'Department';   $val1 = $fatherName;
+        $lbl2 = 'Designation';  $val2 = $classSection;
+        $lbl3 = 'Employee ID'; $val3 = $rollNo;
+        $lbl4 = 'DOJ'; $val4 = $dob;
+        $lbl5 = 'Blood Group';  $val5 = $bloodGroup;
+        $lbl6 = 'Contact'; $val6 = $contact;
         $lbl7 = 'Address';$val7 = $address;
     }
 @endphp
@@ -55,16 +55,6 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #f1f5f9;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
         }
 
 
@@ -90,16 +80,16 @@
 
         /* Base Card Styling */
         .id-card {
-            width: 320px;
-            height: 520px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 204px;
+            height: 330px;
+            border-radius: 10px;
+            box-shadow: 0 6px 19px rgba(0, 0, 0, 0.1);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             background-color: var(--bg-tint);
-            border: 2px solid var(--primary-dark);
+            border: 1px solid var(--primary-dark);
         }
 
         /* Pattern Overlay */
@@ -126,15 +116,15 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 16px 20px 8px 20px;
+            padding: 10px 12px 5px 12px;
             text-align: center;
-            gap: 6px;
+            gap: 4px;
         }
 
         .school-logo {
-            width: 100px;
-            height: 100px;
-            border-radius: 8px;
+            width: 64px;
+            height: 64px;
+            border-radius: 5px;
             flex-shrink: 0;
             object-fit: contain;
             mix-blend-mode: multiply;
@@ -147,18 +137,18 @@
         }
 
         .school-name {
-            font-size: 18px;
+            font-size: 11px;
             font-weight: 800;
             color: var(--primary-dark);
             line-height: 1.1;
             text-transform: uppercase;
-            margin-top: -20px;
+            margin-top: -12px;
         }
 
         .tagline {
-            font-size: 9px;
+            font-size: 6px;
             color: var(--text-color);
-            margin-top: 2px;
+            margin-top: 1px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -169,48 +159,48 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin-top: 10px;
+            margin-top: 6px;
             position: relative;
         }
 
         .student-photo {
-            width: 110px;
-            height: 110px;
+            width: 70px;
+            height: 70px;
             border-radius: 50%;
             object-fit: cover;
-            border: 4px solid var(--primary-light);
+            border: 2px solid var(--primary-light);
             background-color: #fff;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
         }
 
         .banner {
             background-color: var(--primary-dark);
             color: white;
             font-weight: 800;
-            padding: 6px 16px;
-            border-radius: 20px;
+            padding: 4px 10px;
+            border-radius: 12px;
             position: absolute;
-            bottom: -10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            bottom: -6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
             letter-spacing: 0.5px;
             text-transform: uppercase;
-            font-size: 12px;
+            font-size: 8px;
         }
 
         /* Student Info */
         .student-info {
-            margin-top: 25px;
-            padding: 0 25px;
+            margin-top: 16px;
+            padding: 0 16px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 2px;
             flex-grow: 1;
             align-items: flex-start;
         }
 
         .info-row {
             display: flex;
-            font-size: 12px;
+            font-size: 8px;
             color: var(--text-color);
             line-height: 1.3;
             width: 100%;
@@ -227,7 +217,7 @@
         }
 
         .label {
-            width: 75px;
+            width: 48px;
             font-weight: 800;
             color: var(--text-color);
             flex-shrink: 0;
@@ -235,12 +225,12 @@
         }
 
         .label.short {
-            width: 35px;
-            margin-left: 2px;
+            width: 22px;
+            margin-left: 1px;
         }
 
         .colon {
-            width: 10px;
+            width: 6px;
             font-weight: 800;
             flex-shrink: 0;
             text-align: center;
@@ -254,18 +244,18 @@
 
         /* Extras Section (Barcode) */
         .extras {
-            padding: 0 20px;
-            height: 35px;
+            padding: 0 12px;
+            height: 22px;
             display: flex;
             justify-content: center;
             align-items: flex-end;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             width: 100%;
         }
 
         .barcode {
-            width: 140px;
-            height: 20px;
+            width: 89px;
+            height: 12px;
             background: repeating-linear-gradient(to right,
                     var(--text-color) 0,
                     var(--text-color) 2px,
@@ -286,8 +276,8 @@
             background-color: var(--primary-dark);
             color: white;
             text-align: center;
-            padding: 20px 15px 15px 15px;
-            font-size: 10px;
+            padding: 12px 10px 10px 10px;
+            font-size: 6px;
             position: relative;
             margin-top: auto;
         }
@@ -295,10 +285,10 @@
         /* Wavy / Curved Top Edge */
         .footer-curve {
             position: absolute;
-            top: -19px;
+            top: -11px;
             left: 0;
             width: 100%;
-            height: 20px;
+            height: 12px;
             overflow: hidden;
             line-height: 0;
         }
@@ -317,20 +307,34 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            margin-bottom: 4px;
+            gap: 2px;
+            margin-bottom: 2px;
             font-weight: 600;
+            margin-top:-8px;
+            font-size:8px;
         }
 
         .contact-line {
-            font-weight: 500;
-            opacity: 0.9;
+            font-weight: 800;
+            font-size:8px;
+            color:white;
         }
 
         .pin-icon {
-            width: 10px;
-            height: 10px;
+            width: 6px;
+            height: 6px;
             fill: white;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                background-color: white;
+            }
         }
 
         /* --- Style 1: Sky Blue --- */
@@ -418,9 +422,10 @@
 
 <body>
 
-    <div class="header-title">
-        <h1>School ID Card Designs</h1>
-        <p>Master Prompt Implementations</p>
+    <div class="no-print" style="margin: 10px;">
+        <button onclick="window.print()" style="padding: 10px 20px; background-color: #1e293b; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">
+            🖨️ Print ID Card
+        </button>
     </div>
 
     <div class="showcase">
@@ -431,10 +436,10 @@
             <div class="pattern-overlay"></div>
             <div class="card-content">
                 <div class="card-header">
-                    <img src="./logo-blue.png" alt="Oakwood Academy Logo" class="school-logo">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
                     <div class="school-info">
-                        <div class="school-name">OAKWOOD ACADEMY</div>
-                        <div class="tagline">Founded 1928</div>
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
                     </div>
                 </div>
 
@@ -469,9 +474,9 @@
                             <path
                                 d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                         </svg>
-                        123, Education Street, New Delhi - 110001
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
                     </div>
-                    <div class="contact-line">Ph: 011-23456789 | www.abcps.edu.in</div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
                 </div>
             </div>
         </div>
@@ -482,10 +487,10 @@
             <div class="pattern-overlay"></div>
             <div class="card-content">
                 <div class="card-header">
-                    <img src="./logo-green.jpg" alt="Greenview Elementary Logo" class="school-logo">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
                     <div class="school-info">
-                        <div class="school-name">GREENVIEW</div>
-                        <div class="tagline">Elementary &bull; Est. 2023</div>
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
                     </div>
                 </div>
 
@@ -521,9 +526,9 @@
                             <path
                                 d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                         </svg>
-                        45, Green Valley Road, Lucknow - 226010
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
                     </div>
-                    <div class="contact-line">Ph: 0522-4567890 | www.gvschool.in</div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
                 </div>
             </div>
         </div>
@@ -534,10 +539,10 @@
             <div class="pattern-overlay"></div>
             <div class="card-content">
                 <div class="card-header">
-                    <img src="./logo-purple.png" alt="St. Andrew's Logo" class="school-logo">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
                     <div class="school-info">
-                        <div class="school-name">ST. ANDREW'S</div>
-                        <div class="tagline">Academy &bull; Est. 1958</div>
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
                     </div>
                 </div>
 
@@ -572,9 +577,9 @@
                             <path
                                 d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                         </svg>
-                        88, Modern Avenue, Mumbai - 400001
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
                     </div>
-                    <div class="contact-line">Ph: 022-98765432 | www.mps.edu.in</div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
                 </div>
             </div>
         </div>
@@ -585,10 +590,10 @@
             <div class="pattern-overlay"></div>
             <div class="card-content">
                 <div class="card-header">
-                    <img src="./logo-orange.jpg" alt="Torch Logo" class="school-logo">
+                    <img src="{{ isset($school) && $school->logo ? asset($school->logo) : 'https://via.placeholder.com/100' }}" alt="School Logo" class="school-logo">
                     <div class="school-info">
-                        <div class="school-name">BRIGHT FUTURE</div>
-                        <div class="tagline">Est. 2023</div>
+                        <div class="school-name">{{ $school->school_name ?? 'SCHOOL NAME' }}</div>
+                        <div class="tagline">School Code - {{ $school->school_code ?? 'N/A' }}</div>
                     </div>
                 </div>
 
@@ -623,9 +628,9 @@
                             <path
                                 d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                         </svg>
-                        78, Bright Future Lane, Indore - 452010
+                        {{ $schoolData['school_address'] ?? ($school->address ?? 'Address Not Found') }}
                     </div>
-                    <div class="contact-line">Ph: 0731-1234567 | www.bfps.edu.in</div>
+                    <div class="contact-line">Ph: {{  $school->mobile }} | {{  $school->email }}</div>
                 </div>
             </div>
         </div>

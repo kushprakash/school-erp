@@ -8,18 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('fee_heads', function (Blueprint $table) {
+        Schema::create('fee_types', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('branch_id')->constrained('branches')->onDelete('cascade');
+            $table->unsignedBigInteger('branch_id');
             $table->string('name');
-            $table->decimal('amount', 10, 2);
-            $table->string('status')->default('active'); // active, inactive
+            $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
+
+            $table->foreign('branch_id')->references('id')->on('branches')->onDelete('cascade');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('fee_heads');
+        Schema::dropIfExists('fee_types');
     }
 };

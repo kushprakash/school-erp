@@ -2,31 +2,47 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
 class FeeCollection extends TenantModel
 {
-    protected $table = 'fee_collections';
-
     protected $fillable = [
         'branch_id',
+        'session_id',
         'student_id',
-        'amount',
-        'payment_mode',
         'receipt_no',
+        'total_amount',
+        'payment_mode',
+        'payment_date',
+        'remarks',
+        'status',
+        'collected_by',
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'payment_date' => 'date',
     ];
 
-    public function branch(): BelongsTo
+    public function branch()
     {
         return $this->belongsTo(Branch::class);
     }
 
-    public function student(): BelongsTo
+    public function session()
+    {
+        return $this->belongsTo(AcademicSession::class);
+    }
+
+    public function student()
     {
         return $this->belongsTo(Student::class);
+    }
+
+    public function details()
+    {
+        return $this->hasMany(FeeCollectionDetail::class);
+    }
+
+    public function collector()
+    {
+        return $this->belongsTo(User::class, 'collected_by');
     }
 }

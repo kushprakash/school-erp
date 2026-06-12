@@ -26,6 +26,8 @@ class Employee extends TenantModel
         'qualification',
         'experience',
         'photo',
+        'blood_group',
+        'address',
         'status', // active, suspended, resigned, retired
         'created_by',
         'updated_by',

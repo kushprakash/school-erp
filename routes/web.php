@@ -11,6 +11,11 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\FrontOfficeController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\FeeTypeController;
+use App\Http\Controllers\FeeGroupController;
+use App\Http\Controllers\FeeStructureController;
+use App\Http\Controllers\FineRuleController;
+use App\Http\Controllers\FeeAssignmentController;
 use App\Http\Controllers\AjaxController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\HostelController;
@@ -214,6 +219,48 @@ Route::prefix('school')->group(function () {
         Route::get('/{id}/edit', [StudentController::class, 'edit'])->name('edit');
         Route::put('/{id}/edit', [StudentController::class, 'update'])->name('update');
         Route::get('/my-results', [ExamController::class, 'myAnnualResults'])->name('my_results');
+    });
+
+    // Fee Management
+    Route::prefix('fee')->name('school.fee.')->group(function () {
+        Route::get('/types', [FeeTypeController::class, 'index'])->name('types');
+        Route::post('/types', [FeeTypeController::class, 'store'])->name('types.store');
+        Route::post('/types/update', [FeeTypeController::class, 'update'])->name('types.update');
+        Route::delete('/types/{id}', [FeeTypeController::class, 'destroy'])->name('types.delete');
+        
+        // Placeholders for the rest
+        Route::get('/groups', [FeeGroupController::class, 'index'])->name('groups');
+        Route::post('/groups', [FeeGroupController::class, 'store'])->name('groups.store');
+        Route::post('/groups/update', [FeeGroupController::class, 'update'])->name('groups.update');
+        Route::delete('/groups/{id}', [FeeGroupController::class, 'destroy'])->name('groups.delete');
+        Route::get('/structures', [FeeStructureController::class, 'index'])->name('structures');
+        Route::post('/structures', [FeeStructureController::class, 'store'])->name('structures.store');
+        Route::post('/structures/update', [FeeStructureController::class, 'update'])->name('structures.update');
+        Route::delete('/structures/{id}', [FeeStructureController::class, 'destroy'])->name('structures.delete');
+        Route::get('/fine-rules', [FineRuleController::class, 'index'])->name('fine_rules');
+        Route::post('/fine-rules', [FineRuleController::class, 'store'])->name('fine_rules.store');
+        Route::post('/fine-rules/update', [FineRuleController::class, 'update'])->name('fine_rules.update');
+        Route::delete('/fine-rules/{id}', [FineRuleController::class, 'destroy'])->name('fine_rules.delete');
+        Route::get('/assignments', [FeeAssignmentController::class, 'index'])->name('assignments');
+        Route::post('/assignments', [FeeAssignmentController::class, 'index'])->name('assignments.filter');
+        Route::post('/assignments/store', [FeeAssignmentController::class, 'store'])->name('assignments.store');
+        Route::delete('/assignments/{id}', [FeeAssignmentController::class, 'destroy'])->name('assignments.delete');
+        
+        // Demand Slip
+        Route::get('/demand-slip', [\App\Http\Controllers\DemandSlipController::class, 'index'])->name('demand_slip');
+        Route::post('/demand-slip/generate', [\App\Http\Controllers\DemandSlipController::class, 'generate'])->name('demand_slip.generate');
+        
+        // Discounts
+        Route::get('/discounts', [\App\Http\Controllers\FeeDiscountController::class, 'index'])->name('discounts');
+        Route::post('/discounts', [\App\Http\Controllers\FeeDiscountController::class, 'store'])->name('discounts.store');
+        Route::delete('/discounts/{id}', [\App\Http\Controllers\FeeDiscountController::class, 'destroy'])->name('discounts.delete');
+        
+        // Refunds
+        Route::get('/refunds', [\App\Http\Controllers\FeeRefundController::class, 'index'])->name('refunds');
+        Route::post('/refunds', [\App\Http\Controllers\FeeRefundController::class, 'store'])->name('refunds.store');
+        
+        Route::get('/collection', function() { return 'Fee Collection'; })->name('collection');
+        Route::get('/reports', function() { return 'Fee Reports'; })->name('reports');
     });
 
     // Transport Management
@@ -696,11 +743,11 @@ Route::prefix('school')->group(function () {
         Route::post('/templates/update/{id}', [IdCardController::class, 'updateTemplate'])->name('school.id_cards.templates.update');
         Route::delete('/templates/delete/{id}', [IdCardController::class, 'deleteTemplate'])->name('school.id_cards.templates.delete');
 
-        Route::get('/student', [IdCardController::class, 'studentCard'])->name('school.id_cards.student');
-        Route::post('/student', [IdCardController::class, 'issueStudentCard'])->name('school.id_cards.student.issue');
+        Route::match(['get', 'post'], '/student', [IdCardController::class, 'studentCard'])->name('school.id_cards.student');
+        Route::post('/student/issue', [IdCardController::class, 'issueStudentCard'])->name('school.id_cards.student.issue');
 
-        Route::get('/staff', [IdCardController::class, 'staffCard'])->name('school.id_cards.staff');
-        Route::post('/staff', [IdCardController::class, 'issueStaffCard'])->name('school.id_cards.staff.issue');
+        Route::match(['get', 'post'], '/staff', [IdCardController::class, 'staffCard'])->name('school.id_cards.staff');
+        Route::post('/staff/issue', [IdCardController::class, 'issueStaffCard'])->name('school.id_cards.staff.issue');
 
         Route::get('/qr-code', [IdCardController::class, 'qrCode'])->name('school.id_cards.qrcode');
         Route::get('/barcode', [IdCardController::class, 'barcode'])->name('school.id_cards.barcode');

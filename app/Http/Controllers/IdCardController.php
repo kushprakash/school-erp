@@ -142,13 +142,38 @@ class IdCardController extends Controller
 
     // ─── STUDENT ID CARD ─────────────────────────────────────────────────────
 
-    public function studentCard()
+    public function studentCard(\Illuminate\Http\Request $request)
     {
         if (!$this->checkAuth()) return redirect()->route('school.login');
         $branchId = $this->getBranchId();
 
-        $students = Student::with(['currentAcademic.schoolClass', 'currentAcademic.section', 'academics.schoolClass', 'academics.section', 'family'])
-            ->where('branch_id', $branchId)->orderBy('name')->get();
+        $query = \App\Models\Student::with(['currentAcademic.schoolClass', 'currentAcademic.section', 'academics.schoolClass', 'academics.section', 'family'])
+            ->where('branch_id', $branchId);
+
+        if ($request->filled('class_id')) {
+            $query->whereHas('currentAcademic', function($q) use ($request) {
+                $q->where('class_id', $request->class_id);
+            });
+        }
+
+        if ($request->filled('section_id')) {
+            $query->whereHas('currentAcademic', function($q) use ($request) {
+                $q->where('section_id', $request->section_id);
+            });
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('admission_no', 'like', "%{$search}%")
+                  ->orWhereHas('currentAcademic', function($q2) use ($search) {
+                      $q2->where('roll_no', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $students = $query->orderBy('name')->paginate(50)->appends($request->all());
 
         $templates = IdCardTemplate::where('branch_id', $branchId)->where('holder_type', 'student')->get();
         $classes   = SchoolClass::where('branch_id', $branchId)->orderBy('name')->get();
@@ -158,7 +183,12 @@ class IdCardController extends Controller
             ->where('holder_type', 'student')
             ->latest()->limit(50)->get();
 
-        return view('school.id_cards.student_card', compact('students', 'templates', 'classes', 'issuedCards'));
+        $sections = collect();
+        if ($request->filled('class_id')) {
+            $sections = \App\Models\Section::where('branch_id', $branchId)->where('class_id', $request->class_id)->orderBy('name')->get();
+        }
+
+        return view('school.id_cards.student_card', compact('students', 'templates', 'classes', 'sections', 'issuedCards'));
     }
 
     public function issueStudentCard(Request $request)
@@ -201,13 +231,28 @@ class IdCardController extends Controller
 
     // ─── STAFF ID CARD ────────────────────────────────────────────────────────
 
-    public function staffCard()
+    public function staffCard(\Illuminate\Http\Request $request)
     {
         if (!$this->checkAuth()) return redirect()->route('school.login');
         $branchId  = $this->getBranchId();
 
-        $employees = Employee::with(['department', 'designation'])
-            ->where('branch_id', $branchId)->where('status', 'active')->orderBy('name')->get();
+        $query = \App\Models\Employee::with(['department', 'designation'])
+            ->where('branch_id', $branchId)->where('status', 'active');
+
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('employee_code', 'like', "%{$search}%");
+            });
+        }
+
+        $employees = $query->orderBy('name')->paginate(50)->appends($request->all());
+        $departments = \App\Models\Department::where('branch_id', $branchId)->orderBy('name')->get();
 
         $templates = IdCardTemplate::where('branch_id', $branchId)->where('holder_type', 'staff')->get();
 
@@ -216,7 +261,7 @@ class IdCardController extends Controller
             ->where('holder_type', 'employee')
             ->latest()->limit(50)->get();
 
-        return view('school.id_cards.staff_card', compact('employees', 'templates', 'issuedCards'));
+        return view('school.id_cards.staff_card', compact('employees', 'templates', 'issuedCards', 'departments'));
     }
 
     public function issueStaffCard(Request $request)
@@ -352,9 +397,10 @@ class IdCardController extends Controller
         }
 
         $branchId = $this->getBranchId();
+        $school = \App\Models\School::find($branchId);
         $schoolData = \App\Models\Setting::where('school_id', $branchId)->pluck('key_value', 'key_name')->toArray();
 
-        return view('school.id_cards.print', compact('card', 'academic', 'schoolData'));
+        return view('school.id_cards.print', compact('card', 'academic', 'school', 'schoolData'));
     }
 
     // ─── PRINT BULK (POST) ───────────────────────────────────────────────────
@@ -369,9 +415,12 @@ class IdCardController extends Controller
             'holder_ids'  => 'required|array|min:1',
         ]);
 
-        $template    = IdCardTemplate::findOrFail($request->template_id);
-        $holderType  = $request->holder_type;
+        $branchId = $this->getBranchId();
+       $holderType  = $request->holder_type;
         $holderIds   = $request->holder_ids;
+
+
+        
 
         $holders = collect();
         $academics = [];
@@ -388,15 +437,16 @@ class IdCardController extends Controller
             foreach ($holders as $s) {
                 $academics[$s->id] = $s->currentAcademic ?? $s->academics->sortByDesc('id')->first();
             }
+            $templateId = \App\Models\Setting::where('school_id', $branchId)->where('key_name', 'id_card_student_template')->value('key_value') ?: '1   ';
         } else {
             $holders = Employee::with(['department', 'designation'])->whereIn('id', $holderIds)->get();
+            $templateId = \App\Models\Setting::where('school_id', $branchId)->where('key_name', 'id_card_staff_template')->value('key_value') ?: '1';
         }
 
-        $branchId = $this->getBranchId();
         $school = \App\Models\School::find($branchId);
         $schoolData = \App\Models\Setting::where('school_id', $branchId)->pluck('key_value', 'key_name')->toArray();
 
-        return view('school.id_cards.print_bulk', compact('template', 'holders', 'holderType', 'academics', 'school', 'schoolData'));
+        return view('school.id_cards.print_bulk', compact( 'holders', 'holderType', 'academics', 'school', 'schoolData','templateId'));
     }
 
     // ─── ID CARD TEMPLATE SETTINGS ───────────────────────────────────────────
@@ -462,7 +512,10 @@ class IdCardController extends Controller
         
         $templateId = \App\Models\Setting::where('school_id', $branchId)->where('key_name', 'id_card_student_template')->value('key_value') ?: '1';
 
-        return view('school.id_cards.print', compact('card', 'academic', 'templateId'));
+        $school = \App\Models\School::find($branchId);
+        $schoolData = \App\Models\Setting::where('school_id', $branchId)->pluck('key_value', 'key_name')->toArray();
+
+        return view('school.id_cards.print', compact('card', 'academic', 'templateId', 'school', 'schoolData'));
     }
 
     // ─── DIRECT PRINT STAFF ──────────────────────────────────────────────────
@@ -485,6 +538,9 @@ class IdCardController extends Controller
         $templateId = \App\Models\Setting::where('school_id', $branchId)->where('key_name', 'id_card_staff_template')->value('key_value') ?: '1';
         $academic = null;
 
-        return view('school.id_cards.print', compact('card', 'academic', 'templateId'));
+        $school = \App\Models\School::find($branchId);
+        $schoolData = \App\Models\Setting::where('school_id', $branchId)->pluck('key_value', 'key_name')->toArray();
+
+        return view('school.id_cards.print', compact('card', 'academic', 'templateId', 'school', 'schoolData'));
     }
 }

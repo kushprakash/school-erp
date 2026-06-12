@@ -32,7 +32,7 @@ class SchoolController extends Controller
         $studentsCount = Student::count();
         $teachersCount = Teacher::count();
         $branchesCount = Branch::count();
-        $feesSum = FeeCollection::sum('amount');
+        $feesSum = FeeCollection::sum('total_amount');
 
         // Update in master database (mysql connection)
         \App\Models\SchoolStatistic::updateOrCreate(
@@ -180,7 +180,7 @@ class SchoolController extends Controller
         $studentsCount = Student::count();
         $teachersCount = Teacher::count();
         $branchesCount = Branch::count();
-        $feesCollected = FeeCollection::sum('amount');
+        $feesCollected = FeeCollection::sum('total_amount');
 
         $branches = Branch::all();
         $notices = Notice::orderBy('created_at', 'desc')->take(5)->get();
