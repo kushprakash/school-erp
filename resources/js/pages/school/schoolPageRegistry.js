@@ -1,0 +1,107 @@
+import { lazy } from 'react';
+
+export const SCHOOL_PAGE_REGISTRY = {
+    branches: lazy(() => import('./admin/BranchesPage')),
+    roles: lazy(() => import('./admin/RolesPage')),
+    permissions: lazy(() => import('./admin/PermissionsPage')),
+    users: lazy(() => import('./admin/UsersPage')),
+    notices: lazy(() => import('./admin/NoticesPage')),
+    'academic-sessions': lazy(() => import('./academic_sessions/AcademicSessionsPage')),
+    'audit-logs': lazy(() => import('./audit_logs/AuditLogsPage')),
+    settings: lazy(() => import('./settings/SettingsPage')),
+    profile: lazy(() => import('./profile/ProfilePage')),
+
+    enquiries: lazy(() => import('./front_office/EnquiriesPage')),
+    followups: lazy(() => import('./front_office/FollowUpsPage')),
+    visitors: lazy(() => import('./front_office/VisitorsPage')),
+    'call-logs': lazy(() => import('./front_office/CallLogsPage')),
+    'postal-receive': lazy(() => import('./front_office/PostalReceivePage')),
+    'postal-dispatch': lazy(() => import('./front_office/PostalDispatchPage')),
+    complaints: lazy(() => import('./front_office/ComplaintsPage')),
+
+    students: lazy(() => import('./student/StudentsPage')),
+    teachers: lazy(() => import('./student/TeachersPage')),
+    families: lazy(() => import('./student/FamiliesPage')),
+    'student-documents': lazy(() => import('./student/StudentDocumentsPage')),
+
+    classes: lazy(() => import('./academic/ClassesPage')),
+    sections: lazy(() => import('./academic/SectionsPage')),
+    subjects: lazy(() => import('./academic/SubjectsPage')),
+    'subject-assign': lazy(() => import('./academic/SubjectAssignmentsPage')),
+    'class-teachers': lazy(() => import('./academic/ClassTeachersPage')),
+    periods: lazy(() => import('./academic/PeriodsPage')),
+    timetables: lazy(() => import('./academic/TimetablesPage')),
+    houses: lazy(() => import('./academic/HousesPage')),
+
+    'student-attendance': lazy(() => import('./attendance/StudentAttendancePage')),
+    'teacher-attendance': lazy(() => import('./attendance/TeacherAttendancePage')),
+    'staff-attendance': lazy(() => import('./attendance/StaffAttendancePage')),
+    'biometric-logs': lazy(() => import('./attendance/BiometricPage')),
+
+    exams: lazy(() => import('./exams/ExamSetupPage')),
+    'exam-subjects': lazy(() => import('./exams/SubjectSetupPage')),
+    grades: lazy(() => import('./exams/GradeSetupPage')),
+    marks: lazy(() => import('./exams/MarksEntryPage')),
+    results: lazy(() => import('./exams/ResultGenerationPage')),
+    'report-cards': lazy(() => import('./exams/ReportCardPage')),
+
+    'online-tests': lazy(() => import('./online_test/OnlineTestsPage')),
+    'question-bank': lazy(() => import('./online_test/QuestionBankPage')),
+    homeworks: lazy(() => import('./homework/HomeworksPage')),
+    questions: lazy(() => import('./question/QuestionDeskPage')),
+
+    'video-categories': lazy(() => import('./video/VideoCategoriesPage')),
+    videos: lazy(() => import('./video/VideoLibraryPage')),
+    'video-playlists': lazy(() => import('./video/VideoPlaylistsPage')),
+    'live-classes': lazy(() => import('./live/LiveClassesPage')),
+
+    'fee-collections': lazy(() => import('./fees/FeeCollectionsPage')),
+    'fee-types': lazy(() => import('./fees/FeeTypesPage')),
+    'fee-groups': lazy(() => import('./fees/FeeGroupsPage')),
+    'fee-structures': lazy(() => import('./fees/FeeStructuresPage')),
+    'fine-rules': lazy(() => import('./fees/FineRulesPage')),
+    'fee-discounts': lazy(() => import('./fees/FeeDiscountsPage')),
+    'fee-assignments': lazy(() => import('./fees/FeeAssignmentsPage')),
+    'fee-refunds': lazy(() => import('./fees/FeeRefundsPage')),
+
+    departments: lazy(() => import('./hr/DepartmentsPage')),
+    designations: lazy(() => import('./hr/DesignationsPage')),
+    employees: lazy(() => import('./hr/EmployeesPage')),
+    'employee-attendance': lazy(() => import('./hr/EmployeeAttendancePage')),
+    leaves: lazy(() => import('./hr/LeavesPage')),
+    payrolls: lazy(() => import('./hr/PayrollsPage')),
+
+    'expense-categories': lazy(() => import('./expense/ExpenseCategoriesPage')),
+    expenses: lazy(() => import('./expense/ExpenseEntriesPage')),
+
+    vehicles: lazy(() => import('./transport/VehiclesPage')),
+    drivers: lazy(() => import('./transport/DriversPage')),
+    'transport-routes': lazy(() => import('./transport/RoutesPage')),
+    'transport-stops': lazy(() => import('./transport/StopsPage')),
+    'route-fees': lazy(() => import('./transport/RouteFeesPage')),
+    'student-transport': lazy(() => import('./transport/StudentTransportPage')),
+
+    hostels: lazy(() => import('./hostel/HostelsPage')),
+    rooms: lazy(() => import('./hostel/RoomsPage')),
+    beds: lazy(() => import('./hostel/BedsPage')),
+    'hostel-fees': lazy(() => import('./hostel/HostelFeesPage')),
+    'hostel-students': lazy(() => import('./hostel/HostelAllocationsPage')),
+    'hostel-visitors': lazy(() => import('./hostel/HostelVisitorsPage')),
+
+    'item-categories': lazy(() => import('./inventory/ItemCategoriesPage')),
+    items: lazy(() => import('./inventory/ItemsPage')),
+    vendors: lazy(() => import('./inventory/VendorsPage')),
+    purchases: lazy(() => import('./inventory/PurchasesPage')),
+
+    books: lazy(() => import('./library/BooksPage')),
+    'book-issues': lazy(() => import('./library/BookIssuesPage')),
+    'library-fines': lazy(() => import('./library/LibraryFinesPage')),
+
+    'message-templates': lazy(() => import('./messages/MessageTemplatesPage')),
+    'message-logs': lazy(() => import('./messages/MessageLogsPage')),
+    'certificate-templates': lazy(() => import('./certificates/CertificateTemplatesPage')),
+    certificates: lazy(() => import('./certificates/IssueCertificatePage')),
+    'id-card-templates': lazy(() => import('./id_cards/IdCardTemplatesPage')),
+    'id-cards': lazy(() => import('./id_cards/GeneratedIdCardsPage')),
+};
+

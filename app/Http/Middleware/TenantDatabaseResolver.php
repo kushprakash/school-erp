@@ -16,7 +16,7 @@ class TenantDatabaseResolver
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
-        $isMasterPath = $request->is('master') || $request->is('master/*');
+        $isMasterPath = $request->is('master') || $request->is('master/*') || $request->is('api/master') || $request->is('api/master/*');
 
         if ($isMasterPath) {
             // Keep master database connection
@@ -25,8 +25,14 @@ class TenantDatabaseResolver
 
         $school = null;
 
-        // 1. Fallback for testing/debugging via query param or session
-        if ($request->has('school_code')) {
+        // 1. Fallback for testing/debugging via header, query param, or session
+        if ($request->header('X-School-Code')) {
+            $code = strtoupper($request->header('X-School-Code'));
+            $school = \App\Models\School::where('school_code', $code)->first();
+            if ($school) {
+                session(['current_school_code' => $code]);
+            }
+        } elseif ($request->has('school_code')) {
             $code = $request->query('school_code');
             $school = \App\Models\School::where('school_code', $code)->first();
             if ($school) {

@@ -1,21 +1,26 @@
 <div class="sidebar">
-    <!-- Centered Brand Logo & Title -->
-    <div class="sidebar-brand-section text-center">
-        <div class="sidebar-logo-container mx-auto mt-3" style="width: 65px; height: 65px; border-radius: 8px; overflow: hidden; background-color: white; padding: 4px;">
-            <img src="{{ !empty($current_school->logo) ? asset($current_school->logo) : 'https://cdn-icons-png.flaticon.com/512/3364/3364134.png' }}" alt="Logo" class="img-fluid" style="width: 100%; height: 100%; object-fit: contain;">
+    <!-- Brand Card (Matches SaaS ERP Sidebar) -->
+    <div class="sidebar-brand-card">
+        <div class="sidebar-brand-icon">
+            @if(!empty($current_school->logo))
+                <img src="{{ asset($current_school->logo) }}" alt="Logo">
+            @else
+                <i class="bi bi-mortarboard-fill"></i>
+            @endif
         </div>
-        <div style="font-size: 13px; color: #94A3B8; font-weight: 500;" class="mt-2">
-            <h5 style="color: white;">{{ $current_school->school_name ?? 'None Government Organization' }}</h5>
-            <p style="font-size: 12px; color: #94A3B8;font-weight: 400;">School Code - {{ $current_school->school_code ?? '' }}</p>
+        <div class="sidebar-brand-meta">
+            <div class="sidebar-brand-title">{{ $current_school->school_name ?? 'SchoolWala ERP' }}</div>
+            <div class="sidebar-brand-sub">ID: {{ $current_school->school_code ?? 'ERP-PORTAL' }}</div>
         </div>
     </div>
 
-    <!-- Scrollable Navigation menu categories (Matches Image groups) -->
+    <!-- Scrollable Navigation menu categories -->
     <div class="sidebar-menu">
+        <div class="menu-category">OVERVIEW</div>
         <!-- Dashboard Link -->
         <a href="{{ route('school.dashboard') }}" class="menu-item {{ Route::is('school.dashboard') ? 'active' : '' }}">
-            <i class="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>ERP Dashboard</span>
         </a>
 
         @if(session('school_user_role') === 'Student')

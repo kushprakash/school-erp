@@ -12,6 +12,7 @@ class Plan extends Model
     protected $fillable = [
         'name',
         'price',
+        'min_students',
         'max_students',
         'max_branches',
         'max_users',

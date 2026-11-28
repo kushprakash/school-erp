@@ -6,12 +6,6 @@ return [
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
     */
 
     'postmark' => [
@@ -46,6 +40,24 @@ return [
         'api_key' => env('BUNNY_STREAM_API_KEY'),
         'library_id' => env('BUNNY_LIBRARY_ID'),
         'hostname' => env('BUNNY_STREAM_HOSTNAME', 'vz-xxx.b-cdn.net'),
+    ],
+
+    'paytm' => [
+        'upi' => env('PAYTM_UPI', 'paytm.s1lcife@pty'),
+        'key' => env('PAYTM_MID', 'oMLHAD02125387471881'),
+        'salt' => env('PAYTM_SALT', 'AAuN7izDWN5cb8A5scnUiNME+LkZqI2DWgkXlN1McoP6WZABa/KkFTiLvuPRP6/nWK8BPg/rPhb+u4QMrUEX10UsANTDbJaALcSM9b8Wk218X+55T/zOzb7xoiB+BcX8yYuYayELImXJHIgL/c7nkAnHrwUCmbM97nRbCVVRvU0ku3Tr'),
+        'env' => env('PAYTM_ENV', 'production'),
+    ],
+
+    'enexa_mail' => [
+        'host' => env('MAIL_HOST', 'smtp.gmail.com'),
+        'port' => (int) env('MAIL_PORT', 465),
+        'username' => env('MAIL_USERNAME', 'contact@enexa.in'),
+        'password' => env('MAIL_PASSWORD', 'lgjuvwsxcrsdnrqf'),
+        'encryption' => env('MAIL_ENCRYPTION', 'ssl'),
+        'from_address' => env('MAIL_FROM_ADDRESS', 'contact@enexa.in'),
+        'from_name' => env('MAIL_FROM_NAME', 'SchoolWala ERP - Enexa IT Solutions Private Limited'),
+        'ehlo_domain' => env('MAIL_EHLO_DOMAIN', 'enexa.in'),
     ],
 
 ];

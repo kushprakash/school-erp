@@ -112,7 +112,7 @@ return new class extends Migration
             $table->foreignId('branch_id')->constrained('branches')->onDelete('cascade');
             $table->foreignId('session_id')->constrained('academic_sessions')->onDelete('cascade');
             $table->foreignId('student_id')->constrained('students')->onDelete('cascade');
-            $table->foreignId('fee_head_id')->constrained('fee_heads')->onDelete('cascade');
+            $table->unsignedBigInteger('fee_head_id')->nullable();
             $table->decimal('amount', 10, 2);
             $table->date('due_date');
             $table->string('month_name'); // e.g. "June 2026"

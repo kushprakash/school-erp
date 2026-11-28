@@ -28,11 +28,23 @@ class School extends Model
         'custom_domain',
         'status',
         'plan_id',
+        'partner_id',
+        'referral_code_used',
     ];
 
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
+    }
+
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    public function latestSubscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class)->latestOfMany();
     }
 
     public function domains(): HasMany

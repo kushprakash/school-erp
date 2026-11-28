@@ -75,7 +75,76 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // 3. Submenu Collapsible Toggle
+    // 3. Submenu Accordion Toggle (Smooth top-to-bottom drop, close others cleanly)
+    const topMenuItems = document.querySelectorAll('.sidebar-menu > .menu-item');
+    const subMenuItems = document.querySelectorAll('.sidebar-menu .collapse .menu-item');
+    const allCollapses = document.querySelectorAll('.sidebar-menu .collapse');
+
+    function setActiveTopMenu(el) {
+        topMenuItems.forEach(other => other.classList.remove('active'));
+        if (el) el.classList.add('active');
+    }
+
+    function hideOtherCollapses(exceptId) {
+        allCollapses.forEach(col => {
+            if (col.id !== exceptId && col.classList.contains('show')) {
+                const bsCollapse = bootstrap.Collapse.getOrCreateInstance(col, { toggle: false });
+                bsCollapse.hide();
+            }
+        });
+    }
+
+    topMenuItems.forEach((item, idx) => {
+        item.addEventListener('click', function(e) {
+            if (this.hasAttribute('data-bs-toggle')) {
+                e.preventDefault();
+                const targetId = (this.getAttribute('href') || '').replace('#', '');
+                setActiveTopMenu(this);
+                sessionStorage.setItem('erp_active_top_' + window.location.pathname, idx);
+                hideOtherCollapses(targetId);
+            } else {
+                setActiveTopMenu(this);
+                sessionStorage.setItem('erp_active_top_' + window.location.pathname, idx);
+                hideOtherCollapses(null);
+                subMenuItems.forEach(s => s.classList.remove('active'));
+                sessionStorage.removeItem('erp_active_sub_' + window.location.pathname);
+            }
+        });
+    });
+
+    subMenuItems.forEach((item, idx) => {
+        item.addEventListener('click', function() {
+            subMenuItems.forEach(other => other.classList.remove('active'));
+            this.classList.add('active');
+            const parentCollapse = this.closest('.collapse');
+            if (parentCollapse) {
+                const toggle = document.querySelector(`.sidebar-menu > .menu-item[href="#${parentCollapse.id}"]`);
+                if (toggle) {
+                    setActiveTopMenu(toggle);
+                    const topIdx = Array.from(topMenuItems).indexOf(toggle);
+                    sessionStorage.setItem('erp_active_top_' + window.location.pathname, topIdx);
+                }
+            }
+            sessionStorage.setItem('erp_active_sub_' + window.location.pathname, idx);
+        });
+    });
+
+    // Restore active state if no server-side route already matched a submenu
+    const hasServerSubActive = Array.from(subMenuItems).some(i => i.classList.contains('active'));
+    if (!hasServerSubActive) {
+        const savedSubIdx = sessionStorage.getItem('erp_active_sub_' + window.location.pathname);
+        const savedTopIdx = sessionStorage.getItem('erp_active_top_' + window.location.pathname);
+        if (savedSubIdx !== null && subMenuItems[savedSubIdx]) {
+            subMenuItems.forEach(other => other.classList.remove('active'));
+            subMenuItems[savedSubIdx].classList.add('active');
+            const parentCollapse = subMenuItems[savedSubIdx].closest('.collapse');
+            if (parentCollapse) parentCollapse.classList.add('show');
+        }
+        if (savedTopIdx !== null && topMenuItems[savedTopIdx]) {
+            setActiveTopMenu(topMenuItems[savedTopIdx]);
+        }
+    }
+
     const menuHeaders = document.querySelectorAll('.menu-item-has-submenu');
     menuHeaders.forEach(header => {
         header.addEventListener('click', function(e) {

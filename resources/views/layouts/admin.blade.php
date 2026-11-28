@@ -19,11 +19,10 @@
     <!-- Custom Modern Admin CSS -->
     <link href="{{ asset('assets/css/admin-modern.css') }}" rel="stylesheet">
     
-    <!-- Inline styles to support dynamic white-label theme colors -->
+    <!-- Inline styles to support dynamic white-label accent if needed -->
     <style>
         :root {
-            --primary: {{ $current_school->theme_color ?? '#24384D' }};
-            --primary-hover: {{ ($current_school->theme_color ?? '#24384D') . 'dd' }};
+            --school-brand: {{ $current_school->theme_color ?? '#0ea5e9' }};
         }
     </style>
     @yield('styles')
