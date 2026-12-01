@@ -19,10 +19,18 @@ $project_path = dirname(__DIR__);
 
 // Read .env to get DB_USERNAME and optional GITHUB_TOKEN
 $env_file = $project_path . DIRECTORY_SEPARATOR . '.env';
+$env_example = $project_path . DIRECTORY_SEPARATOR . '.env.example';
+$is_windows_env = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
+if (!$is_windows_env && !file_exists($env_file) && file_exists($env_example)) {
+    @copy($env_example, $env_file);
+}
 $env_content = file_exists($env_file) ? @file_get_contents($env_file) : '';
-$env_db_user = 'enexaerp';
+$env_db_user = 'enexa-school-db';
 if (preg_match('/^DB_USERNAME=(.*)$/m', $env_content, $m_user)) {
-    $env_db_user = trim($m_user[1], " \t\n\r\0\x0B\"'");
+    $parsed_user = trim($m_user[1], " \t\n\r\0\x0B\"'");
+    if (!empty($parsed_user)) {
+        $env_db_user = $parsed_user;
+    }
 }
 
 // Persist GitHub token to .env if submitted from the deployment UI
@@ -177,11 +185,11 @@ PY;
     }
 }
 
-// Auto-sync Production Mail Configuration into .env
+// Auto-sync Production Environment & Mail Configuration into .env
 $mail_sync_feedback = null;
 if (file_exists($env_file)) {
     $cur_env = @file_get_contents($env_file) ?: '';
-    $mail_replacements = [
+    $env_replacements = [
         'APP_NAME' => '"Enexa School ERP"',
         'MAIL_MAILER' => 'smtp',
         'MAIL_HOST' => 'smtp.gmail.com',
@@ -192,11 +200,28 @@ if (file_exists($env_file)) {
         'MAIL_FROM_ADDRESS' => 'contact@enexa.in',
         'MAIL_FROM_NAME' => '"Enexa School ERP - Enexa IT Solutions Private Limited"',
     ];
+    if (!$is_windows_env) {
+        $env_replacements = array_merge($env_replacements, [
+            'APP_ENV' => 'production',
+            'APP_DEBUG' => 'false',
+            'APP_URL' => 'https://enexaerp.in',
+            'DB_CONNECTION' => 'mysql',
+            'DB_HOST' => '127.0.0.1',
+            'DB_PORT' => '3306',
+            'DB_DATABASE' => 'enexa-school-db',
+            'DB_USERNAME' => 'enexa-school-db',
+            'DB_PASSWORD' => 'enexa-school-db',
+        ]);
+        if (preg_match('/^APP_KEY=\s*$/m', $cur_env)) {
+            $env_replacements['APP_KEY'] = 'base64:' . base64_encode(random_bytes(32));
+        }
+        $env_db_user = 'enexa-school-db';
+    }
     $needs_write = false;
-    foreach ($mail_replacements as $mk => $mv) {
-        $re = "/^{$mk}=.*$/m";
+    foreach ($env_replacements as $mk => $mv) {
+        $re = "/^(?:#\s*)?{$mk}=.*$/m";
         if (preg_match($re, $cur_env)) {
-            $cur_env = preg_replace($re, "{$mk}={$mv}", $cur_env);
+            $cur_env = preg_replace($re, "{$mk}={$mv}", $cur_env, 1);
             $needs_write = true;
         } else {
             $cur_env .= "\n{$mk}={$mv}";
@@ -205,7 +230,7 @@ if (file_exists($env_file)) {
     }
     if ($needs_write) {
         @file_put_contents($env_file, $cur_env);
-        $mail_sync_feedback = "Synced Gmail SMTP settings (contact@enexa.in, Port 465 SSL) into .env";
+        $mail_sync_feedback = "Synced production settings (DB: enexa-school-db, Gmail SMTP: contact@enexa.in) into .env";
     }
 }
 
@@ -434,10 +459,20 @@ if (!file_exists($build_manifest)) {
 }
 
 // Commands definition
+$has_git_dir = is_dir($project_path . DIRECTORY_SEPARATOR . '.git');
+$remote_cmd = $is_windows
+    ? ($has_git_dir ? "git remote set-url origin \"{$repo_url}\" 2>&1" : "git remote add origin \"{$repo_url}\" 2>&1")
+    : "git remote get-url origin >/dev/null 2>&1 && git remote set-url origin \"{$repo_url}\" || git remote add origin \"{$repo_url}\"";
+
 $commands = [
     'Git Safe Directory' => 'git config --global --add safe.directory "*"',
     'Ensure Directory Ownership' => ($is_windows ? 'echo Windows' : "sudo -n chown -R enexaerp:enexaerp \"{$project_path}\" 2>&1 || true"),
-    'Configure Remote Origin' => "git remote set-url origin \"{$repo_url}\"",
+];
+if (!$has_git_dir) {
+    $commands['Initialize Git Repository'] = 'git init 2>&1';
+}
+$commands += [
+    'Configure Remote Origin' => $remote_cmd,
     'Git Fetch Latest Code' => 'git fetch origin main 2>&1',
     'Git Force Sync to Origin Main' => 'git reset --hard origin/main 2>&1',
     'Composer Install (Download Vendor Packages)' => "{$composer_cmd} install --no-dev --optimize-autoloader --prefer-dist --no-interaction 2>&1",
