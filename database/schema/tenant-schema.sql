@@ -270,6 +270,7 @@ CREATE TABLE `castes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `branch_id` bigint(20) unsigned NOT NULL,
   `religion_id` bigint(20) unsigned NOT NULL,
+  `category_id` bigint(20) unsigned DEFAULT NULL,
   `name` varchar(255) NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -904,6 +905,8 @@ CREATE TABLE `fee_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `branch_id` bigint(20) unsigned NOT NULL,
   `name` varchar(255) NOT NULL,
+  `code` varchar(50) DEFAULT NULL,
+  `description` text DEFAULT NULL,
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -2117,6 +2120,7 @@ CREATE TABLE `student_documents` (
   `student_id` bigint(20) unsigned NOT NULL,
   `document_type` varchar(255) DEFAULT NULL,
   `document_name` varchar(255) DEFAULT NULL,
+  `document_number` varchar(255) DEFAULT NULL,
   `file_path` varchar(255) DEFAULT NULL,
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `updated_by` bigint(20) unsigned DEFAULT NULL,
@@ -2477,6 +2481,7 @@ CREATE TABLE `transport_routes` (
   `route_title` varchar(255) NOT NULL,
   `start_place` varchar(255) DEFAULT NULL,
   `end_place` varchar(255) DEFAULT NULL,
+  `distance` decimal(8,2) DEFAULT NULL,
   `status` varchar(255) NOT NULL DEFAULT 'active',
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `updated_by` bigint(20) unsigned DEFAULT NULL,
@@ -2722,3 +2727,18 @@ CREATE TABLE `visitors` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+
+-- Caste Categories & Castes category_id link
+CREATE TABLE IF NOT EXISTS `caste_categories` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `branch_id` bigint unsigned NOT NULL,
+  `religion_id` bigint unsigned NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `caste_categories_branch_id_index` (`branch_id`),
+  KEY `caste_categories_religion_id_index` (`religion_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

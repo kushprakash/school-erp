@@ -11,8 +11,14 @@ class FeeStructure extends TenantModel
         'section_id',
         'fee_group_id',
         'name',
+        'total_amount',
+        'applicable_months',
         'is_default',
         'status',
+    ];
+
+    protected $casts = [
+        'applicable_months' => 'array',
     ];
 
     public function branch()

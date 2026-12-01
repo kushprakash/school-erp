@@ -175,6 +175,8 @@ class MasterController extends Controller
                 'status' => 'active',
             ]);
 
+            \Database\Seeders\TenantDatabaseSeeder::seedBranchDefaults($branch->id);
+
             // 9. Create Default School Admin (within Tenant DB)
             $schoolAdminRole = \App\Models\Role::where('name', 'School Admin')->first();
             $adminUser = \App\Models\User::create([

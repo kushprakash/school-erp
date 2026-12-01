@@ -32,13 +32,14 @@ class TenantDatabaseResolver
             if ($school) {
                 session(['current_school_code' => $code]);
             }
-        } elseif ($request->has('school_code')) {
-            $code = $request->query('school_code');
+        } elseif ($request->filled('school_code')) {
+            $code = strtoupper(trim((string) $request->input('school_code')));
             $school = \App\Models\School::where('school_code', $code)->first();
             if ($school) {
                 session(['current_school_code' => $code]);
             }
-        } elseif (session()->has('current_school_code')) {
+        }
+        if (!$school && session()->has('current_school_code')) {
             $school = \App\Models\School::where('school_code', session('current_school_code'))->first();
         }
 

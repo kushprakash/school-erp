@@ -17,6 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('fee_group_id');
             $table->string('name');
             $table->decimal('total_amount', 10, 2)->default(0);
+            $table->json('applicable_months')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
 

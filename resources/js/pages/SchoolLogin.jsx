@@ -102,6 +102,21 @@ export default function SchoolLogin() {
             setVerifiedSchool(res.school);
             setPreviewSchool(res.school);
             setSchoolCode(res.school.school_code);
+            const iconHref = res.school?.favicon || res.school?.logo;
+            if (iconHref) {
+                ['icon', 'shortcut icon'].forEach((rel) => {
+                    let link = document.head.querySelector(`link[rel='${rel}']`);
+                    if (!link) {
+                        link = document.createElement('link');
+                        link.rel = rel;
+                        document.head.appendChild(link);
+                    }
+                    link.href = iconHref;
+                });
+            }
+            if (res.school?.school_name) {
+                document.title = `${res.school.school_name} — ERP Login`;
+            }
             setStep(2);
         } catch (err) {
             setPreviewSchool(null);
@@ -458,9 +473,19 @@ export default function SchoolLogin() {
                         )}
 
                         <div className="text-center mt-4 pt-3 border-top">
-                            <Link to="/" className="text-decoration-none small fw-semibold text-secondary">
-                                &larr; Back to Home
-                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (window.history.length > 1) {
+                                        navigate(-1);
+                                    } else {
+                                        navigate(initialCode ? `/school/${initialCode}` : '/');
+                                    }
+                                }}
+                                className="btn btn-link text-decoration-none small fw-semibold text-secondary p-0"
+                            >
+                                &larr; Back
+                            </button>
                         </div>
                     </div>
                 </div>

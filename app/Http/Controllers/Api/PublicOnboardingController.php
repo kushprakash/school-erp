@@ -330,6 +330,8 @@ class PublicOnboardingController extends Controller
                 'status' => 'active',
             ]);
 
+            \Database\Seeders\TenantDatabaseSeeder::seedBranchDefaults($branch->id);
+
             $schoolAdminRole = \App\Models\Role::where('name', 'School Admin')->first();
             $adminUser = \App\Models\User::create([
                 'branch_id' => $branch->id,

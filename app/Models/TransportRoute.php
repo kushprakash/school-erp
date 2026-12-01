@@ -11,7 +11,7 @@ class TransportRoute extends TenantModel
     use SoftDeletes;
 
     protected $fillable = [
-        'branch_id', 'route_title', 'start_place', 'end_place', 'status', 'created_by', 'updated_by'
+        'branch_id', 'route_title', 'start_place', 'end_place', 'distance', 'status', 'created_by', 'updated_by'
     ];
 
     public function branch(): BelongsTo

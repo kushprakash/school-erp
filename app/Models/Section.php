@@ -25,4 +25,9 @@ class Section extends TenantModel
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');
     }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
 }

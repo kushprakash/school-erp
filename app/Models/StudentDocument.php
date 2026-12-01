@@ -11,7 +11,7 @@ class StudentDocument extends Model
     protected $connection = 'tenant';
 
     protected $fillable = [
-        'branch_id', 'student_id', 'document_type', 'document_name', 'file_path',
+        'branch_id', 'student_id', 'document_type', 'document_name', 'document_number', 'file_path',
         'created_by', 'updated_by'
     ];
 

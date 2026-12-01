@@ -91,11 +91,16 @@ class BunnyStorageService
             // Upload to Bunny Storage via PUT request
             $uploadUrl = "https://{$this->storageHostname}/{$this->storageZone}/{$storagePath}";
             
-            $response = Http::withHeaders([
+            $http = Http::withHeaders([
                 'AccessKey' => $this->apiKey,
                 'Content-Type' => 'application/octet-stream',
-            ])->withBody($fileContent, 'application/octet-stream')
-              ->put($uploadUrl);
+            ])->withBody($fileContent, 'application/octet-stream');
+
+            if (app()->environment('local')) {
+                $http = $http->withoutVerifying();
+            }
+
+            $response = $http->put($uploadUrl);
 
             if (!$response->successful()) {
                 Log::error('BunnyStorage: Upload failed', [

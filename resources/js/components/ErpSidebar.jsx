@@ -13,12 +13,25 @@ export default function ErpSidebar({
     collapsed,
 }) {
     const [openDropdown, setOpenDropdown] = useState(activeSubKey ? activeKey : null);
+    const [openNested, setOpenNested] = useState(null);
 
     useEffect(() => {
         if (activeSubKey && activeKey) {
             setOpenDropdown(activeKey);
+            // Auto-open nested submenu if activeSubKey is inside a nested group
+            for (const section of sections || []) {
+                const parent = section.items.find((it) => it.key === activeKey);
+                if (parent?.children) {
+                    const nestedParent = parent.children.find(
+                        (c) => c.children && c.children.some((nc) => nc.key === activeSubKey)
+                    );
+                    if (nestedParent) {
+                        setOpenNested(nestedParent.key);
+                    }
+                }
+            }
         }
-    }, [activeKey, activeSubKey]);
+    }, [activeKey, activeSubKey, sections]);
 
     const handleTopClick = (item) => {
         if (item.children && item.children.length > 0) {
@@ -31,7 +44,22 @@ export default function ErpSidebar({
 
     const handleSubClick = (parentItem, subItem, e) => {
         e.stopPropagation();
+        if (subItem.children && subItem.children.length > 0) {
+            setOpenNested((prev) => (prev === subItem.key ? null : subItem.key));
+            return;
+        }
         onSelect(parentItem.key, subItem.key, subItem);
+    };
+
+    const countVisibleHeight = (children) => {
+        let total = 16;
+        for (const c of children) {
+            total += c.divider ? 32 : 42;
+            if (c.children && openNested === c.key) {
+                total += c.children.length * 38 + 12;
+            }
+        }
+        return total;
     };
 
     return (
@@ -89,50 +117,134 @@ export default function ErpSidebar({
                                         <div
                                             style={{
                                                 overflow: 'hidden',
-                                                maxHeight: isOpen ? `${item.children.length * 44 + 16}px` : '0px',
+                                                maxHeight: isOpen ? `${countVisibleHeight(item.children)}px` : '0px',
                                                 transition: 'max-height 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
                                             }}
                                         >
-                                            <div className="sidebar-submenu-wrap" style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '4px 12px 8px 18px' }}>
+                                            <div
+                                                className="sidebar-submenu-wrap"
+                                                style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '4px 12px 8px 18px' }}
+                                            >
                                                 {item.children.map((sub) => {
-                                                    const isSubActive = activeSubKey === sub.key;
+                                                    if (sub.divider) {
+                                                        return (
+                                                            <div
+                                                                key={sub.key}
+                                                                style={{
+                                                                    padding: '8px 14px 4px',
+                                                                    fontSize: '10.5px',
+                                                                    textTransform: 'uppercase',
+                                                                    color: '#94a3b8',
+                                                                    fontWeight: 700,
+                                                                    letterSpacing: '0.6px',
+                                                                }}
+                                                            >
+                                                                {sub.label}
+                                                            </div>
+                                                        );
+                                                    }
+
+                                                    const hasNested = Boolean(sub.children && sub.children.length > 0);
+                                                    const isNestedOpen = openNested === sub.key;
+                                                    const isSubActive =
+                                                        activeSubKey === sub.key ||
+                                                        (hasNested && sub.children.some((nc) => nc.key === activeSubKey));
+
                                                     return (
-                                                        <div
-                                                            key={sub.key}
-                                                            role="button"
-                                                            tabIndex={0}
-                                                            onClick={(e) => handleSubClick(item, sub, e)}
-                                                            onKeyDown={(e) => e.key === 'Enter' && handleSubClick(item, sub, e)}
-                                                            className={`menu-item ${isSubActive ? 'active' : ''}`}
-                                                            style={{
-                                                                padding: '0 14px 0 24px',
-                                                                fontSize: '12.5px',
-                                                                minHeight: '36px',
-                                                                height: '36px',
-                                                                margin: 0,
-                                                                borderRadius: '10px',
-                                                                color: isSubActive ? '#0ea5e9' : '#94a3b8',
-                                                                background: isSubActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                                                                fontWeight: isSubActive ? 600 : 500,
-                                                                position: 'relative',
-                                                            }}
-                                                        >
-                                                            {isSubActive && (
-                                                                <span
+                                                        <React.Fragment key={sub.key}>
+                                                            <div
+                                                                role="button"
+                                                                tabIndex={0}
+                                                                onClick={(e) => handleSubClick(item, sub, e)}
+                                                                onKeyDown={(e) => e.key === 'Enter' && handleSubClick(item, sub, e)}
+                                                                className={`menu-item justify-content-between ${isSubActive ? 'active' : ''}`}
+                                                                style={{
+                                                                    padding: '0 14px 0 24px',
+                                                                    fontSize: '12.5px',
+                                                                    minHeight: '35px',
+                                                                    height: '35px',
+                                                                    margin: 0,
+                                                                    borderRadius: '10px',
+                                                                    color: isSubActive ? '#0ea5e9' : '#94a3b8',
+                                                                    background: isSubActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                                                                    fontWeight: isSubActive ? 600 : 500,
+                                                                    position: 'relative',
+                                                                }}
+                                                            >
+                                                                {isSubActive && !hasNested && (
+                                                                    <span
+                                                                        style={{
+                                                                            position: 'absolute',
+                                                                            left: '10px',
+                                                                            top: '50%',
+                                                                            transform: 'translateY(-50%)',
+                                                                            width: '3px',
+                                                                            height: '18px',
+                                                                            backgroundColor: '#ffffff',
+                                                                            borderRadius: '99px',
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                                <span>{sub.label}</span>
+                                                                {hasNested && (
+                                                                    <ChevronDown
+                                                                        size={11}
+                                                                        style={{
+                                                                            transform: isNestedOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                                            transition: 'transform 0.2s ease',
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </div>
+
+                                                            {hasNested && isNestedOpen && (
+                                                                <div
                                                                     style={{
-                                                                        position: 'absolute',
-                                                                        left: '10px',
-                                                                        top: '50%',
-                                                                        transform: 'translateY(-50%)',
-                                                                        width: '3px',
-                                                                        height: '18px',
-                                                                        backgroundColor: '#ffffff',
-                                                                        borderRadius: '99px',
+                                                                        display: 'flex',
+                                                                        flexDirection: 'column',
+                                                                        gap: '2px',
+                                                                        padding: '2px 0 4px 16px',
+                                                                        borderLeft: '1px solid rgba(148,163,184,0.25)',
+                                                                        marginLeft: '18px',
                                                                     }}
-                                                                />
+                                                                >
+                                                                    {sub.children.map((nc) => {
+                                                                        const isNcActive = activeSubKey === nc.key;
+                                                                        return (
+                                                                            <div
+                                                                                key={nc.key}
+                                                                                role="button"
+                                                                                tabIndex={0}
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    onSelect(item.key, nc.key, nc);
+                                                                                }}
+                                                                                onKeyDown={(e) => {
+                                                                                    if (e.key === 'Enter') {
+                                                                                        e.stopPropagation();
+                                                                                        onSelect(item.key, nc.key, nc);
+                                                                                    }
+                                                                                }}
+                                                                                className={`menu-item ${isNcActive ? 'active' : ''}`}
+                                                                                style={{
+                                                                                    padding: '0 12px 0 18px',
+                                                                                    fontSize: '12px',
+                                                                                    minHeight: '32px',
+                                                                                    height: '32px',
+                                                                                    margin: 0,
+                                                                                    borderRadius: '8px',
+                                                                                    color: isNcActive ? '#0ea5e9' : '#94a3b8',
+                                                                                    background: isNcActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                                                                                    fontWeight: isNcActive ? 600 : 500,
+                                                                                }}
+                                                                            >
+                                                                                <span>{nc.label}</span>
+                                                                            </div>
+                                                                        );
+                                                                    })}
+                                                                </div>
                                                             )}
-                                                            <span>{sub.label}</span>
-                                                        </div>
+                                                        </React.Fragment>
                                                     );
                                                 })}
                                             </div>
@@ -161,4 +273,3 @@ export default function ErpSidebar({
         </aside>
     );
 }
-

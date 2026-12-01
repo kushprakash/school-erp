@@ -44,6 +44,8 @@ class SchoolApiController extends Controller
 
         session(['current_school_code' => $school->school_code]);
 
+        $faviconUrl = \App\Models\Setting::where('school_id', $school->id)->where('key_name', 'favicon')->value('key_value') ?: ($school->logo ?? '');
+
         return response()->json([
             'school' => [
                 'id' => $school->id,
@@ -51,6 +53,7 @@ class SchoolApiController extends Controller
                 'school_name' => $school->school_name,
                 'theme_color' => $school->theme_color,
                 'logo' => $school->logo,
+                'favicon' => $faviconUrl,
             ],
         ]);
     }
@@ -70,9 +73,13 @@ class SchoolApiController extends Controller
             $q->where('branch_id', $branchId)->orWhereNull('branch_id');
         })->where('status', 'active')->orderBy('start_date', 'desc')->get();
 
+        $faviconUrl = \App\Models\Setting::where('school_id', $school->id)->where('key_name', 'favicon')->value('key_value') ?: ($school->logo ?? '');
+        $schoolPayload = $school->toArray();
+        $schoolPayload['favicon'] = $faviconUrl;
+
         return response()->json([
             'authenticated' => true,
-            'school' => $school,
+            'school' => $schoolPayload,
             'user' => [
                 'id' => session('school_user_id'),
                 'name' => session('school_user_name'),
@@ -152,9 +159,13 @@ class SchoolApiController extends Controller
             'school_academic_session_name' => $currentSession?->session_name ?? 'Current',
         ]);
 
+        $faviconUrl = \App\Models\Setting::where('school_id', $school->id)->where('key_name', 'favicon')->value('key_value') ?: ($school->logo ?? '');
+        $schoolPayload = $school->toArray();
+        $schoolPayload['favicon'] = $faviconUrl;
+
         return response()->json([
             'authenticated' => true,
-            'school' => $school,
+            'school' => $schoolPayload,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -197,27 +208,119 @@ class SchoolApiController extends Controller
         ]);
     }
 
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $school = app()->bound('current_school') ? app('current_school') : null;
         if (!session()->has('school_user_logged_in') || !$school) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
-        $recentCollections = FeeCollection::with('student')
+        $bid = (int) (session('school_user_branch_id') ?: (Branch::first()->id ?? 1));
+        $sid = session('school_academic_session_id')
+            ?: (\App\Models\AcademicSession::where('is_current', 1)->first()->id ?? \App\Models\AcademicSession::first()->id ?? null);
+        $today = date('Y-m-d');
+        $fromDate = $request->query('from_date') ?: $today;
+        $toDate = $request->query('to_date') ?: $fromDate;
+
+        $recentCollections = FeeCollection::where('branch_id', $bid)
+            ->whereDate('payment_date', '>=', $fromDate)
+            ->whereDate('payment_date', '<=', $toDate)
+            ->with('student')
             ->latest()
             ->take(8)
             ->get();
+
+        $activeStudents = Student::where('branch_id', $bid)
+            ->where('status', 'active')
+            ->with('currentAcademic')
+            ->get();
+
+        $feeService = new \App\Services\FeeCalculationService();
+        $totalDues = 0.0;
+        $sectionStudentsMap = [];
+
+        foreach ($activeStudents as $stu) {
+            $cid = (int) ($stu->currentAcademic?->class_id ?? 0);
+            $secId = (int) ($stu->currentAcademic?->section_id ?? 0);
+            $sectionStudentsMap["{$cid}:{$secId}"][] = $stu->id;
+
+            $ledger = $feeService->buildStudentLedger($stu->id, $sid);
+            $totalDues += (float) ($ledger['total_due_up_to_current'] ?? 0);
+        }
+
+        $rangeStudentAtt = \App\Models\StudentAttendance::where('branch_id', $bid)
+            ->whereDate('attendance_date', '>=', $fromDate)
+            ->whereDate('attendance_date', '<=', $toDate)
+            ->get(['student_id', 'status']);
+        $studentPresentToday = $rangeStudentAtt->where('status', 'present')->count();
+        $studentAbsentToday = $rangeStudentAtt->where('status', 'absent')->count();
+
+        $teachersCount = Teacher::where('branch_id', $bid)->count();
+        $teachersPresentToday = \App\Models\TeacherAttendance::where('branch_id', $bid)
+            ->whereDate('attendance_date', '>=', $fromDate)
+            ->whereDate('attendance_date', '<=', $toDate)
+            ->where('status', 'present')
+            ->count();
+
+        $vehiclesCount = \App\Models\Vehicle::where('branch_id', $bid)->count();
+        $vehicleAttRange = \App\Models\TransportAttendance::where('branch_id', $bid)
+            ->whereDate('attendance_date', '>=', $fromDate)
+            ->whereDate('attendance_date', '<=', $toDate)
+            ->get(['vehicle_id', 'status']);
+        $vehiclePresentToday = $vehicleAttRange->where('status', 'present')->count();
+        $vehiclesMarkedToday = $vehicleAttRange->pluck('vehicle_id')->filter()->unique()->count();
+
+        $rangeHomeworks = \App\Models\Homework::where('branch_id', $bid)
+            ->whereDate('homework_date', '>=', $fromDate)
+            ->whereDate('homework_date', '<=', $toDate)
+            ->get(['id', 'class_id', 'section_id']);
+        $homeworkAssignedToday = $rangeHomeworks->count();
+
+        $classes = \App\Models\SchoolClass::where('branch_id', $bid)
+            ->with(['sections' => fn ($q) => $q->orderBy('name')])
+            ->orderBy('id')
+            ->get();
+
+        $homeworkMissingSections = 0;
+        foreach ($classes as $cls) {
+            $secs = $cls->sections->isNotEmpty() ? $cls->sections : collect([(object) ['id' => 0, 'name' => 'All']]);
+            foreach ($secs as $sec) {
+                $secId = (int) ($sec->id ?? 0);
+                $hwCount = $rangeHomeworks->filter(function ($hw) use ($cls, $secId) {
+                    if ((int) $hw->class_id !== (int) $cls->id) return false;
+                    return $secId === 0 || !$hw->section_id || (int) $hw->section_id === $secId;
+                })->count();
+                if ($hwCount === 0) {
+                    $homeworkMissingSections++;
+                }
+            }
+        }
+
+        $feesCollected = (float) FeeCollection::where('branch_id', $bid)
+            ->whereDate('payment_date', '>=', $fromDate)
+            ->whereDate('payment_date', '<=', $toDate)
+            ->sum('total_amount');
 
         return response()->json([
             'school' => $school,
             'userName' => session('school_user_name', 'Administrator'),
             'userRole' => session('school_user_role', 'Admin'),
             'sessionName' => session('school_academic_session_name', 'Active'),
+            'fromDate' => $fromDate,
+            'toDate' => $toDate,
             'branchesCount' => Branch::count(),
-            'studentsCount' => Student::count(),
-            'teachersCount' => Teacher::count(),
-            'feesCollected' => (float) FeeCollection::sum('total_amount'),
+            'studentsCount' => $activeStudents->count(),
+            'teachersCount' => $teachersCount,
+            'feesCollected' => $feesCollected,
+            'totalDues' => round($totalDues, 2),
+            'studentPresentToday' => $studentPresentToday,
+            'studentAbsentToday' => $studentAbsentToday,
+            'teachersPresentToday' => $teachersPresentToday,
+            'vehiclesCount' => $vehiclesCount,
+            'vehiclePresentToday' => $vehiclePresentToday,
+            'vehiclesMarkedToday' => $vehiclesMarkedToday,
+            'homeworkAssignedToday' => $homeworkAssignedToday,
+            'homeworkMissingSections' => $homeworkMissingSections,
             'activeExamsCount' => Exam::count(),
             'activeNoticesCount' => Notice::count(),
             'recentCollections' => $recentCollections,
@@ -289,6 +392,9 @@ class SchoolApiController extends Controller
         }
 
         $data = $request->input('settings', []);
+        if (is_string($data)) {
+            $data = json_decode($data, true) ?: [];
+        }
         foreach ($data as $key => $val) {
             \App\Models\Setting::updateOrCreate(
                 ['school_id' => $school->id, 'key_name' => $key],
@@ -296,16 +402,64 @@ class SchoolApiController extends Controller
             );
         }
 
-        if ($request->filled('school_code')) {
-            $newCode = strtoupper(trim($request->input('school_code')));
-            if ($newCode !== $school->school_code) {
-                $request->validate(['school_code' => 'required|alpha_dash|unique:mysql.schools,school_code,' . $school->id]);
-                $school->update(['school_code' => $newCode]);
-                session(['current_school_code' => $newCode]);
+        $uploadDir = public_path('uploads/school/' . strtolower($school->school_code));
+        $folder = 'school/' . strtolower($school->school_code) . '/logos';
+        $bunny = new \App\Services\BunnyStorageService();
+
+        $uploadLogo = function ($file, string $prefix) use ($bunny, $folder, $uploadDir, $school) {
+            if ($bunny->isConfigured()) {
+                $res = $bunny->upload($file, $folder);
+                if (!empty($res['success']) && !empty($res['url'])) {
+                    return $res['url'];
+                }
             }
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $filename = $prefix . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $filename);
+            return '/uploads/school/' . strtolower($school->school_code) . '/' . $filename;
+        };
+
+        if ($request->hasFile('left_logo')) {
+            $url = $uploadLogo($request->file('left_logo'), 'left_logo');
+            $school->update(['logo' => $url]);
+            \App\Models\Setting::updateOrCreate(
+                ['school_id' => $school->id, 'key_name' => 'school_logo'],
+                ['key_value' => $url]
+            );
         }
 
-        return response()->json(['message' => 'Portal settings updated successfully.', 'school' => $school->fresh()]);
+        if ($request->hasFile('right_logo')) {
+            $url = $uploadLogo($request->file('right_logo'), 'right_logo');
+            \App\Models\Setting::updateOrCreate(
+                ['school_id' => $school->id, 'key_name' => 'right_logo'],
+                ['key_value' => $url]
+            );
+        }
+
+        if ($request->hasFile('footer_logo')) {
+            $url = $uploadLogo($request->file('footer_logo'), 'footer_logo');
+            \App\Models\Setting::updateOrCreate(
+                ['school_id' => $school->id, 'key_name' => 'footer_logo'],
+                ['key_value' => $url]
+            );
+        }
+
+        if ($request->hasFile('favicon')) {
+            $url = $uploadLogo($request->file('favicon'), 'favicon');
+            \App\Models\Setting::updateOrCreate(
+                ['school_id' => $school->id, 'key_name' => 'favicon'],
+                ['key_value' => $url]
+            );
+        }
+
+        $freshSettings = \App\Models\Setting::where('school_id', $school->id)->pluck('key_value', 'key_name');
+        return response()->json([
+            'message' => 'Portal settings updated successfully.',
+            'school' => $school->fresh(),
+            'settings' => $freshSettings,
+        ]);
     }
 
     public function profile()
@@ -331,6 +485,151 @@ class SchoolApiController extends Controller
         session(['school_user_name' => $user->name]);
 
         return response()->json(['message' => 'Profile updated successfully.', 'user' => $user]);
+    }
+
+    // ─── Public Dynamic School Website & CMS ────────────────────
+    protected function connectSchoolTenant(string $schoolCode): ?\App\Models\School
+    {
+        $school = \App\Models\School::where('school_code', strtoupper(trim($schoolCode)))->first();
+        if (!$school) {
+            return null;
+        }
+        config([
+            'database.connections.tenant.host' => $school->database_host ?: '127.0.0.1',
+            'database.connections.tenant.database' => $school->database_name,
+            'database.connections.tenant.username' => $school->database_username ?: 'root',
+            'database.connections.tenant.password' => $school->database_password ?? '',
+        ]);
+        \Illuminate\Support\Facades\DB::purge('tenant');
+        \Illuminate\Support\Facades\DB::reconnect('tenant');
+        return $school;
+    }
+
+    public function publicSite(string $schoolCode)
+    {
+        $school = $this->connectSchoolTenant($schoolCode);
+        if (!$school) {
+            return response()->json(['message' => 'School not found.'], 404);
+        }
+
+        $settings = \App\Models\Setting::where('school_id', $school->id)->pluck('key_value', 'key_name');
+        $branch = Branch::first();
+        $session = \App\Models\AcademicSession::where('is_current', 1)->first() ?: \App\Models\AcademicSession::first();
+        $notices = Notice::latest('id')->take(6)->get(['id', 'title', 'description', 'created_at']);
+        $classes = \App\Models\SchoolClass::orderBy('id')->get(['id', 'name']);
+
+        $cms = json_decode($settings['website_cms'] ?? '{}', true);
+        if (!is_array($cms)) {
+            $cms = [];
+        }
+
+        return response()->json([
+            'school' => [
+                'id' => $school->id,
+                'school_code' => $school->school_code,
+                'school_name' => $school->school_name,
+                'logo' => $settings['school_logo'] ?? $school->logo ?? '',
+                'right_logo' => $settings['right_logo'] ?? '',
+                'footer_logo' => ($settings['footer_logo'] ?? '') ?: ($settings['school_logo'] ?? $school->logo ?? ''),
+                'favicon' => ($settings['favicon'] ?? '') ?: ($settings['school_logo'] ?? $school->logo ?? ''),
+                'affiliated_code' => $settings['affiliated_school_code'] ?? '',
+                'tagline' => ($settings['school_tagline'] ?? '') ?: '',
+                'address' => ($settings['address'] ?? '') ?: ($branch?->address ?? ''),
+                'phone' => ($settings['contact_phone'] ?? '') ?: ($branch?->mobile ?: ($school->mobile ?? '')),
+                'email' => ($settings['contact_email'] ?? '') ?: ($branch?->email ?: ($school->email ?? '')),
+                'session_name' => $session?->session_name ?? '2026-2027',
+            ],
+            'theme' => $settings['website_theme'] ?? 'theme1',
+            'cms' => $cms,
+            'notices' => $notices,
+            'classes' => $classes,
+        ]);
+    }
+
+    public function publicSiteEnquiry(Request $request, string $schoolCode)
+    {
+        $school = $this->connectSchoolTenant($schoolCode);
+        if (!$school) {
+            return response()->json(['message' => 'School not found.'], 404);
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:30',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:500',
+            'class_id' => 'nullable|integer',
+        ]);
+
+        $branchId = Branch::first()->id ?? 1;
+        $sessionId = (\App\Models\AcademicSession::where('is_current', 1)->first() ?: \App\Models\AcademicSession::first())?->id;
+
+        $enquiry = \App\Models\Enquiry::create([
+            'branch_id' => $branchId,
+            'session_id' => $sessionId,
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'email' => $data['email'] ?? null,
+            'address' => $data['address'] ?? null,
+            'class_id' => !empty($data['class_id']) ? (int) $data['class_id'] : null,
+            'enquiry_date' => date('Y-m-d'),
+            'source' => 'Website',
+            'status' => 'new',
+        ]);
+
+        return response()->json([
+            'message' => 'Thank you! Your admission enquiry has been submitted.',
+            'item' => $enquiry,
+        ], 201);
+    }
+
+    public function websiteCms()
+    {
+        $school = app()->bound('current_school') ? app('current_school') : null;
+        if (!session()->has('school_user_logged_in') || !$school) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $settings = \App\Models\Setting::where('school_id', $school->id)->pluck('key_value', 'key_name');
+        $cms = json_decode($settings['website_cms'] ?? '{}', true);
+        if (!is_array($cms)) {
+            $cms = [];
+        }
+
+        return response()->json([
+            'school' => $school,
+            'theme' => $settings['website_theme'] ?? 'theme1',
+            'cms' => $cms,
+        ]);
+    }
+
+    public function updateWebsiteCms(Request $request)
+    {
+        $school = app()->bound('current_school') ? app('current_school') : null;
+        if (!session()->has('school_user_logged_in') || !$school) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $theme = $request->input('theme', 'theme1');
+        if (!in_array($theme, ['theme1', 'theme2', 'theme3', 'theme4', 'theme5'], true)) {
+            $theme = 'theme1';
+        }
+
+        \App\Models\Setting::updateOrCreate(
+            ['school_id' => $school->id, 'key_name' => 'website_theme'],
+            ['key_value' => $theme]
+        );
+
+        if ($request->has('cms')) {
+            $cmsData = $request->input('cms', []);
+            $cmsJson = is_array($cmsData) ? json_encode($cmsData) : (string) $cmsData;
+            \App\Models\Setting::updateOrCreate(
+                ['school_id' => $school->id, 'key_name' => 'website_cms'],
+                ['key_value' => $cmsJson]
+            );
+        }
+
+        return response()->json(['message' => 'Website theme & CMS updated successfully.', 'theme' => $theme]);
     }
 }
 
