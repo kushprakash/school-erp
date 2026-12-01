@@ -119,12 +119,18 @@ class MasterController extends Controller
             ]);
 
             if ($request->custom_domain) {
+                $customDomain = strtolower(trim($request->custom_domain));
                 SchoolDomain::create([
                     'school_id' => $school->id,
-                    'domain' => strtolower($request->custom_domain),
+                    'domain' => $customDomain,
                     'is_primary' => false,
                     'status' => 'active',
                 ]);
+                try {
+                    app(\App\Services\DomainProvisioningService::class)->provision($customDomain);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning("Custom domain provisioning failed for {$customDomain}: " . $e->getMessage());
+                }
             }
 
             // 4. Create default subscription

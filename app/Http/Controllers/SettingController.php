@@ -45,13 +45,28 @@ class SettingController extends Controller
         $school->email = $inputs['email'] ?? $school->email;
         
         if (isset($inputs['custom_domain']) && $inputs['custom_domain'] !== $school->custom_domain) {
-            $school->custom_domain = $inputs['custom_domain'] ? strtolower($inputs['custom_domain']) : null;
-            
+            $oldCustomDomain = $school->custom_domain;
+            $school->custom_domain = $inputs['custom_domain'] ? strtolower(trim($inputs['custom_domain'])) : null;
+
+            $domainService = app(\App\Services\DomainProvisioningService::class);
+            if ($oldCustomDomain && $oldCustomDomain !== $school->custom_domain) {
+                try {
+                    $domainService->remove($oldCustomDomain);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning("Failed removing old custom domain {$oldCustomDomain}: " . $e->getMessage());
+                }
+            }
+
             if ($school->custom_domain) {
                 \App\Models\SchoolDomain::updateOrCreate(
                     ['school_id' => $school->id, 'is_primary' => false],
                     ['domain' => $school->custom_domain, 'status' => 'active']
                 );
+                try {
+                    $domainService->provision($school->custom_domain);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning("Custom domain provisioning failed for {$school->custom_domain}: " . $e->getMessage());
+                }
             } else {
                 \App\Models\SchoolDomain::where('school_id', $school->id)->where('is_primary', false)->delete();
             }

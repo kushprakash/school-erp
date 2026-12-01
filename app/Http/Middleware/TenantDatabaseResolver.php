@@ -15,7 +15,8 @@ class TenantDatabaseResolver
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $host = $request->getHost();
+        $rawHost = $request->header('X-Custom-Domain') ?: $request->header('X-Forwarded-Host') ?: $request->getHost();
+        $host = strtolower(explode(':', trim((string) $rawHost))[0]);
         $isMasterPath = $request->is('master') || $request->is('master/*') || $request->is('api/master') || $request->is('api/master/*');
 
         if ($isMasterPath) {
@@ -48,12 +49,12 @@ class TenantDatabaseResolver
             $subdomain = null;
             $hostParts = explode('.', $host);
 
-            // e.g., ps001.schoolwala.com or ps001.localhost
+            // e.g., ps001.schoolwala.com, ps001.enexaerp.in, or ps001.localhost
             if (count($hostParts) > 1) {
                 $lastTwo = implode('.', array_slice($hostParts, -2));
-                if ($lastTwo === 'schoolwala.com' || $lastTwo === 'localhost') {
+                if (in_array($lastTwo, ['schoolwala.com', 'enexaerp.in', 'localhost'], true)) {
                     $subdomain = $hostParts[0];
-                    if (in_array($subdomain, ['www', 'schoolwala', 'master'])) {
+                    if (in_array($subdomain, ['www', 'schoolwala', 'enexaerp', 'master'], true)) {
                         $subdomain = null;
                     }
                 }
