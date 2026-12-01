@@ -477,9 +477,10 @@ $commands += [
     'Git Force Sync to Origin Main' => 'git reset --hard origin/main 2>&1',
     'Composer Install (Download Vendor Packages)' => "{$composer_cmd} install --no-dev --optimize-autoloader --prefer-dist --no-interaction 2>&1",
     'Storage Symlink' => "{$php_bin} artisan storage:link 2>&1 || true",
-    'Clear Laravel Optimize Caches' => "{$php_bin} artisan optimize:clear 2>&1",
+    'Clear Config Cache' => "{$php_bin} artisan config:clear 2>&1",
     'Run Central Migrations' => "{$php_bin} artisan migrate --force 2>&1",
     'Run Tenant School Migrations' => "{$php_bin} artisan tenants:migrate --no-interaction 2>&1",
+    'Clear Laravel Optimize Caches' => "{$php_bin} artisan optimize:clear 2>&1",
     'Current Git Commit Status' => 'git log -1 --pretty=format:"Commit: %h | %an (%ci) | %s" 2>&1'
 ];
 
