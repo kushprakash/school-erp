@@ -458,6 +458,29 @@ if (!file_exists($build_manifest)) {
     }
 }
 
+// 7. Resolve NPM Executable for Vite Frontend Build
+$npm_bin = '';
+if ($is_windows) {
+    $npm_bin = 'npm';
+} else {
+    $npm_which = trim((string) @exec('which npm 2>/dev/null'));
+    if (!empty($npm_which) && @is_executable($npm_which)) {
+        $npm_bin = $npm_which;
+    } else {
+        $npm_candidates = array_merge(
+            ['/usr/bin/npm', '/usr/local/bin/npm'],
+            glob('/home/*/.nvm/versions/node/*/bin/npm') ?: [],
+            glob('/root/.nvm/versions/node/*/bin/npm') ?: []
+        );
+        foreach ($npm_candidates as $nc) {
+            if (@is_executable($nc)) {
+                $npm_bin = $nc;
+                break;
+            }
+        }
+    }
+}
+
 // Commands definition
 $has_git_dir = is_dir($project_path . DIRECTORY_SEPARATOR . '.git');
 $remote_cmd = $is_windows
@@ -481,8 +504,17 @@ $commands += [
     'Run Central Migrations' => "{$php_bin} artisan migrate --force 2>&1",
     'Run Tenant School Migrations' => "{$php_bin} artisan tenants:migrate --no-interaction 2>&1",
     'Clear Laravel Optimize Caches' => "{$php_bin} artisan optimize:clear 2>&1",
-    'Current Git Commit Status' => 'git log -1 --pretty=format:"Commit: %h | %an (%ci) | %s" 2>&1'
 ];
+if (!file_exists($build_manifest) || isset($_GET['build'])) {
+    if (!empty($npm_bin)) {
+        $npm_dir = dirname($npm_bin);
+        $path_prefix = ($is_windows || $npm_dir === '.') ? '' : "PATH=\"{$npm_dir}:\$PATH\" ";
+        $commands['Build Frontend Assets (Vite)'] = "{$path_prefix}\"{$npm_bin}\" install --no-audit --no-fund 2>&1 && {$path_prefix}\"{$npm_bin}\" run build 2>&1";
+    } else {
+        $commands['Build Frontend Assets (Vite)'] = 'echo "npm not found on server; please run npm install && npm run build via SSH" && exit 1';
+    }
+}
+$commands['Current Git Commit Status'] = 'git log -1 --pretty=format:"Commit: %h | %an (%ci) | %s" 2>&1';
 
 $has_error = false;
 $start_time = microtime(true);

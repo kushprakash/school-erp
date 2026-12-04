@@ -11,6 +11,7 @@ import {
     ExternalLink,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { openEnexaBlankPopup, navigateEnexaPopup } from '../utils/enexaPopup';
 
 export default function SchoolSignupModal({ open, onClose, plans = [], initialPlanId = '' }) {
     const [step, setStep] = useState(1); // 1: Plan Summary, 2: School Form, 3: Paytm QR, 4: Done
@@ -43,29 +44,60 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
         }
     }, [open, initialPlanId, plans]);
 
-    // Auto-verify Paytm payment every 1 second on Step 3
+    // Auto-verify payment every 2 seconds on Step 3 + listen for popup postMessage
     useEffect(() => {
         if (step !== 3 || !qrData?.order_id || result) return;
         let locked = false;
+
+        const completeOnboard = async () => {
+            if (locked) return;
+            locked = true;
+            try {
+                const onboardRes = await apiRequest('/api/public/onboard/verify-qr', {
+                    method: 'POST',
+                    body: JSON.stringify({ order_id: qrData.order_id }),
+                });
+                setResult(onboardRes.credentials);
+                setStep(4);
+            } catch (err) {
+                locked = false;
+                setError(err.message || 'Verification failed. Please try again.');
+            }
+        };
+
+        const handleMessage = (event) => {
+            if (event?.data?.type === 'ENEXA_PAYMENT_RESULT' && qrData?.bridge_token && event.data.bridge_token === qrData.bridge_token) {
+                if (event.data.is_paid) {
+                    clearInterval(timer);
+                    completeOnboard();
+                } else {
+                    clearInterval(timer);
+                    setError('Payment was cancelled or failed. Please try again.');
+                }
+            }
+        };
+        window.addEventListener('message', handleMessage);
+
         const timer = setInterval(async () => {
             if (locked) return;
             try {
                 const statusRes = await apiRequest(`/api/public/onboard/order-status?order_id=${encodeURIComponent(qrData.order_id)}`);
                 if (statusRes.status === 'TXN_SUCCESS') {
-                    locked = true;
                     clearInterval(timer);
-                    const onboardRes = await apiRequest('/api/public/onboard/verify-qr', {
-                        method: 'POST',
-                        body: JSON.stringify({ order_id: qrData.order_id }),
-                    });
-                    setResult(onboardRes.credentials);
-                    setStep(4);
+                    completeOnboard();
+                } else if (statusRes.status === 'TXN_FAILURE') {
+                    clearInterval(timer);
+                    setError(statusRes.resp_msg || 'Payment failed or cancelled. Please try again.');
                 }
             } catch {
-                // Keep polling every 1 second silently
+                // Keep polling silently
             }
-        }, 1000);
-        return () => clearInterval(timer);
+        }, 2000);
+
+        return () => {
+            window.removeEventListener('message', handleMessage);
+            clearInterval(timer);
+        };
     }, [step, qrData, result]);
 
     if (!open) return null;
@@ -87,15 +119,22 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
         e.preventDefault();
         setSubmitting(true);
         setError('');
+        const popup = openEnexaBlankPopup();
         try {
             const res = await apiRequest('/api/public/onboard/initiate-qr', {
                 method: 'POST',
                 body: JSON.stringify(form),
             });
             setQrData(res);
+            if (res.checkout_url) {
+                navigateEnexaPopup(popup, res.checkout_url);
+            } else if (popup && !popup.closed) {
+                popup.close();
+            }
             setStep(3);
         } catch (err) {
-            setError(err.message || 'Could not initiate Paytm UPI QR');
+            if (popup && !popup.closed) popup.close();
+            setError(err.message || 'Could not initiate payment');
         } finally {
             setSubmitting(false);
         }
@@ -296,6 +335,30 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
                                 <ShieldCheck size={18} className="text-success flex-shrink-0" />
                             </div>
 
+                            {qrData.checkout_url ? (
+                                <div className="p-4 rounded-4 border text-center mb-3" style={{ background: '#fafcff', borderColor: '#e2e8f0' }}>
+                                    <div className="text-muted small fw-semibold mb-3">
+                                        AMOUNT TO PAY: <strong className="text-dark fs-4 ms-1">₹{qrData.formatted_amount}</strong>
+                                    </div>
+                                    <div className="py-3">
+                                        <div className="spinner-border text-primary mb-3" role="status" />
+                                        <div className="fw-bold text-dark mb-1">Waiting for payment confirmation...</div>
+                                        <div className="text-muted small mb-3">
+                                            Complete your payment in the popup window. It will close automatically once verified.
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => navigateEnexaPopup(null, qrData.checkout_url)}
+                                        className="btn w-100 justify-content-center d-flex align-items-center gap-2"
+                                        style={gradientBtn}
+                                    >
+                                        <ExternalLink size={15} />
+                                        <span>Open / Reopen Payment Window</span>
+                                    </button>
+                                </div>
+                            ) : (
+                            <>
                             <div className="p-4 rounded-4 border text-center mb-3" style={{ background: '#fafcff', borderColor: '#e2e8f0' }}>
                                 <div className="text-muted small fw-semibold mb-2">
                                     AMOUNT TO PAY: <strong className="text-dark fs-4 ms-1">₹{qrData.formatted_amount}</strong>
@@ -323,6 +386,8 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
                                 <span>Pay via UPI App (Mobile GPay / PhonePe / Paytm)</span>
                                 <ExternalLink size={14} />
                             </a>
+                            </>
+                            )}
 
                             <div className="d-flex justify-content-between align-items-center small pt-2">
                                 <button type="button" className="btn btn-link text-secondary text-decoration-none p-0 small" onClick={() => setStep(2)}>

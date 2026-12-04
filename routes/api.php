@@ -29,6 +29,10 @@ Route::post('/public/onboard/initiate-qr', [PublicOnboardingController::class, '
 Route::get('/public/onboard/order-status', [PublicOnboardingController::class, 'checkOrderStatus']);
 Route::post('/public/onboard/verify-qr', [PublicOnboardingController::class, 'verifyAndOnboard']);
 
+Route::post('/school/renew/initiate', [PublicOnboardingController::class, 'initiateRenewal']);
+Route::get('/school/renew/status', [PublicOnboardingController::class, 'checkRenewalStatus']);
+Route::post('/school/renew/verify', [PublicOnboardingController::class, 'verifyRenewal']);
+
 // Partner Portal APIs
 Route::prefix('partner')->group(function () {
     Route::post('/login', [PartnerApiController::class, 'login']);

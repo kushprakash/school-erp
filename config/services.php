@@ -49,6 +49,13 @@ return [
         'env' => env('PAYTM_ENV', 'production'),
     ],
 
+    'enexa_pay' => [
+        'enabled' => (bool) env('ENEXA_PAY_ENABLED', true),
+        'url' => rtrim((string) env('ENEXA_PAY_URL', 'https://enexa.in/payment'), '/'),
+        'key' => env('ENEXA_PAY_KEY', 'enx_26ikbxHI5T9QlbLnm3BQo3WiE3xlYgeF'),
+        'secret' => env('ENEXA_PAY_SECRET', 'sec_eZnyIXJogs0DJtJ8oq9Em0GV8F83WuWuzFy9Rni0ur5XGaq5'),
+    ],
+
     'enexa_mail' => [
         'host' => env('MAIL_HOST', 'smtp.gmail.com'),
         'port' => (int) env('MAIL_PORT', 465),

@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -72,6 +73,45 @@ class PublicOnboardingController extends Controller
         $amount = (float) $plan->price;
         $formattedAmount = number_format($amount, 2, '.', '');
         $txnid = 'PG' . rand(111, 999) . time();
+
+        if (config('services.enexa_pay.enabled')) {
+            $orderId = 'ENX_SCH_' . time() . '_' . strtoupper(Str::random(6));
+            $bridge = $this->initiateEnexaOrder(
+                orderId: $orderId,
+                amount: $amount,
+                customerName: $validated['owner_name'],
+                customerEmail: $validated['email'],
+                customerPhone: preg_replace('/[^0-9]/', '', (string) $validated['mobile']) ?: null,
+                notes: ['type' => 'school_onboard', 'plan_id' => $plan->id]
+            );
+
+            if (! $bridge['success']) {
+                return response()->json(['message' => $bridge['message']], 502);
+            }
+
+            $metadata = array_merge($validated, [
+                'order_id' => $orderId,
+                'txnid' => $txnid,
+                'bridge_token' => $bridge['bridge_token'],
+                'checkout_url' => $bridge['checkout_url'],
+                'plan_name' => $plan->name,
+                'amount' => $amount,
+            ]);
+
+            Cache::put("school_onboard_order_{$orderId}", $metadata, now()->addHours(6));
+
+            return response()->json([
+                'success' => true,
+                'gateway' => 'enexa_razorpay',
+                'order_id' => $orderId,
+                'bridge_token' => $bridge['bridge_token'],
+                'checkout_url' => $bridge['checkout_url'],
+                'amount' => $amount,
+                'formatted_amount' => number_format($amount, 2),
+                'plan_name' => $plan->name,
+            ]);
+        }
+
         $orderId = 'PTM_' . time() . '_' . strtoupper(Str::random(6));
 
         $paytmIntent = 'paytmmp://cash_wallet?pa=' . rawurlencode($vpa)
@@ -130,6 +170,10 @@ class PublicOnboardingController extends Controller
 
     protected function queryPaytmOrderStatus(string $orderId): array
     {
+        if (config('services.enexa_pay.enabled')) {
+            return $this->queryEnexaOrderStatus($orderId);
+        }
+
         $mid = config('services.paytm.key', 'oMLHAD02125387471881');
         $jsonData = json_encode(['MID' => $mid, 'ORDERID' => $orderId]);
         $url = 'https://securegw.paytm.in/order/status?JsonData=' . urlencode($jsonData);
@@ -420,5 +464,243 @@ class PublicOnboardingController extends Controller
         } catch (\Exception $e) {
             return response()->json(['message' => 'Onboarding Failed: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Initiate School Subscription Renewal via Enexa Razorpay Bridge
+     */
+    public function initiateRenewal(Request $request)
+    {
+        $validated = $request->validate([
+            'school_code' => 'required|string|max:64',
+            'plan_id' => 'nullable|exists:mysql.plans,id',
+        ]);
+
+        $school = School::with(['plan', 'latestSubscription'])
+            ->where('school_code', strtoupper(trim($validated['school_code'])))
+            ->first();
+
+        if (! $school) {
+            return response()->json(['success' => false, 'message' => 'School not found.'], 404);
+        }
+
+        $plan = ! empty($validated['plan_id']) ? Plan::findOrFail($validated['plan_id']) : $school->plan;
+        if (! $plan) {
+            return response()->json(['success' => false, 'message' => 'No plan attached to this school.'], 422);
+        }
+
+        $orderId = 'ENX_REN_' . time() . '_' . strtoupper(Str::random(6));
+        $amount = (float) $plan->price;
+
+        $bridge = $this->initiateEnexaOrder(
+            orderId: $orderId,
+            amount: $amount,
+            customerName: $school->owner_name ?: $school->school_name,
+            customerEmail: $school->email,
+            customerPhone: preg_replace('/[^0-9]/', '', (string) $school->mobile) ?: null,
+            notes: ['type' => 'school_renew', 'plan_id' => $plan->id]
+        );
+
+        if (! $bridge['success']) {
+            return response()->json(['success' => false, 'message' => $bridge['message']], 502);
+        }
+
+        Cache::put("school_renew_order_{$orderId}", [
+            'school_id' => $school->id,
+            'school_code' => $school->school_code,
+            'plan_id' => $plan->id,
+            'amount' => $amount,
+            'bridge_token' => $bridge['bridge_token'],
+        ], now()->addHours(6));
+
+        return response()->json([
+            'success' => true,
+            'gateway' => 'enexa_razorpay',
+            'order_id' => $orderId,
+            'bridge_token' => $bridge['bridge_token'],
+            'checkout_url' => $bridge['checkout_url'],
+            'amount' => $amount,
+            'formatted_amount' => number_format($amount, 2),
+            'plan_name' => $plan->name,
+        ]);
+    }
+
+    /**
+     * Poll School Renewal Order Status
+     */
+    public function checkRenewalStatus(Request $request)
+    {
+        $orderId = $request->query('order_id') ?: $request->input('order_id');
+        if (! $orderId) {
+            return response()->json(['success' => false, 'status' => 'INVALID', 'message' => 'Order ID required.'], 422);
+        }
+
+        return response()->json($this->queryEnexaOrderStatus($orderId));
+    }
+
+    /**
+     * Verify Payment & Renew School Subscription
+     */
+    public function verifyRenewal(Request $request)
+    {
+        $request->validate(['order_id' => 'required|string']);
+        $orderId = $request->order_id;
+        $metadata = Cache::get("school_renew_order_{$orderId}");
+
+        if (! $metadata) {
+            return response()->json(['success' => false, 'message' => 'Renewal session expired.'], 422);
+        }
+
+        $status = $this->queryEnexaOrderStatus($orderId);
+        if (($status['status'] ?? '') !== 'TXN_SUCCESS') {
+            return response()->json([
+                'success' => false,
+                'status' => $status['status'] ?? 'PENDING',
+                'message' => 'Payment not completed yet.',
+            ], 402);
+        }
+
+        $school = School::with(['partner', 'latestSubscription'])->findOrFail($metadata['school_id']);
+        $plan = Plan::findOrFail($metadata['plan_id']);
+
+        $baseDate = ($school->latestSubscription && $school->latestSubscription->end_date && now()->lt($school->latestSubscription->end_date))
+            ? \Carbon\Carbon::parse($school->latestSubscription->end_date)
+            : now();
+
+        $sub = Subscription::create([
+            'school_id' => $school->id,
+            'plan_id' => $plan->id,
+            'amount' => $plan->price,
+            'start_date' => $baseDate->toDateString(),
+            'end_date' => $baseDate->copy()->addMonthNoOverflow()->toDateString(),
+            'status' => 'active',
+        ]);
+
+        $school->update(['plan_id' => $plan->id, 'status' => 'active']);
+
+        if ($school->partner && $school->partner->status === 'active') {
+            $commission = round(($plan->price * $school->partner->commission_percent) / 100, 2);
+            PartnerPassbook::create([
+                'partner_id' => $school->partner->id,
+                'school_id' => $school->id,
+                'subscription_id' => $sub->id,
+                'type' => 'renewal',
+                'plan_name' => $plan->name,
+                'plan_amount' => $plan->price,
+                'commission_percent' => $school->partner->commission_percent,
+                'commission_amount' => $commission,
+                'payout_date' => now()->addMonthNoOverflow()->startOfMonth()->toDateString(),
+                'payout_status' => 'pending',
+            ]);
+        }
+
+        Cache::forget("school_renew_order_{$orderId}");
+
+        return response()->json([
+            'success' => true,
+            'message' => "Renewed '{$school->school_name}' until {$sub->end_date}.",
+            'subscription' => $sub,
+            'valid_until' => $sub->end_date,
+        ]);
+    }
+
+    protected function initiateEnexaOrder(
+        string $orderId,
+        float $amount,
+        ?string $customerName,
+        ?string $customerEmail,
+        ?string $customerPhone,
+        array $notes = []
+    ): array {
+        try {
+            $res = Http::timeout(15)->withHeaders([
+                'X-API-KEY' => (string) config('services.enexa_pay.key'),
+                'X-API-SECRET' => (string) config('services.enexa_pay.secret'),
+                'Accept' => 'application/json',
+            ])->post(config('services.enexa_pay.url') . '/api/v1/payments/initiate', [
+                'order_ref' => $orderId,
+                'amount' => $amount,
+                'currency' => 'INR',
+                'mode' => 'popup',
+                'customer_name' => $customerName,
+                'customer_email' => $customerEmail,
+                'customer_phone' => $customerPhone,
+                'notes' => $notes,
+            ]);
+
+            $json = $res->json();
+            if (! $res->successful() || empty($json['success'])) {
+                return [
+                    'success' => false,
+                    'message' => $json['message'] ?? 'Could not initiate payment on Enexa Payment Gateway.',
+                ];
+            }
+
+            return [
+                'success' => true,
+                'bridge_token' => $json['data']['bridge_token'] ?? null,
+                'checkout_url' => $json['data']['checkout_url'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            Log::error('Enexa PayBridge initiate error: ' . $e->getMessage());
+
+            return [
+                'success' => false,
+                'message' => 'Payment gateway connection failed. Please try again.',
+            ];
+        }
+    }
+
+    protected function queryEnexaOrderStatus(string $orderId): array
+    {
+        try {
+            $res = Http::timeout(12)->withHeaders([
+                'X-API-KEY' => (string) config('services.enexa_pay.key'),
+                'X-API-SECRET' => (string) config('services.enexa_pay.secret'),
+                'Accept' => 'application/json',
+            ])->post(config('services.enexa_pay.url') . '/api/v1/payments/verify', [
+                'order_ref' => $orderId,
+            ]);
+
+            if (! $res->successful()) {
+                return [
+                    'success' => false,
+                    'status' => 'PENDING',
+                    'order_id' => $orderId,
+                    'resp_msg' => 'Checking payment status...',
+                ];
+            }
+
+            $json = $res->json();
+            $data = $json['data'] ?? [];
+
+            if (! empty($json['is_paid'])) {
+                return [
+                    'success' => true,
+                    'status' => 'TXN_SUCCESS',
+                    'order_id' => $orderId,
+                    'txn_id' => $data['razorpay_payment_id'] ?? $orderId,
+                    'resp_msg' => 'Payment verified via Razorpay!',
+                ];
+            }
+
+            if (! empty($json['is_failed'])) {
+                return [
+                    'success' => false,
+                    'status' => 'TXN_FAILURE',
+                    'order_id' => $orderId,
+                    'resp_msg' => $data['failure_reason'] ?? 'Payment failed or cancelled.',
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Enexa queryEnexaOrderStatus [{$orderId}]: " . $e->getMessage());
+        }
+
+        return [
+            'success' => false,
+            'status' => 'PENDING',
+            'order_id' => $orderId,
+            'resp_msg' => 'Waiting for payment confirmation...',
+        ];
     }
 }
