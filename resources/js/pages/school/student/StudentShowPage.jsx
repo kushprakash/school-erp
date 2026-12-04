@@ -7,15 +7,20 @@ export default function StudentShowPage({ routeParam, onNavigate }) {
     const [canViewCreds, setCanViewCreds] = useState(false);
     const [creds, setCreds] = useState(null);
     const [copied, setCopied] = useState('');
+    const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (!routeParam) return;
+        setError('');
         apiRequest(`/api/school/student/${routeParam}`)
             .then((res) => {
                 setStudent(res.student);
                 setCanViewCreds(Boolean(res.can_view_credentials));
                 setCreds(res.portal_credentials || null);
+            })
+            .catch((err) => {
+                setError(err.message || 'Unable to load student profile.');
             })
             .finally(() => setLoading(false));
     }, [routeParam]);
@@ -28,7 +33,16 @@ export default function StudentShowPage({ routeParam, onNavigate }) {
     };
 
     if (loading) return <div className="erp-section-card text-muted">Loading student profile...</div>;
-    if (!student) return <div className="erp-section-card text-danger">Student not found.</div>;
+    if (error || !student) {
+        return (
+            <div className="erp-section-card">
+                <div className="text-danger small fw-semibold mb-2">{error || 'Student not found.'}</div>
+                <button type="button" onClick={() => onNavigate('/school/students/students')} className="btn btn-erp-outline btn-sm">
+                    <ArrowLeft size={14} /> Back to List
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div className="erp-section-card">
