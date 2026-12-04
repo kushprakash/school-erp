@@ -25,9 +25,11 @@ use App\Models\OnlineTest;
 use App\Models\ReportCard;
 use App\Models\Result;
 use App\Models\School;
+use App\Models\SchoolHoliday;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\StudentLeave;
 use App\Models\StudentTestAttempt;
 use App\Models\StudentTransport;
 use App\Models\Timetable;
@@ -422,8 +424,10 @@ class PortalApiController extends Controller
             }
         }
 
-        // 2. Attendance Analytics (single query for session/year)
-        $attendanceData = $this->buildAttendanceAnalytics($activeStudent->id, $currentSession, $targetMonth, $now);
+        // 2. Attendance Analytics & Holiday Calendar
+        $holidaysData = $this->buildHolidayCalendar($activeStudent->branch_id ?: 1, $currentSession, $targetMonth, $now);
+        $attendanceData = $this->buildAttendanceAnalytics($activeStudent->id, $currentSession, $targetMonth, $now, $holidaysData['month_day_map']);
+        $leavesData = $this->buildStudentLeaves($activeStudent->id);
 
         // 3. Fees & Payment Analytics
         $feesData = $this->buildFeeAnalytics($activeStudent->id, $currentSession, $now);
@@ -483,7 +487,7 @@ class PortalApiController extends Controller
         );
 
         // 12. Unified Notifications & Smart Alerts
-        $notifications = $this->buildNotifications($auth, $activeStudent, $attendanceData, $feesData, $examData, $homeworkData, $commData, $birthdays, $tz);
+        $notifications = $this->buildNotifications($auth, $activeStudent, $attendanceData, $feesData, $examData, $homeworkData, $commData, $birthdays, $holidaysData, $tz);
 
         $overview = [
             'total_children' => $students->count(),
@@ -495,6 +499,8 @@ class PortalApiController extends Controller
             'paid_fees' => $feesData['summary']['total_paid'],
             'upcoming_exams_count' => count($examData['upcoming_exams']),
             'upcoming_events_count' => count($commData['events']),
+            'upcoming_holidays_count' => count($holidaysData['upcoming']),
+            'pending_leaves_count' => $leavesData['summary']['pending'],
             'homework_pending_count' => $homeworkData['summary']['pending'] + $homeworkData['summary']['overdue'],
             'homework_total_count' => $homeworkData['summary']['total'],
             'overall_percentage' => $examData['summary']['overall_percentage'],
@@ -511,6 +517,8 @@ class PortalApiController extends Controller
             'active_student' => $this->buildDetailedProfile($activeStudent, $branch, $currentSession, $classTeacher),
             'overview' => $overview,
             'attendance' => $attendanceData,
+            'holidays' => $holidaysData,
+            'leaves' => $leavesData,
             'fees' => $feesData,
             'exams' => $examData,
             'homework' => $homeworkData,
@@ -587,6 +595,72 @@ class PortalApiController extends Controller
         return response()->json([
             'message' => 'Homework submitted successfully!',
             'submission' => $submission->load('attachments'),
+        ], 201);
+    }
+
+    /**
+     * POST /api/portal/leaves
+     * Allows both Student and Parent to apply leave for an authorized student.
+     */
+    public function applyLeave(Request $request): JsonResponse
+    {
+        $auth = $this->resolvePortalSession($request);
+        if (!$auth) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        StudentLeave::ensureTableExists();
+
+        $request->validate([
+            'student_id' => 'required|integer',
+            'leave_type' => 'required|string|max:100',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'reason' => 'required|string|max:2000',
+            'attachment' => 'nullable|file|max:5120',
+        ]);
+
+        $students = $this->loadStudentsForAuth($auth);
+        $student = $students->firstWhere('id', (int) $request->input('student_id'));
+        if (!$student) {
+            return response()->json(['message' => 'Unauthorized student record.'], 403);
+        }
+
+        $start = Carbon::parse($request->input('start_date'));
+        $end = Carbon::parse($request->input('end_date'));
+        $totalDays = $start->diffInDays($end) + 1;
+        $session = AcademicSession::where('is_current', 1)->first() ?: AcademicSession::first();
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $dir = public_path('uploads/student-leaves');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $safeName = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+            $file->move($dir, $safeName);
+            $attachmentPath = '/uploads/student-leaves/' . $safeName;
+        }
+
+        $leave = StudentLeave::create([
+            'branch_id' => $student->branch_id ?: 1,
+            'session_id' => $session?->id,
+            'student_id' => $student->id,
+            'applied_by_role' => $auth['role'],
+            'applied_by_name' => $auth['name'],
+            'leave_type' => trim((string) $request->input('leave_type')),
+            'start_date' => $start->format('Y-m-d'),
+            'end_date' => $end->format('Y-m-d'),
+            'total_days' => $totalDays,
+            'reason' => trim((string) $request->input('reason')),
+            'attachment_path' => $attachmentPath,
+            'status' => 'pending',
+        ]);
+
+        return response()->json([
+            'message' => 'Leave application submitted and sent for school admin approval.',
+            'item' => $leave,
         ], 201);
     }
 
@@ -861,7 +935,7 @@ class PortalApiController extends Controller
         ];
     }
 
-    protected function buildAttendanceAnalytics(int $studentId, ?AcademicSession $session, Carbon $targetMonth, Carbon $now): array
+    protected function buildAttendanceAnalytics(int $studentId, ?AcademicSession $session, Carbon $targetMonth, Carbon $now, array $holidayDayMap = []): array
     {
         $query = StudentAttendance::where('student_id', $studentId)
             ->orderByDesc('attendance_date');
@@ -905,6 +979,7 @@ class PortalApiController extends Controller
             $dateObj = $targetMonth->copy()->day($d);
             $dateStr = $dateObj->format('Y-m-d');
             $row = $byDate->get($dateStr);
+            $hol = $holidayDayMap[$dateStr] ?? null;
             $calendarDays[] = [
                 'day' => $d,
                 'date' => $dateStr,
@@ -913,6 +988,9 @@ class PortalApiController extends Controller
                 'status' => $row?->status,
                 'remarks' => $row?->remarks,
                 'is_today' => $dateStr === $todayKey,
+                'is_holiday' => $hol !== null,
+                'holiday_title' => $hol['title'] ?? null,
+                'holiday_type' => $hol['holiday_type'] ?? null,
             ];
         }
 
@@ -1620,6 +1698,114 @@ class PortalApiController extends Controller
         return $badges;
     }
 
+    protected function buildStudentLeaves(int $studentId): array
+    {
+        StudentLeave::ensureTableExists();
+        $rows = StudentLeave::where('student_id', $studentId)->latest('id')->take(40)->get();
+
+        return [
+            'summary' => [
+                'total' => $rows->count(),
+                'pending' => $rows->where('status', 'pending')->count(),
+                'approved' => $rows->where('status', 'approved')->count(),
+                'rejected' => $rows->where('status', 'rejected')->count(),
+            ],
+            'items' => $rows->map(fn ($l) => [
+                'id' => $l->id,
+                'leave_type' => $l->leave_type,
+                'start_date' => $l->start_date?->format('Y-m-d'),
+                'end_date' => $l->end_date?->format('Y-m-d'),
+                'total_days' => $l->total_days,
+                'reason' => $l->reason,
+                'attachment_path' => $l->attachment_path,
+                'status' => $l->status,
+                'applied_by_role' => $l->applied_by_role,
+                'applied_by_name' => $l->applied_by_name,
+                'admin_remarks' => $l->admin_remarks,
+                'created_at' => $l->created_at?->format('d M Y'),
+            ])->values()->all(),
+        ];
+    }
+
+    protected function buildHolidayCalendar(int $branchId, ?AcademicSession $session, Carbon $targetMonth, Carbon $now): array
+    {
+        SchoolHoliday::ensureTableExists();
+        $todayStr = $now->format('Y-m-d');
+
+        $holidays = SchoolHoliday::where('branch_id', $branchId)
+            ->where('is_active', true)
+            ->when($session, fn ($q) => $q->where(fn ($sub) => $sub->where('session_id', $session->id)->orWhereNull('session_id')))
+            ->orderBy('start_date')
+            ->get();
+
+        $items = $holidays->map(function ($h) use ($todayStr) {
+            $s = $h->start_date?->format('Y-m-d');
+            $e = $h->end_date?->format('Y-m-d') ?: $s;
+            return [
+                'id' => $h->id,
+                'title' => $h->title,
+                'holiday_type' => $h->holiday_type,
+                'start_date' => $s,
+                'end_date' => $e,
+                'total_days' => ($h->start_date && $h->end_date) ? ($h->start_date->diffInDays($h->end_date) + 1) : 1,
+                'description' => $h->description,
+                'is_today' => $s && $e && $todayStr >= $s && $todayStr <= $e,
+                'is_upcoming' => $e && $e >= $todayStr,
+            ];
+        })->values();
+
+        // Map every day in selected month that falls within a holiday range
+        $monthStart = $targetMonth->copy()->startOfMonth()->format('Y-m-d');
+        $monthEnd = $targetMonth->copy()->endOfMonth()->format('Y-m-d');
+        $monthDayMap = [];
+
+        foreach ($items as $h) {
+            if (!$h['start_date'] || !$h['end_date']) {
+                continue;
+            }
+            if ($h['end_date'] < $monthStart || $h['start_date'] > $monthEnd) {
+                continue;
+            }
+            $c = Carbon::parse(max($h['start_date'], $monthStart));
+            $limit = Carbon::parse(min($h['end_date'], $monthEnd));
+            $guard = 0;
+            while ($c->lte($limit) && $guard < 35) {
+                $guard++;
+                $monthDayMap[$c->format('Y-m-d')] = [
+                    'title' => $h['title'],
+                    'holiday_type' => $h['holiday_type'],
+                    'description' => $h['description'],
+                ];
+                $c->addDay();
+            }
+        }
+
+        $calendarDays = [];
+        for ($d = 1; $d <= $targetMonth->daysInMonth; $d++) {
+            $dateObj = $targetMonth->copy()->day($d);
+            $dateStr = $dateObj->format('Y-m-d');
+            $hol = $monthDayMap[$dateStr] ?? null;
+            $calendarDays[] = [
+                'day' => $d,
+                'date' => $dateStr,
+                'weekday' => $dateObj->format('D'),
+                'day_of_week' => $dateObj->dayOfWeekIso,
+                'is_sunday' => $dateObj->dayOfWeekIso === 7,
+                'is_today' => $dateStr === $todayStr,
+                'holiday' => $hol,
+            ];
+        }
+
+        return [
+            'selected_month' => $targetMonth->format('Y-m'),
+            'selected_month_label' => $targetMonth->format('F Y'),
+            'month_day_map' => $monthDayMap,
+            'calendar_days' => $calendarDays,
+            'upcoming' => $items->where('is_upcoming', true)->values()->all(),
+            'items' => $items->all(),
+        ];
+    }
+
     protected function buildNotifications(
         array $auth,
         Student $student,
@@ -1629,6 +1815,7 @@ class PortalApiController extends Controller
         array $homework,
         array $comm,
         array $birthdays,
+        array $holidays,
         string $tz
     ): array {
         $cacheKey = 'portal_read_alerts_' . ($auth['role'] === 'parent' ? 'f_' . $auth['family_id'] : 's_' . $auth['student_id']);
@@ -1728,6 +1915,19 @@ class PortalApiController extends Controller
                 'title' => "Happy Birthday, {$student->name}!",
                 'message' => $birthdays['active_student_wish'],
                 'time' => 'Today',
+                'is_read' => !empty($readMap[$k]),
+            ];
+        }
+
+        if (!empty($holidays['upcoming'])) {
+            $h0 = $holidays['upcoming'][0];
+            $k = "holiday_{$h0['id']}_{$h0['start_date']}";
+            $list[] = [
+                'id' => $k,
+                'category' => 'holiday',
+                'title' => "School Holiday: {$h0['title']}",
+                'message' => "{$h0['holiday_type']} ({$h0['start_date']}" . ($h0['end_date'] !== $h0['start_date'] ? " to {$h0['end_date']}" : '') . ')',
+                'time' => $h0['is_today'] ? 'Today' : 'Upcoming',
                 'is_read' => !empty($readMap[$k]),
             ];
         }

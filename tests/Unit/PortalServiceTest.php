@@ -65,9 +65,13 @@ class PortalServiceTest extends TestCase
 
         $this->getJson('/api/portal/me')->assertStatus(401);
         $this->getJson('/api/portal/dashboard')->assertStatus(401);
+        $this->postJson('/api/portal/leaves', [])->assertStatus(401);
         $this->postJson('/api/portal/complaints', [])->assertStatus(401);
         $this->postJson('/api/portal/notifications/read', [])->assertStatus(401);
         $this->getJson('/api/portal/receipt/1')->assertStatus(401);
         $this->getJson('/api/portal/report-card/1')->assertStatus(401);
+
+        $this->getJson('/api/school/attendance/student-leaves')->assertStatus(401);
+        $this->getJson('/api/school/attendance/holidays')->assertStatus(401);
     }
 }

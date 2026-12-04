@@ -2747,3 +2747,48 @@ CREATE TABLE IF NOT EXISTS `caste_categories` (
   KEY `caste_categories_branch_id_index` (`branch_id`),
   KEY `caste_categories_religion_id_index` (`religion_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `student_leaves` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `branch_id` bigint unsigned NOT NULL DEFAULT '1',
+  `session_id` bigint unsigned DEFAULT NULL,
+  `student_id` bigint unsigned NOT NULL,
+  `applied_by_role` varchar(20) NOT NULL DEFAULT 'student',
+  `applied_by_name` varchar(255) DEFAULT NULL,
+  `leave_type` varchar(100) NOT NULL DEFAULT 'Sick Leave',
+  `start_date` date NOT NULL,
+  `end_date` date NOT NULL,
+  `total_days` int NOT NULL DEFAULT '1',
+  `reason` text NOT NULL,
+  `attachment_path` varchar(255) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'pending',
+  `admin_remarks` text DEFAULT NULL,
+  `reviewed_by` bigint unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `student_leaves_branch_idx` (`branch_id`),
+  KEY `student_leaves_student_idx` (`student_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `school_holidays` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `branch_id` bigint unsigned NOT NULL DEFAULT '1',
+  `session_id` bigint unsigned DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `holiday_type` varchar(100) NOT NULL DEFAULT 'Festival',
+  `start_date` date NOT NULL,
+  `end_date` date NOT NULL,
+  `description` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `school_holidays_branch_idx` (`branch_id`),
+  KEY `school_holidays_start_idx` (`start_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

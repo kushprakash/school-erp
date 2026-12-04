@@ -216,6 +216,8 @@ export const SCHOOL_ERP_SECTIONS = [
                 icon: CalendarCheck,
                 children: [
                     { key: 'student-attendance', label: 'Student Attendance', module: 'student-attendance' },
+                    { key: 'student-leaves', label: 'Student Leaves', module: 'student-leaves' },
+                    { key: 'school-holidays', label: 'Holiday Calendar', module: 'school-holidays' },
                     { key: 'teacher-attendance', label: 'Teacher Attendance', module: 'teacher-attendance' },
                     { key: 'staff-attendance', label: 'Staff Attendance', module: 'staff-attendance' },
                     { key: 'hostel-attendance-link', label: 'Hostel Attendance', module: 'hostel-attendance' },

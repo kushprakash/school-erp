@@ -8,9 +8,11 @@ import {
     Cake,
     Calendar,
     CalendarCheck,
+    CalendarOff,
     CheckCheck,
     Clock,
     CreditCard,
+    FilePlus2,
     GraduationCap,
     LayoutDashboard,
     LogOut,
@@ -38,8 +40,10 @@ import {
     CommunicationSection,
     ExamsSection,
     FeesSection,
+    HolidayCalendarSection,
     HomeworkStudySection,
     KpiStatCard,
+    LeaveSection,
     ProfileSection,
     TimetableSection,
     TransportSection,
@@ -160,6 +164,24 @@ export default function StudentParentPortalPage() {
         await loadDashboard(selectedStudentId, selectedMonth);
     };
 
+    const handleApplyLeave = async ({ leave_type, start_date, end_date, reason, attachment }) => {
+        const formData = new FormData();
+        formData.append('student_id', selectedStudentId);
+        formData.append('leave_type', leave_type);
+        formData.append('start_date', start_date);
+        formData.append('end_date', end_date);
+        formData.append('reason', reason);
+        if (attachment) formData.append('attachment', attachment);
+
+        const res = await apiRequest('/api/portal/leaves', {
+            method: 'POST',
+            headers: getPortalHeaders(),
+            body: formData,
+        });
+        showToast(res.message || 'Leave application submitted!');
+        await loadDashboard(selectedStudentId, selectedMonth);
+    };
+
     const handleMarkRead = async (id = null, markAll = false) => {
         const alertKeys = (dashboard?.notifications || []).filter((n) => typeof n.id === 'string').map((n) => n.id);
         await apiRequest('/api/portal/notifications/read', {
@@ -213,6 +235,8 @@ export default function StudentParentPortalPage() {
               { id: 'analytics', label: 'Child Analytics', icon: TrendingUp },
               { id: 'profile', label: 'Child Profile', icon: User },
               { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
+              { id: 'leaves', label: 'Apply Leave', icon: FilePlus2, badge: ov.pending_leaves_count || 0 },
+              { id: 'holidays', label: 'Holiday Calendar', icon: CalendarOff },
               { id: 'fees', label: 'Fees & Payments', icon: CreditCard },
               { id: 'exams', label: 'Exams & Report Cards', icon: Award },
               { id: 'homework', label: 'Homework & Study', icon: BookOpen },
@@ -229,6 +253,8 @@ export default function StudentParentPortalPage() {
               { id: 'homework', label: 'Smart Study Hub', icon: BookOpen },
               { id: 'timetable', label: 'Timetable', icon: Clock },
               { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
+              { id: 'leaves', label: 'Apply Leave', icon: FilePlus2, badge: ov.pending_leaves_count || 0 },
+              { id: 'holidays', label: 'Holiday Calendar', icon: CalendarOff },
               { id: 'exams', label: 'Results & Report Cards', icon: Award },
               { id: 'fees', label: 'Fee Ledger', icon: CreditCard },
               { id: 'profile', label: 'My Profile', icon: User },
@@ -438,8 +464,9 @@ export default function StudentParentPortalPage() {
                                                 </div>
                                             </div>
                                             <div className="d-flex flex-wrap gap-2">
-                                                <button type="button" onClick={() => selectNav('fees')} className="btn btn-sm btn-light fw-semibold">Fee Ledger</button>
-                                                <button type="button" onClick={() => selectNav('communication')} className="btn btn-sm btn-outline-light fw-semibold">Contact Teacher</button>
+                                                <button type="button" onClick={() => selectNav('leaves')} className="btn btn-sm btn-light fw-semibold">Apply Leave</button>
+                                                <button type="button" onClick={() => selectNav('holidays')} className="btn btn-sm btn-outline-light fw-semibold">Holidays</button>
+                                                <button type="button" onClick={() => selectNav('fees')} className="btn btn-sm btn-outline-light fw-semibold">Fee Ledger</button>
                                             </div>
                                         </div>
                                     </div>
@@ -478,7 +505,8 @@ export default function StudentParentPortalPage() {
                                             </div>
                                             <div className="d-flex flex-wrap gap-2">
                                                 <button type="button" onClick={() => selectNav('homework')} className="btn btn-sm btn-light fw-semibold">Open Study Hub</button>
-                                                <button type="button" onClick={() => selectNav('achievements')} className="btn btn-sm btn-outline-light fw-semibold">My Badges ({(dashboard?.achievements || []).length})</button>
+                                                <button type="button" onClick={() => selectNav('leaves')} className="btn btn-sm btn-outline-light fw-semibold">Apply Leave</button>
+                                                <button type="button" onClick={() => selectNav('holidays')} className="btn btn-sm btn-outline-light fw-semibold">Holiday Calendar</button>
                                             </div>
                                         </div>
                                     </div>
@@ -617,6 +645,25 @@ export default function StudentParentPortalPage() {
                     {activeSection === 'attendance' && (
                         <AttendanceSection
                             attendance={dashboard?.attendance}
+                            selectedMonth={selectedMonth}
+                            onMonthChange={handleMonthChange}
+                            accent={accent}
+                        />
+                    )}
+
+                    {activeSection === 'leaves' && (
+                        <LeaveSection
+                            leaves={dashboard?.leaves}
+                            student={profile}
+                            isParent={isParent}
+                            accent={accent}
+                            onApplyLeave={handleApplyLeave}
+                        />
+                    )}
+
+                    {activeSection === 'holidays' && (
+                        <HolidayCalendarSection
+                            holidays={dashboard?.holidays}
                             selectedMonth={selectedMonth}
                             onMonthChange={handleMonthChange}
                             accent={accent}

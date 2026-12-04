@@ -245,15 +245,17 @@ export function AttendanceSection({ attendance, selectedMonth, onMonthChange, ac
                                 className="rounded-3 p-2 border d-flex flex-column align-items-center justify-content-between"
                                 style={{
                                     minHeight: 62,
-                                    backgroundColor: badge ? badge.bg : '#fff',
-                                    borderColor: d.is_today ? accent : '#e2e8f0',
+                                    backgroundColor: badge ? badge.bg : d.is_holiday ? '#fef3c7' : '#fff',
+                                    borderColor: d.is_today ? accent : d.is_holiday ? '#f59e0b' : '#e2e8f0',
                                     borderWidth: d.is_today ? 2 : 1,
                                 }}
-                                title={d.remarks || d.status || 'No record'}
+                                title={d.holiday_title ? `Holiday: ${d.holiday_title}` : (d.remarks || d.status || 'No record')}
                             >
                                 <span className="small fw-bold text-dark">{d.day}</span>
                                 {badge ? (
                                     <span className="fw-bold" style={{ fontSize: 10.5, color: badge.color }}>{badge.label}</span>
+                                ) : d.is_holiday ? (
+                                    <span className="fw-bold text-truncate w-100 text-center" style={{ fontSize: 9.5, color: '#92400e' }}>HOL</span>
                                 ) : (
                                     <span className="text-muted" style={{ fontSize: 10 }}>-</span>
                                 )}
@@ -1027,6 +1029,286 @@ export function AchievementsSection({ achievements = [], attendance, exams, home
                         );
                     })}
                 </div>
+            </div>
+        </div>
+    );
+}
+
+export function LeaveSection({ leaves, student, isParent, accent, onApplyLeave }) {
+    const today = new Date().toISOString().slice(0, 10);
+    const [leaveType, setLeaveType] = useState('Sick Leave');
+    const [startDate, setStartDate] = useState(today);
+    const [endDate, setEndDate] = useState(today);
+    const [reason, setReason] = useState('');
+    const [attachment, setAttachment] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    const summary = leaves?.summary || { total: 0, pending: 0, approved: 0, rejected: 0 };
+    const items = leaves?.items || [];
+
+    const calcDays = () => {
+        if (!startDate || !endDate || endDate < startDate) return 1;
+        const diff = Math.round((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
+        return Math.max(1, diff + 1);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        try {
+            await onApplyLeave({ leave_type: leaveType, start_date: startDate, end_date: endDate, reason, attachment });
+            setReason('');
+            setAttachment(null);
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="d-flex flex-column gap-4">
+            <div className="row g-3">
+                <div className="col-6 col-md-3"><KpiStatCard label="Total Requests" value={summary.total} sub="Leave applications" icon={Calendar} iconBg="#e0f2fe" iconColor="#0284c7" /></div>
+                <div className="col-6 col-md-3"><KpiStatCard label="Pending Approval" value={summary.pending} sub="Awaiting review" icon={Clock} iconBg="#fef3c7" iconColor="#d97706" /></div>
+                <div className="col-6 col-md-3"><KpiStatCard label="Approved Leaves" value={summary.approved} sub="Synced to attendance" icon={CheckCircle2} iconBg="#dcfce7" iconColor="#16a34a" /></div>
+                <div className="col-6 col-md-3"><KpiStatCard label="Rejected" value={summary.rejected} sub="Declined requests" icon={AlertCircle} iconBg="#fee2e2" iconColor="#dc2626" /></div>
+            </div>
+
+            <div className="row g-4">
+                <div className="col-lg-5">
+                    <div className="portal-card p-4 h-100">
+                        <h6 className="fw-bold text-dark mb-1">Apply for Student Leave</h6>
+                        <div className="text-muted small mb-3">
+                            {isParent
+                                ? `Submitting leave application as Parent for ${student?.name || 'your child'}`
+                                : `Submitting leave application for ${student?.name || 'yourself'}`}
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+                            <div>
+                                <label className="form-label small fw-semibold mb-1">Leave Type</label>
+                                <select className="form-select form-select-sm" value={leaveType} onChange={(e) => setLeaveType(e.target.value)}>
+                                    <option value="Sick Leave">Sick Leave</option>
+                                    <option value="Casual Leave">Casual Leave</option>
+                                    <option value="Family Event">Family Function / Event</option>
+                                    <option value="Emergency">Emergency Leave</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div className="row g-2">
+                                <div className="col-6">
+                                    <label className="form-label small fw-semibold mb-1">From Date</label>
+                                    <input
+                                        type="date"
+                                        className="form-control form-control-sm"
+                                        value={startDate}
+                                        onChange={(e) => {
+                                            setStartDate(e.target.value);
+                                            if (endDate < e.target.value) setEndDate(e.target.value);
+                                        }}
+                                        required
+                                    />
+                                </div>
+                                <div className="col-6">
+                                    <label className="form-label small fw-semibold mb-1">To Date ({calcDays()} day{calcDays() > 1 ? 's' : ''})</label>
+                                    <input
+                                        type="date"
+                                        className="form-control form-control-sm"
+                                        value={endDate}
+                                        min={startDate}
+                                        onChange={(e) => setEndDate(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="form-label small fw-semibold mb-1">Reason for Leave *</label>
+                                <textarea
+                                    className="form-control form-control-sm"
+                                    rows={3}
+                                    placeholder="Please explain the reason for leave..."
+                                    value={reason}
+                                    onChange={(e) => setReason(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="form-label small fw-semibold mb-1">Medical / Supporting Document (Optional)</label>
+                                <input
+                                    type="file"
+                                    className="form-control form-control-sm"
+                                    onChange={(e) => setAttachment(e.target.files?.[0] || null)}
+                                />
+                            </div>
+                            <button type="submit" disabled={submitting} className="btn btn-sm text-white fw-semibold py-2" style={{ backgroundColor: accent }}>
+                                <Send size={14} className="me-1" /> {submitting ? 'Submitting...' : 'Submit Leave Application'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div className="col-lg-7">
+                    <div className="portal-card p-4 h-100">
+                        <h6 className="fw-bold text-dark mb-3">Leave Application History</h6>
+                        {items.length === 0 ? (
+                            <div className="text-center text-muted py-5 small">No leave applications submitted yet.</div>
+                        ) : (
+                            <div className="d-flex flex-column gap-2" style={{ maxHeight: 420, overflowY: 'auto' }}>
+                                {items.map((l) => (
+                                    <div key={l.id} className="p-3 rounded-3 border bg-light-subtle">
+                                        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <span className="fw-bold text-dark small">{l.leave_type}</span>
+                                                <span className="badge bg-light text-secondary border text-uppercase" style={{ fontSize: 10 }}>
+                                                    By {l.applied_by_role}
+                                                </span>
+                                            </div>
+                                            <span className={`badge text-uppercase ${
+                                                l.status === 'approved'
+                                                    ? 'bg-success-subtle text-success'
+                                                    : l.status === 'rejected'
+                                                      ? 'bg-danger-subtle text-danger'
+                                                      : 'bg-warning-subtle text-dark'
+                                            }`}>
+                                                {l.status}
+                                            </span>
+                                        </div>
+                                        <div className="small fw-semibold text-primary mb-1">
+                                            {l.start_date}{l.end_date !== l.start_date ? ` to ${l.end_date}` : ''} • {l.total_days} day{l.total_days > 1 ? 's' : ''}
+                                        </div>
+                                        <div className="small text-secondary">{l.reason}</div>
+                                        {l.attachment_path && (
+                                            <a href={l.attachment_path} target="_blank" rel="noreferrer" className="small d-inline-flex align-items-center gap-1 mt-1">
+                                                <Paperclip size={12} /> View Attachment
+                                            </a>
+                                        )}
+                                        {l.admin_remarks && (
+                                            <div className="mt-2 p-2 rounded-2 bg-white border small text-dark">
+                                                <strong>School Remark:</strong> {l.admin_remarks}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function HolidayCalendarSection({ holidays, selectedMonth, onMonthChange, accent }) {
+    const days = holidays?.calendar_days || [];
+    const upcoming = holidays?.upcoming || [];
+    const allItems = holidays?.items || [];
+    const firstDow = days.length > 0 ? days[0].day_of_week : 1;
+    const blanks = Array.from({ length: Math.max(0, firstDow - 1) });
+
+    return (
+        <div className="d-flex flex-column gap-4">
+            <div className="row g-4">
+                <div className="col-lg-7">
+                    <div className="portal-card p-4 h-100">
+                        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h6 className="fw-bold text-dark mb-0">School Holiday Calendar — {holidays?.selected_month_label}</h6>
+                                <div className="text-muted small">Official school holidays published by administration</div>
+                            </div>
+                            <input
+                                type="month"
+                                className="form-control form-control-sm"
+                                style={{ maxWidth: 175 }}
+                                value={selectedMonth}
+                                onChange={(e) => onMonthChange(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="portal-calendar-grid text-center small fw-bold text-muted mb-2">
+                            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d}>{d}</div>)}
+                        </div>
+                        <div className="portal-calendar-grid">
+                            {blanks.map((_, i) => <div key={`hb-${i}`} />)}
+                            {days.map((d) => {
+                                const hol = d.holiday;
+                                return (
+                                    <div
+                                        key={d.date}
+                                        className="rounded-3 p-2 border d-flex flex-column justify-content-between"
+                                        style={{
+                                            minHeight: 68,
+                                            backgroundColor: hol ? '#fef3c7' : d.is_sunday ? '#f8fafc' : '#fff',
+                                            borderColor: d.is_today ? accent : hol ? '#f59e0b' : '#e2e8f0',
+                                            borderWidth: d.is_today ? 2 : 1,
+                                        }}
+                                        title={hol ? `${hol.title} (${hol.holiday_type})` : ''}
+                                    >
+                                        <span className={`small fw-bold ${d.is_sunday ? 'text-danger' : 'text-dark'}`}>{d.day}</span>
+                                        {hol ? (
+                                            <span className="fw-semibold text-truncate" style={{ fontSize: 10, color: '#92400e' }}>
+                                                {hol.title}
+                                            </span>
+                                        ) : d.is_sunday ? (
+                                            <span className="text-muted" style={{ fontSize: 9.5 }}>Sunday</span>
+                                        ) : null}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-lg-5">
+                    <div className="portal-card p-4 h-100">
+                        <h6 className="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                            <Calendar size={18} className="text-warning" /> Upcoming Holidays ({upcoming.length})
+                        </h6>
+                        {upcoming.length === 0 ? (
+                            <div className="text-muted small py-4 text-center">No upcoming school holidays scheduled yet.</div>
+                        ) : (
+                            <div className="d-flex flex-column gap-2" style={{ maxHeight: 380, overflowY: 'auto' }}>
+                                {upcoming.map((h) => (
+                                    <div key={h.id} className="p-3 rounded-3 border bg-warning-subtle bg-opacity-25">
+                                        <div className="d-flex justify-content-between align-items-center mb-1">
+                                            <span className="fw-bold text-dark small">{h.title}</span>
+                                            <span className="badge bg-warning-subtle text-dark">{h.holiday_type}</span>
+                                        </div>
+                                        <div className="small fw-semibold text-primary">
+                                            {h.start_date}{h.end_date && h.end_date !== h.start_date ? ` to ${h.end_date}` : ''} ({h.total_days} day{h.total_days > 1 ? 's' : ''})
+                                        </div>
+                                        {h.description && <div className="small text-secondary mt-1">{h.description}</div>}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <div className="portal-card p-4">
+                <h6 className="fw-bold text-dark mb-3">All Session Holidays ({allItems.length})</h6>
+                {allItems.length === 0 ? (
+                    <div className="text-muted small py-2">No holidays published by school administration yet.</div>
+                ) : (
+                    <div className="table-responsive">
+                        <table className="table table-sm align-middle small mb-0">
+                            <thead className="table-light">
+                                <tr><th>Holiday</th><th>Type</th><th>Start Date</th><th>End Date</th><th>Days</th><th>Details</th></tr>
+                            </thead>
+                            <tbody>
+                                {allItems.map((h) => (
+                                    <tr key={h.id}>
+                                        <td className="fw-bold text-dark">{h.title}</td>
+                                        <td><span className="badge bg-warning-subtle text-dark">{h.holiday_type}</span></td>
+                                        <td>{h.start_date}</td>
+                                        <td>{h.end_date}</td>
+                                        <td>{h.total_days}</td>
+                                        <td className="text-secondary">{h.description || '-'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
         </div>
     );

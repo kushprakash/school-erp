@@ -241,6 +241,12 @@ Route::prefix('school')->group(function () {
         Route::post('/rfid', [AttendanceApiController::class, 'storeRfidAttendance']);
         Route::get('/biometric', [AttendanceApiController::class, 'biometricLogs']);
         Route::get('/reports', [AttendanceApiController::class, 'reports']);
+        Route::get('/student-leaves', [AttendanceApiController::class, 'studentLeaves']);
+        Route::post('/student-leaves/{id}/review', [AttendanceApiController::class, 'reviewStudentLeave']);
+        Route::get('/holidays', [AttendanceApiController::class, 'holidays']);
+        Route::post('/holidays', [AttendanceApiController::class, 'storeHoliday']);
+        Route::put('/holidays/{id}', [AttendanceApiController::class, 'updateHoliday']);
+        Route::delete('/holidays/{id}', [AttendanceApiController::class, 'destroyHoliday']);
     });
 
     // Fee Master
@@ -425,6 +431,7 @@ Route::prefix('portal')->group(function () {
     Route::post('/logout', [\App\Http\Controllers\Api\School\PortalApiController::class, 'logout']);
     Route::get('/dashboard', [\App\Http\Controllers\Api\School\PortalApiController::class, 'dashboard']);
     Route::post('/homework/{homeworkId}/submit', [\App\Http\Controllers\Api\School\PortalApiController::class, 'submitHomework']);
+    Route::post('/leaves', [\App\Http\Controllers\Api\School\PortalApiController::class, 'applyLeave']);
     Route::post('/complaints', [\App\Http\Controllers\Api\School\PortalApiController::class, 'storeComplaint']);
     Route::post('/notifications/read', [\App\Http\Controllers\Api\School\PortalApiController::class, 'markNotificationsRead']);
     Route::get('/receipt/{collectionId}', [\App\Http\Controllers\Api\School\PortalApiController::class, 'receipt']);

@@ -54,6 +54,8 @@ const HousesPage = lazy(() => import('./academic/HousesPage'));
 
 // Attendance
 const StudentAttendancePage = lazy(() => import('./attendance/StudentAttendancePage'));
+const StudentLeavesPage = lazy(() => import('./attendance/StudentLeavesPage'));
+const HolidaysPage = lazy(() => import('./attendance/HolidaysPage'));
 const TeacherAttendancePage = lazy(() => import('./attendance/TeacherAttendancePage'));
 const StaffAttendancePage = lazy(() => import('./attendance/StaffAttendancePage'));
 const RfidAttendancePage = lazy(() => import('./attendance/RfidAttendancePage'));
@@ -219,6 +221,8 @@ export const SCHOOL_PAGE_REGISTRY = {
 
     // Attendance
     'student-attendance': StudentAttendancePage,
+    'student-leaves': StudentLeavesPage,
+    'school-holidays': HolidaysPage,
     'teacher-attendance': TeacherAttendancePage,
     'staff-attendance': StaffAttendancePage,
     'rfid-attendance': RfidAttendancePage,
