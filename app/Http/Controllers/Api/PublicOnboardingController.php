@@ -232,6 +232,19 @@ class PublicOnboardingController extends Controller
 
         $orderId = $request->order_id;
         $metadata = Cache::get("school_onboard_order_{$orderId}");
+        if (!$metadata && is_array($request->input('school_data'))) {
+            $sd = $request->input('school_data');
+            if (!empty($sd['plan_id']) && !empty($sd['school_name']) && !empty($sd['owner_name']) && !empty($sd['mobile']) && !empty($sd['email'])) {
+                $metadata = [
+                    'plan_id' => $sd['plan_id'],
+                    'referral_code' => $sd['referral_code'] ?? null,
+                    'school_name' => $sd['school_name'],
+                    'owner_name' => $sd['owner_name'],
+                    'mobile' => $sd['mobile'],
+                    'email' => $sd['email'],
+                ];
+            }
+        }
         if (!$metadata) {
             return response()->json(['message' => 'Payment session expired. Please fill the signup form again.'], 422);
         }

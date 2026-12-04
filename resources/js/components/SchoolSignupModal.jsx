@@ -66,7 +66,10 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
             try {
                 const onboardRes = await apiRequest('/api/public/onboard/verify-qr', {
                     method: 'POST',
-                    body: JSON.stringify({ order_id: qrData.order_id }),
+                    body: JSON.stringify({
+                        order_id: qrData.order_id,
+                        school_data: form,
+                    }),
                 });
                 const creds = onboardRes.credentials || {};
                 setResult(creds);
