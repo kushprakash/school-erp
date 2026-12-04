@@ -29,7 +29,7 @@ class PortalApiController extends Controller
     {
         $bearer = $request->bearerToken() ?: $request->header('X-Portal-Token');
         if ($bearer) {
-            $cached = Cache::connection('mysql')->get("portal_token_{$bearer}");
+            $cached = Cache::get("portal_token_{$bearer}");
             if (is_array($cached) && !empty($cached['school_code'])) {
                 $this->connectSchoolByCode($cached['school_code']);
                 return $cached;
@@ -168,10 +168,11 @@ class PortalApiController extends Controller
             $displayName = $family->father_name ?: ($family->mother_name ?: ($family->guardian_name ?: 'Parent'));
             $displayPhone = $family->father_mobile ?: ($family->mother_mobile ?: ($family->guardian_mobile ?: ''));
         } else {
-            $student = Student::whereRaw('UPPER(admission_no) = ?', [strtoupper($identifier)])
-                ->orWhere('student_email', $identifier)
-                ->when($digits && strlen($digits) >= 8, fn ($q) => $q->orWhere('student_mobile', 'like', '%' . substr($digits, -10)))
-                ->first();
+            $student = Student::where(function ($q) use ($identifier, $digits) {
+                $q->whereRaw('UPPER(admission_no) = ?', [strtoupper($identifier)])
+                    ->orWhere('student_email', $identifier)
+                    ->when($digits && strlen($digits) >= 8, fn ($sub) => $sub->orWhere('student_mobile', 'like', '%' . substr($digits, -10)));
+            })->first();
 
             if (!$student) {
                 return response()->json(['message' => 'Student not found with this Admission No / Mobile / Email.'], 404);
@@ -223,7 +224,7 @@ class PortalApiController extends Controller
             'phone' => $displayPhone,
         ];
 
-        Cache::connection('mysql')->put("portal_token_{$token}", $payload, now()->addDays(30));
+        Cache::put("portal_token_{$token}", $payload, now()->addDays(30));
 
         if ($request->hasSession()) {
             session([
@@ -302,7 +303,7 @@ class PortalApiController extends Controller
     {
         $bearer = $request->bearerToken() ?: $request->header('X-Portal-Token');
         if ($bearer) {
-            Cache::connection('mysql')->forget("portal_token_{$bearer}");
+            Cache::forget("portal_token_{$bearer}");
         }
         if ($request->hasSession()) {
             session()->forget([
