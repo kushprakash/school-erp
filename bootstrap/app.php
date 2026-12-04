@@ -34,7 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 && !$e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
             ) {
                 return response()->json([
-                    'message' => $e->getMessage() ?: 'Server Error',
+                    'message' => 'Something went wrong while processing your request. Please try again or contact support.',
+                    'debug_error' => $e->getMessage() ?: 'Server Error',
                     'exception' => class_basename($e),
                     'file' => basename($e->getFile()) . ':' . $e->getLine(),
                 ], 500);

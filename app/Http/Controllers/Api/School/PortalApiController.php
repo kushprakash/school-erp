@@ -141,7 +141,15 @@ class PortalApiController extends Controller
             // Fallback: registered mobile number or any child's DOB (YYYY-MM-DD) or default 'parent123'
             if (!$valid) {
                 $childDobMatch = $family->students()->get()->contains(function ($s) use ($password) {
-                    return $s->dob && ($s->dob->format('Y-m-d') === $password || $s->dob->format('d-m-Y') === $password || $s->dob->format('dmY') === $password);
+                    if (!$s->dob) {
+                        return false;
+                    }
+                    try {
+                        $dob = \Carbon\Carbon::parse($s->dob);
+                        return $dob->format('Y-m-d') === $password || $dob->format('d-m-Y') === $password || $dob->format('dmY') === $password;
+                    } catch (\Throwable) {
+                        return false;
+                    }
                 });
                 $mobileMatch = in_array($password, array_filter([
                     $family->father_mobile,
@@ -180,11 +188,17 @@ class PortalApiController extends Controller
                 }
             }
             if (!$valid) {
-                $dobMatch = $student->dob && (
-                    $student->dob->format('Y-m-d') === $password
-                    || $student->dob->format('d-m-Y') === $password
-                    || $student->dob->format('dmY') === $password
-                );
+                $dobMatch = false;
+                if ($student->dob) {
+                    try {
+                        $dob = \Carbon\Carbon::parse($student->dob);
+                        $dobMatch = $dob->format('Y-m-d') === $password
+                            || $dob->format('d-m-Y') === $password
+                            || $dob->format('dmY') === $password;
+                    } catch (\Throwable) {
+                        $dobMatch = false;
+                    }
+                }
                 $mobileMatch = $student->student_mobile && $student->student_mobile === $password;
                 if ($dobMatch || $mobileMatch || $password === 'student123') {
                     $valid = true;

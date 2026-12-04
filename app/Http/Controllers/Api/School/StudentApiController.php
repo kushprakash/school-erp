@@ -321,8 +321,16 @@ class StudentApiController extends Controller
             $sectionName = Section::where('id', $sectionId)->value('name') ?? '';
             $rollNo = StudentAcademic::where('student_id', $student->id)->latest('id')->value('roll_no') ?? '-';
 
-            $studentPassword = $student->dob ? $student->dob->format('Y-m-d') : 'student123';
-            $parentPassword = $student->dob ? $student->dob->format('Y-m-d') : 'parent123';
+            $dobPass = null;
+            if ($student->dob) {
+                try {
+                    $dobPass = \Carbon\Carbon::parse($student->dob)->format('Y-m-d');
+                } catch (\Throwable) {
+                    $dobPass = null;
+                }
+            }
+            $studentPassword = $dobPass ?: 'student123';
+            $parentPassword = $dobPass ?: 'parent123';
             $appUrl = rtrim((string) config('app.url', 'https://enexaerp.in'), '/');
             $portalLoginUrl = "{$appUrl}/school?school_code={$schoolCode}";
 
@@ -487,7 +495,14 @@ class StudentApiController extends Controller
                 default => $family?->father_mobile ?: ($family?->mother_mobile ?: ''),
             };
             $parentEmail = $family?->parent_email ?: $student->student_email;
-            $dobPass = $student->dob ? $student->dob->format('Y-m-d') : null;
+            $dobPass = null;
+            if ($student->dob) {
+                try {
+                    $dobPass = \Carbon\Carbon::parse($student->dob)->format('Y-m-d');
+                } catch (\Throwable) {
+                    $dobPass = null;
+                }
+            }
 
             $portalCreds = [
                 'school_code' => $schoolCode,
