@@ -471,7 +471,57 @@ class StudentApiController extends Controller
             'documents',
         ])->findOrFail($id);
 
-        return response()->json(['student' => $student]);
+        $canViewCreds = $this->canViewPortalCredentials();
+        $portalCreds = null;
+        if ($canViewCreds) {
+            $school = app()->bound('current_school') ? app('current_school') : null;
+            $schoolCode = $school?->school_code ?: session('current_school_code', '');
+            $appUrl = rtrim((string) config('app.url', 'https://enexaerp.in'), '/');
+            $family = $student->family;
+            $primaryType = in_array($family?->primary_contact, ['father', 'mother', 'guardian'], true)
+                ? $family->primary_contact
+                : 'father';
+            $parentMobile = match ($primaryType) {
+                'mother' => $family?->mother_mobile ?: ($family?->father_mobile ?: ''),
+                'guardian' => $family?->guardian_mobile ?: ($family?->father_mobile ?: ''),
+                default => $family?->father_mobile ?: ($family?->mother_mobile ?: ''),
+            };
+            $parentEmail = $family?->parent_email ?: $student->student_email;
+            $dobPass = $student->dob ? $student->dob->format('Y-m-d') : null;
+
+            $portalCreds = [
+                'school_code' => $schoolCode,
+                'portal_url' => "{$appUrl}/school?school_code={$schoolCode}",
+                'student_login_id' => $student->admission_no . ($student->student_mobile ? " / {$student->student_mobile}" : ''),
+                'student_password' => $dobPass ?: 'student123',
+                'parent_type' => ucfirst($primaryType),
+                'parent_login_id' => trim($parentMobile . ($parentEmail ? " / {$parentEmail}" : ''), ' /'),
+                'parent_password' => $dobPass ?: 'parent123',
+            ];
+        }
+
+        return response()->json([
+            'student' => $student,
+            'can_view_credentials' => $canViewCreds,
+            'portal_credentials' => $portalCreds,
+        ]);
+    }
+
+    protected function canViewPortalCredentials(): bool
+    {
+        $roleName = strtolower((string) session('school_user_role', ''));
+        if (in_array($roleName, ['school admin', 'super admin', 'admin', 'principal'], true)) {
+            return true;
+        }
+        $userId = session('school_user_id');
+        if (!$userId) {
+            return false;
+        }
+        $user = \App\Models\User::with('role.permissions')->find($userId);
+        if (!$user || !$user->role) {
+            return false;
+        }
+        return $user->role->permissions->contains('name', 'portal_credentials.view');
     }
 
     public function update(Request $request, int $id)

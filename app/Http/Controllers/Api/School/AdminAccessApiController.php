@@ -173,7 +173,7 @@ class AdminAccessApiController extends Controller
             'Teachers', 'Attendance', 'Fees', 'Exams', 'Homeworks', 'Videos',
             'Live Classes', 'Question Desk', 'Online Tests', 'Message Center',
             'Notices', 'Settings', 'Expenses', 'Inventory', 'Transport', 'Hostel',
-            'Library', 'Certificates', 'ID Cards', 'HR', 'Front Office',
+            'Library', 'Certificates', 'ID Cards', 'HR', 'Front Office', 'Portal Credentials',
         ];
         $existingGroups = Permission::distinct()->pluck('group_name')->filter()->all();
         $modules = array_values(array_unique(array_merge($existingGroups, $defaultModules)));
