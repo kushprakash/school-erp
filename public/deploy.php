@@ -505,17 +505,15 @@ $commands += [
     'Run Tenant School Migrations' => "{$php_bin} artisan tenants:migrate --no-interaction 2>&1",
     'Clear Laravel Optimize Caches' => "{$php_bin} artisan optimize:clear 2>&1",
 ];
-if (!empty($npm_bin)) {
+if ((!file_exists($build_manifest) || isset($_GET['build'])) && !empty($npm_bin)) {
     $npm_dir = dirname($npm_bin);
     $path_prefix = ($is_windows || $npm_dir === '.') ? '' : "PATH=\"{$npm_dir}:\$PATH\" ";
     $has_node_modules = is_dir($project_path . DIRECTORY_SEPARATOR . 'node_modules');
-    if (!$has_node_modules || isset($_GET['npm_install']) || isset($_GET['build'])) {
+    if (!$has_node_modules || isset($_GET['npm_install'])) {
         $commands['Build Frontend Assets (Vite)'] = "{$path_prefix}\"{$npm_bin}\" install --no-audit --no-fund 2>&1 && {$path_prefix}\"{$npm_bin}\" run build 2>&1";
     } else {
         $commands['Build Frontend Assets (Vite)'] = "{$path_prefix}\"{$npm_bin}\" run build 2>&1";
     }
-} else {
-    $commands['Build Frontend Assets (Vite)'] = 'echo "npm not found on server; please run npm install && npm run build via SSH" && exit 1';
 }
 $commands['Current Git Commit Status'] = 'git log -1 --pretty=format:"Commit: %h | %an (%ci) | %s" 2>&1';
 

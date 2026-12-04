@@ -1,0 +1,1634 @@
+{
+  "_ErpCrudPage-DxvTCZu5.js": {
+    "file": "assets/ErpCrudPage-DxvTCZu5.js",
+    "name": "ErpCrudPage",
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "_calculator-BeInjgQ1.js": {
+    "file": "assets/calculator-BeInjgQ1.js",
+    "name": "calculator",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "_circle-check-big-m3pW6LMz.js": {
+    "file": "assets/circle-check-big-m3pW6LMz.js",
+    "name": "circle-check-big",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "_index--2_MGzuq.js": {
+    "file": "assets/index--2_MGzuq.js",
+    "name": "index"
+  },
+  "_pencil-qpSVTWHg.js": {
+    "file": "assets/pencil-qpSVTWHg.js",
+    "name": "pencil",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "_printer-U1neKOCa.js": {
+    "file": "assets/printer-U1neKOCa.js",
+    "name": "printer",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "_save-Fbo50ov0.js": {
+    "file": "assets/save-Fbo50ov0.js",
+    "name": "save",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "_trash-UBMeDbbE.js": {
+    "file": "assets/trash-UBMeDbbE.js",
+    "name": "trash",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-CdFN-qft.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/app.jsx": {
+    "file": "assets/app-D5ei_Rnd.js",
+    "name": "app",
+    "src": "resources/js/app.jsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/pages/school/admin/BranchesPage.jsx",
+      "resources/js/pages/school/admin/RolesPage.jsx",
+      "resources/js/pages/school/admin/PermissionsPage.jsx",
+      "resources/js/pages/school/admin/UsersPage.jsx",
+      "resources/js/pages/school/admin/UserRolesPage.jsx",
+      "resources/js/pages/school/admin/NoticesPage.jsx",
+      "resources/js/pages/school/academic_sessions/AcademicSessionsPage.jsx",
+      "resources/js/pages/school/audit_logs/AuditLogsPage.jsx",
+      "resources/js/pages/school/settings/SettingsPage.jsx",
+      "resources/js/pages/school/profile/ProfilePage.jsx",
+      "resources/js/pages/school/front_office/EnquiriesPage.jsx",
+      "resources/js/pages/school/front_office/FollowUpsPage.jsx",
+      "resources/js/pages/school/front_office/VisitorsPage.jsx",
+      "resources/js/pages/school/front_office/CallLogsPage.jsx",
+      "resources/js/pages/school/front_office/PostalReceivePage.jsx",
+      "resources/js/pages/school/front_office/PostalDispatchPage.jsx",
+      "resources/js/pages/school/front_office/ComplaintsPage.jsx",
+      "resources/js/pages/school/front_office/GatePassesPage.jsx",
+      "resources/js/pages/school/front_office/FrontOfficeReportsPage.jsx",
+      "resources/js/pages/school/front_office/ReligionsPage.jsx",
+      "resources/js/pages/school/front_office/CasteCategoriesPage.jsx",
+      "resources/js/pages/school/front_office/CastesPage.jsx",
+      "resources/js/pages/school/front_office/OccupationsPage.jsx",
+      "resources/js/pages/school/student/RegistrationPage.jsx",
+      "resources/js/pages/school/student/RegistrationListPage.jsx",
+      "resources/js/pages/school/student/NewAdmissionPage.jsx",
+      "resources/js/pages/school/student/ExistingAdmissionPage.jsx",
+      "resources/js/pages/school/student/StudentsPage.jsx",
+      "resources/js/pages/school/student/StudentShowPage.jsx",
+      "resources/js/pages/school/student/StudentEditPage.jsx",
+      "resources/js/pages/school/student/TeachersPage.jsx",
+      "resources/js/pages/school/student/FamiliesPage.jsx",
+      "resources/js/pages/school/student/StudentDocumentsPage.jsx",
+      "resources/js/pages/school/student/ManageRollPage.jsx",
+      "resources/js/pages/school/student/SectionTransferPage.jsx",
+      "resources/js/pages/school/student/ClassUpgradePage.jsx",
+      "resources/js/pages/school/student/StudentStatusPage.jsx",
+      "resources/js/pages/school/academic/ClassesPage.jsx",
+      "resources/js/pages/school/academic/SectionsPage.jsx",
+      "resources/js/pages/school/academic/SubjectsPage.jsx",
+      "resources/js/pages/school/academic/SubjectAssignmentsPage.jsx",
+      "resources/js/pages/school/academic/ClassTeachersPage.jsx",
+      "resources/js/pages/school/academic/PeriodsPage.jsx",
+      "resources/js/pages/school/academic/TimetablesPage.jsx",
+      "resources/js/pages/school/academic/HousesPage.jsx",
+      "resources/js/pages/school/attendance/StudentAttendancePage.jsx",
+      "resources/js/pages/school/attendance/TeacherAttendancePage.jsx",
+      "resources/js/pages/school/attendance/StaffAttendancePage.jsx",
+      "resources/js/pages/school/attendance/RfidAttendancePage.jsx",
+      "resources/js/pages/school/attendance/BiometricPage.jsx",
+      "resources/js/pages/school/attendance/AttendanceReportsPage.jsx",
+      "resources/js/pages/school/exams/ExamSetupPage.jsx",
+      "resources/js/pages/school/exams/SubjectSetupPage.jsx",
+      "resources/js/pages/school/exams/AdmitCardPage.jsx",
+      "resources/js/pages/school/exams/GradeSetupPage.jsx",
+      "resources/js/pages/school/exams/MarksEntryPage.jsx",
+      "resources/js/pages/school/exams/ResultGenerationPage.jsx",
+      "resources/js/pages/school/exams/ReportCardPage.jsx",
+      "resources/js/pages/school/exams/ExamRankingPage.jsx",
+      "resources/js/pages/school/exams/ExamAnalyticsPage.jsx",
+      "resources/js/pages/school/exams/AnnualResultsPage.jsx",
+      "resources/js/pages/school/online_test/OnlineTestsPage.jsx",
+      "resources/js/pages/school/online_test/QuestionBankPage.jsx",
+      "resources/js/pages/school/online_test/OnlineTestResultsPage.jsx",
+      "resources/js/pages/school/homework/HomeworksPage.jsx",
+      "resources/js/pages/school/homework/HomeworkSubmissionsPage.jsx",
+      "resources/js/pages/school/question/QuestionDeskPage.jsx",
+      "resources/js/pages/school/question/QuestionCategoriesPage.jsx",
+      "resources/js/pages/school/video/VideoCategoriesPage.jsx",
+      "resources/js/pages/school/video/VideoLibraryPage.jsx",
+      "resources/js/pages/school/video/VideoPlaylistsPage.jsx",
+      "resources/js/pages/school/video/VideoAssignPage.jsx",
+      "resources/js/pages/school/live/LiveClassesPage.jsx",
+      "resources/js/pages/school/live/LiveRecordingsPage.jsx",
+      "resources/js/pages/school/fees/FeeCollectionsPage.jsx",
+      "resources/js/pages/school/fees/FeeTypesPage.jsx",
+      "resources/js/pages/school/fees/FeeGroupsPage.jsx",
+      "resources/js/pages/school/fees/FeeStructuresPage.jsx",
+      "resources/js/pages/school/fees/FineRulesPage.jsx",
+      "resources/js/pages/school/fees/FeeDiscountsPage.jsx",
+      "resources/js/pages/school/fees/FeeAssignmentsPage.jsx",
+      "resources/js/pages/school/fees/DemandSlipPage.jsx",
+      "resources/js/pages/school/fees/DuesListPage.jsx",
+      "resources/js/pages/school/fees/FeeRefundsPage.jsx",
+      "resources/js/pages/school/fees/FeeReportsPage.jsx",
+      "resources/js/pages/school/hr/HrSetupPage.jsx",
+      "resources/js/pages/school/hr/EmployeesPage.jsx",
+      "resources/js/pages/school/hr/LeavesPage.jsx",
+      "resources/js/pages/school/hr/PayrollsPage.jsx",
+      "resources/js/pages/school/hr/HrReportsPage.jsx",
+      "resources/js/pages/school/expense/ExpenseCategoriesPage.jsx",
+      "resources/js/pages/school/expense/ExpenseEntriesPage.jsx",
+      "resources/js/pages/school/expense/ExpenseApprovalsPage.jsx",
+      "resources/js/pages/school/expense/ExpenseReportsPage.jsx",
+      "resources/js/pages/school/inventory/ItemCategoriesPage.jsx",
+      "resources/js/pages/school/inventory/ItemsPage.jsx",
+      "resources/js/pages/school/inventory/VendorsPage.jsx",
+      "resources/js/pages/school/inventory/PurchasesPage.jsx",
+      "resources/js/pages/school/inventory/StockInPage.jsx",
+      "resources/js/pages/school/inventory/StockOutPage.jsx",
+      "resources/js/pages/school/inventory/InventoryReportsPage.jsx",
+      "resources/js/pages/school/library/BooksPage.jsx",
+      "resources/js/pages/school/library/BookIssuesPage.jsx",
+      "resources/js/pages/school/library/BookReturnsPage.jsx",
+      "resources/js/pages/school/library/LibraryFinesPage.jsx",
+      "resources/js/pages/school/library/LibraryReportsPage.jsx",
+      "resources/js/pages/school/transport/RoutesPage.jsx",
+      "resources/js/pages/school/transport/StopsPage.jsx",
+      "resources/js/pages/school/transport/VehiclesPage.jsx",
+      "resources/js/pages/school/transport/DriversPage.jsx",
+      "resources/js/pages/school/transport/RouteFeesPage.jsx",
+      "resources/js/pages/school/transport/StudentTransportPage.jsx",
+      "resources/js/pages/school/transport/TransportGpsPage.jsx",
+      "resources/js/pages/school/transport/TransportAttendancePage.jsx",
+      "resources/js/pages/school/transport/TransportReportsPage.jsx",
+      "resources/js/pages/school/hostel/HostelsPage.jsx",
+      "resources/js/pages/school/hostel/HostelBlocksPage.jsx",
+      "resources/js/pages/school/hostel/RoomsPage.jsx",
+      "resources/js/pages/school/hostel/BedsPage.jsx",
+      "resources/js/pages/school/hostel/HostelFeesPage.jsx",
+      "resources/js/pages/school/hostel/HostelAllocationsPage.jsx",
+      "resources/js/pages/school/hostel/HostelAttendancePage.jsx",
+      "resources/js/pages/school/hostel/HostelVisitorsPage.jsx",
+      "resources/js/pages/school/hostel/HostelReportsPage.jsx",
+      "resources/js/pages/school/messages/MessageTemplatesPage.jsx",
+      "resources/js/pages/school/messages/MessageComposerPage.jsx",
+      "resources/js/pages/school/messages/MessageLogsPage.jsx",
+      "resources/js/pages/school/certificates/CertificateTemplatesPage.jsx",
+      "resources/js/pages/school/certificates/IssueCertificatePage.jsx",
+      "resources/js/pages/school/id_cards/IdCardSettingsPage.jsx",
+      "resources/js/pages/school/id_cards/GeneratedIdCardsPage.jsx"
+    ]
+  },
+  "resources/js/pages/school/academic/ClassTeachersPage.jsx": {
+    "file": "assets/ClassTeachersPage-BxK903s3.js",
+    "name": "ClassTeachersPage",
+    "src": "resources/js/pages/school/academic/ClassTeachersPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/ClassesPage.jsx": {
+    "file": "assets/ClassesPage-CsW0Vk4L.js",
+    "name": "ClassesPage",
+    "src": "resources/js/pages/school/academic/ClassesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/HousesPage.jsx": {
+    "file": "assets/HousesPage-B4pt0efD.js",
+    "name": "HousesPage",
+    "src": "resources/js/pages/school/academic/HousesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/PeriodsPage.jsx": {
+    "file": "assets/PeriodsPage-1X7RWx5c.js",
+    "name": "PeriodsPage",
+    "src": "resources/js/pages/school/academic/PeriodsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/SectionsPage.jsx": {
+    "file": "assets/SectionsPage-iat8hCpB.js",
+    "name": "SectionsPage",
+    "src": "resources/js/pages/school/academic/SectionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/SubjectAssignmentsPage.jsx": {
+    "file": "assets/SubjectAssignmentsPage-Ch2ufpUj.js",
+    "name": "SubjectAssignmentsPage",
+    "src": "resources/js/pages/school/academic/SubjectAssignmentsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/SubjectsPage.jsx": {
+    "file": "assets/SubjectsPage-EqGGW5uZ.js",
+    "name": "SubjectsPage",
+    "src": "resources/js/pages/school/academic/SubjectsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic/TimetablesPage.jsx": {
+    "file": "assets/TimetablesPage-BlD0SoJt.js",
+    "name": "TimetablesPage",
+    "src": "resources/js/pages/school/academic/TimetablesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/academic_sessions/AcademicSessionsPage.jsx": {
+    "file": "assets/AcademicSessionsPage-7XL5qbfr.js",
+    "name": "AcademicSessionsPage",
+    "src": "resources/js/pages/school/academic_sessions/AcademicSessionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/admin/BranchesPage.jsx": {
+    "file": "assets/BranchesPage-DG3LDoxA.js",
+    "name": "BranchesPage",
+    "src": "resources/js/pages/school/admin/BranchesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/admin/NoticesPage.jsx": {
+    "file": "assets/NoticesPage-Bmccvxyd.js",
+    "name": "NoticesPage",
+    "src": "resources/js/pages/school/admin/NoticesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/admin/PermissionsPage.jsx": {
+    "file": "assets/PermissionsPage-BumSVLsT.js",
+    "name": "PermissionsPage",
+    "src": "resources/js/pages/school/admin/PermissionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/admin/RolesPage.jsx": {
+    "file": "assets/RolesPage-aEO_LeOs.js",
+    "name": "RolesPage",
+    "src": "resources/js/pages/school/admin/RolesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/admin/UserRolesPage.jsx": {
+    "file": "assets/UserRolesPage-DiOqskyY.js",
+    "name": "UserRolesPage",
+    "src": "resources/js/pages/school/admin/UserRolesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/admin/UsersPage.jsx": {
+    "file": "assets/UsersPage-Uwf2BHPK.js",
+    "name": "UsersPage",
+    "src": "resources/js/pages/school/admin/UsersPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/attendance/AttendanceReportsPage.jsx": {
+    "file": "assets/AttendanceReportsPage-CVhTQpJc.js",
+    "name": "AttendanceReportsPage",
+    "src": "resources/js/pages/school/attendance/AttendanceReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/attendance/BiometricPage.jsx": {
+    "file": "assets/BiometricPage-Cg9bTWDZ.js",
+    "name": "BiometricPage",
+    "src": "resources/js/pages/school/attendance/BiometricPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/attendance/RfidAttendancePage.jsx": {
+    "file": "assets/RfidAttendancePage-D5ZkNJ32.js",
+    "name": "RfidAttendancePage",
+    "src": "resources/js/pages/school/attendance/RfidAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/attendance/StaffAttendancePage.jsx": {
+    "file": "assets/StaffAttendancePage-BPvTrPNF.js",
+    "name": "StaffAttendancePage",
+    "src": "resources/js/pages/school/attendance/StaffAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/attendance/StudentAttendancePage.jsx": {
+    "file": "assets/StudentAttendancePage-Cs_ZtDaI.js",
+    "name": "StudentAttendancePage",
+    "src": "resources/js/pages/school/attendance/StudentAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/attendance/TeacherAttendancePage.jsx": {
+    "file": "assets/TeacherAttendancePage-B9_Mzogx.js",
+    "name": "TeacherAttendancePage",
+    "src": "resources/js/pages/school/attendance/TeacherAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/audit_logs/AuditLogsPage.jsx": {
+    "file": "assets/AuditLogsPage-BOotcjIe.js",
+    "name": "AuditLogsPage",
+    "src": "resources/js/pages/school/audit_logs/AuditLogsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/certificates/CertificateTemplatesPage.jsx": {
+    "file": "assets/CertificateTemplatesPage-aSgjqTa2.js",
+    "name": "CertificateTemplatesPage",
+    "src": "resources/js/pages/school/certificates/CertificateTemplatesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/certificates/IssueCertificatePage.jsx": {
+    "file": "assets/IssueCertificatePage-DdNpl_h8.js",
+    "name": "IssueCertificatePage",
+    "src": "resources/js/pages/school/certificates/IssueCertificatePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/exams/AdmitCardPage.jsx": {
+    "file": "assets/AdmitCardPage-CkZfhcoc.js",
+    "name": "AdmitCardPage",
+    "src": "resources/js/pages/school/exams/AdmitCardPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/exams/AnnualResultsPage.jsx": {
+    "file": "assets/AnnualResultsPage-Bxnl8vBC.js",
+    "name": "AnnualResultsPage",
+    "src": "resources/js/pages/school/exams/AnnualResultsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/exams/ExamAnalyticsPage.jsx": {
+    "file": "assets/ExamAnalyticsPage-CaYr191T.js",
+    "name": "ExamAnalyticsPage",
+    "src": "resources/js/pages/school/exams/ExamAnalyticsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/exams/ExamRankingPage.jsx": {
+    "file": "assets/ExamRankingPage-BktxypJs.js",
+    "name": "ExamRankingPage",
+    "src": "resources/js/pages/school/exams/ExamRankingPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/exams/ExamSetupPage.jsx": {
+    "file": "assets/ExamSetupPage-DgPpscBT.js",
+    "name": "ExamSetupPage",
+    "src": "resources/js/pages/school/exams/ExamSetupPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/exams/GradeSetupPage.jsx": {
+    "file": "assets/GradeSetupPage-D9uQzd0O.js",
+    "name": "GradeSetupPage",
+    "src": "resources/js/pages/school/exams/GradeSetupPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/exams/MarksEntryPage.jsx": {
+    "file": "assets/MarksEntryPage-DB-0p0Pk.js",
+    "name": "MarksEntryPage",
+    "src": "resources/js/pages/school/exams/MarksEntryPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/exams/ReportCardPage.jsx": {
+    "file": "assets/ReportCardPage-CLtWyLIY.js",
+    "name": "ReportCardPage",
+    "src": "resources/js/pages/school/exams/ReportCardPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/exams/ResultGenerationPage.jsx": {
+    "file": "assets/ResultGenerationPage-BL33zN1C.js",
+    "name": "ResultGenerationPage",
+    "src": "resources/js/pages/school/exams/ResultGenerationPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_calculator-BeInjgQ1.js"
+    ]
+  },
+  "resources/js/pages/school/exams/SubjectSetupPage.jsx": {
+    "file": "assets/SubjectSetupPage-Bn-7lbkp.js",
+    "name": "SubjectSetupPage",
+    "src": "resources/js/pages/school/exams/SubjectSetupPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/expense/ExpenseApprovalsPage.jsx": {
+    "file": "assets/ExpenseApprovalsPage-C3aMPHDz.js",
+    "name": "ExpenseApprovalsPage",
+    "src": "resources/js/pages/school/expense/ExpenseApprovalsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/expense/ExpenseCategoriesPage.jsx": {
+    "file": "assets/ExpenseCategoriesPage-Cfw2DVm-.js",
+    "name": "ExpenseCategoriesPage",
+    "src": "resources/js/pages/school/expense/ExpenseCategoriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/expense/ExpenseEntriesPage.jsx": {
+    "file": "assets/ExpenseEntriesPage-DOQQu5L1.js",
+    "name": "ExpenseEntriesPage",
+    "src": "resources/js/pages/school/expense/ExpenseEntriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/expense/ExpenseReportsPage.jsx": {
+    "file": "assets/ExpenseReportsPage-cL_KKxq5.js",
+    "name": "ExpenseReportsPage",
+    "src": "resources/js/pages/school/expense/ExpenseReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/fees/DemandSlipPage.jsx": {
+    "file": "assets/DemandSlipPage-CTDMEvAV.js",
+    "name": "DemandSlipPage",
+    "src": "resources/js/pages/school/fees/DemandSlipPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/fees/DuesListPage.jsx": {
+    "file": "assets/DuesListPage-D4pa_fM1.js",
+    "name": "DuesListPage",
+    "src": "resources/js/pages/school/fees/DuesListPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeAssignmentsPage.jsx": {
+    "file": "assets/FeeAssignmentsPage-Cu_SAHg6.js",
+    "name": "FeeAssignmentsPage",
+    "src": "resources/js/pages/school/fees/FeeAssignmentsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_index--2_MGzuq.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeCollectionsPage.jsx": {
+    "file": "assets/FeeCollectionsPage-DZYB7jR2.js",
+    "name": "FeeCollectionsPage",
+    "src": "resources/js/pages/school/fees/FeeCollectionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeDiscountsPage.jsx": {
+    "file": "assets/FeeDiscountsPage-DTny1vK3.js",
+    "name": "FeeDiscountsPage",
+    "src": "resources/js/pages/school/fees/FeeDiscountsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeGroupsPage.jsx": {
+    "file": "assets/FeeGroupsPage-CSxh2BYE.js",
+    "name": "FeeGroupsPage",
+    "src": "resources/js/pages/school/fees/FeeGroupsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeRefundsPage.jsx": {
+    "file": "assets/FeeRefundsPage-DQnA_Hci.js",
+    "name": "FeeRefundsPage",
+    "src": "resources/js/pages/school/fees/FeeRefundsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeReportsPage.jsx": {
+    "file": "assets/FeeReportsPage-B_ay4MNn.js",
+    "name": "FeeReportsPage",
+    "src": "resources/js/pages/school/fees/FeeReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeStructuresPage.jsx": {
+    "file": "assets/FeeStructuresPage-4dLlblBN.js",
+    "name": "FeeStructuresPage",
+    "src": "resources/js/pages/school/fees/FeeStructuresPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_index--2_MGzuq.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FeeTypesPage.jsx": {
+    "file": "assets/FeeTypesPage-DYX2bn7W.js",
+    "name": "FeeTypesPage",
+    "src": "resources/js/pages/school/fees/FeeTypesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/fees/FineRulesPage.jsx": {
+    "file": "assets/FineRulesPage-jEIFroff.js",
+    "name": "FineRulesPage",
+    "src": "resources/js/pages/school/fees/FineRulesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/CallLogsPage.jsx": {
+    "file": "assets/CallLogsPage-CiejKRTc.js",
+    "name": "CallLogsPage",
+    "src": "resources/js/pages/school/front_office/CallLogsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/CasteCategoriesPage.jsx": {
+    "file": "assets/CasteCategoriesPage-Dbgk0eOU.js",
+    "name": "CasteCategoriesPage",
+    "src": "resources/js/pages/school/front_office/CasteCategoriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/CastesPage.jsx": {
+    "file": "assets/CastesPage-CebjE2FQ.js",
+    "name": "CastesPage",
+    "src": "resources/js/pages/school/front_office/CastesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/ComplaintsPage.jsx": {
+    "file": "assets/ComplaintsPage-CFmvna8_.js",
+    "name": "ComplaintsPage",
+    "src": "resources/js/pages/school/front_office/ComplaintsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/EnquiriesPage.jsx": {
+    "file": "assets/EnquiriesPage-CGN4hIZ1.js",
+    "name": "EnquiriesPage",
+    "src": "resources/js/pages/school/front_office/EnquiriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/FollowUpsPage.jsx": {
+    "file": "assets/FollowUpsPage-RAPkuJV0.js",
+    "name": "FollowUpsPage",
+    "src": "resources/js/pages/school/front_office/FollowUpsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/FrontOfficeReportsPage.jsx": {
+    "file": "assets/FrontOfficeReportsPage-ULLrIeiN.js",
+    "name": "FrontOfficeReportsPage",
+    "src": "resources/js/pages/school/front_office/FrontOfficeReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/front_office/GatePassesPage.jsx": {
+    "file": "assets/GatePassesPage-mlVqEX-v.js",
+    "name": "GatePassesPage",
+    "src": "resources/js/pages/school/front_office/GatePassesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/OccupationsPage.jsx": {
+    "file": "assets/OccupationsPage-8VSF0x5c.js",
+    "name": "OccupationsPage",
+    "src": "resources/js/pages/school/front_office/OccupationsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/PostalDispatchPage.jsx": {
+    "file": "assets/PostalDispatchPage-B5io1uuY.js",
+    "name": "PostalDispatchPage",
+    "src": "resources/js/pages/school/front_office/PostalDispatchPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/PostalReceivePage.jsx": {
+    "file": "assets/PostalReceivePage-CU6H1zh_.js",
+    "name": "PostalReceivePage",
+    "src": "resources/js/pages/school/front_office/PostalReceivePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/ReligionsPage.jsx": {
+    "file": "assets/ReligionsPage-DdMD9FHk.js",
+    "name": "ReligionsPage",
+    "src": "resources/js/pages/school/front_office/ReligionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/front_office/VisitorsPage.jsx": {
+    "file": "assets/VisitorsPage-CGeTpKb4.js",
+    "name": "VisitorsPage",
+    "src": "resources/js/pages/school/front_office/VisitorsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/homework/HomeworkSubmissionsPage.jsx": {
+    "file": "assets/HomeworkSubmissionsPage-BU9Z1r9V.js",
+    "name": "HomeworkSubmissionsPage",
+    "src": "resources/js/pages/school/homework/HomeworkSubmissionsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_circle-check-big-m3pW6LMz.js"
+    ]
+  },
+  "resources/js/pages/school/homework/HomeworksPage.jsx": {
+    "file": "assets/HomeworksPage-BWQg-nHZ.js",
+    "name": "HomeworksPage",
+    "src": "resources/js/pages/school/homework/HomeworksPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/BedsPage.jsx": {
+    "file": "assets/BedsPage-CHTZ9opS.js",
+    "name": "BedsPage",
+    "src": "resources/js/pages/school/hostel/BedsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelAllocationsPage.jsx": {
+    "file": "assets/HostelAllocationsPage-BrgX23C-.js",
+    "name": "HostelAllocationsPage",
+    "src": "resources/js/pages/school/hostel/HostelAllocationsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelAttendancePage.jsx": {
+    "file": "assets/HostelAttendancePage-BTJrkVh-.js",
+    "name": "HostelAttendancePage",
+    "src": "resources/js/pages/school/hostel/HostelAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelBlocksPage.jsx": {
+    "file": "assets/HostelBlocksPage-BATOIbsm.js",
+    "name": "HostelBlocksPage",
+    "src": "resources/js/pages/school/hostel/HostelBlocksPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelFeesPage.jsx": {
+    "file": "assets/HostelFeesPage-CGSZ2UD8.js",
+    "name": "HostelFeesPage",
+    "src": "resources/js/pages/school/hostel/HostelFeesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelReportsPage.jsx": {
+    "file": "assets/HostelReportsPage-R7ve9bMs.js",
+    "name": "HostelReportsPage",
+    "src": "resources/js/pages/school/hostel/HostelReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelVisitorsPage.jsx": {
+    "file": "assets/HostelVisitorsPage-NmD1QYPg.js",
+    "name": "HostelVisitorsPage",
+    "src": "resources/js/pages/school/hostel/HostelVisitorsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/HostelsPage.jsx": {
+    "file": "assets/HostelsPage-Cf6n-3yj.js",
+    "name": "HostelsPage",
+    "src": "resources/js/pages/school/hostel/HostelsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hostel/RoomsPage.jsx": {
+    "file": "assets/RoomsPage-DWtnCoiW.js",
+    "name": "RoomsPage",
+    "src": "resources/js/pages/school/hostel/RoomsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hr/EmployeesPage.jsx": {
+    "file": "assets/EmployeesPage-R30dSM1l.js",
+    "name": "EmployeesPage",
+    "src": "resources/js/pages/school/hr/EmployeesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hr/HrReportsPage.jsx": {
+    "file": "assets/HrReportsPage-BEoXQ2x4.js",
+    "name": "HrReportsPage",
+    "src": "resources/js/pages/school/hr/HrReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/hr/HrSetupPage.jsx": {
+    "file": "assets/HrSetupPage-DyGTxbYg.js",
+    "name": "HrSetupPage",
+    "src": "resources/js/pages/school/hr/HrSetupPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/hr/LeavesPage.jsx": {
+    "file": "assets/LeavesPage-zjEoLtYi.js",
+    "name": "LeavesPage",
+    "src": "resources/js/pages/school/hr/LeavesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/hr/PayrollsPage.jsx": {
+    "file": "assets/PayrollsPage-DrGo2FqJ.js",
+    "name": "PayrollsPage",
+    "src": "resources/js/pages/school/hr/PayrollsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_calculator-BeInjgQ1.js",
+      "_printer-U1neKOCa.js",
+      "_circle-check-big-m3pW6LMz.js"
+    ]
+  },
+  "resources/js/pages/school/id_cards/GeneratedIdCardsPage.jsx": {
+    "file": "assets/GeneratedIdCardsPage-DDu6PeFK.js",
+    "name": "GeneratedIdCardsPage",
+    "src": "resources/js/pages/school/id_cards/GeneratedIdCardsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_printer-U1neKOCa.js"
+    ]
+  },
+  "resources/js/pages/school/id_cards/IdCardSettingsPage.jsx": {
+    "file": "assets/IdCardSettingsPage-Xc0WY7DR.js",
+    "name": "IdCardSettingsPage",
+    "src": "resources/js/pages/school/id_cards/IdCardSettingsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/InventoryReportsPage.jsx": {
+    "file": "assets/InventoryReportsPage-BYb7Ut2j.js",
+    "name": "InventoryReportsPage",
+    "src": "resources/js/pages/school/inventory/InventoryReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/inventory/ItemCategoriesPage.jsx": {
+    "file": "assets/ItemCategoriesPage-_A-1Cj0S.js",
+    "name": "ItemCategoriesPage",
+    "src": "resources/js/pages/school/inventory/ItemCategoriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/ItemsPage.jsx": {
+    "file": "assets/ItemsPage-CwNj0d4i.js",
+    "name": "ItemsPage",
+    "src": "resources/js/pages/school/inventory/ItemsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/PurchasesPage.jsx": {
+    "file": "assets/PurchasesPage-CqW1SrZj.js",
+    "name": "PurchasesPage",
+    "src": "resources/js/pages/school/inventory/PurchasesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/StockInPage.jsx": {
+    "file": "assets/StockInPage-CbA4b5Ac.js",
+    "name": "StockInPage",
+    "src": "resources/js/pages/school/inventory/StockInPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/StockOutPage.jsx": {
+    "file": "assets/StockOutPage-CWsz94HC.js",
+    "name": "StockOutPage",
+    "src": "resources/js/pages/school/inventory/StockOutPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/inventory/VendorsPage.jsx": {
+    "file": "assets/VendorsPage-DBtp68q9.js",
+    "name": "VendorsPage",
+    "src": "resources/js/pages/school/inventory/VendorsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/library/BookIssuesPage.jsx": {
+    "file": "assets/BookIssuesPage-pJNF0wSM.js",
+    "name": "BookIssuesPage",
+    "src": "resources/js/pages/school/library/BookIssuesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/library/BookReturnsPage.jsx": {
+    "file": "assets/BookReturnsPage-BNcX7FR2.js",
+    "name": "BookReturnsPage",
+    "src": "resources/js/pages/school/library/BookReturnsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/library/BooksPage.jsx": {
+    "file": "assets/BooksPage-D-9mpHj5.js",
+    "name": "BooksPage",
+    "src": "resources/js/pages/school/library/BooksPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/library/LibraryFinesPage.jsx": {
+    "file": "assets/LibraryFinesPage-B-9URCwA.js",
+    "name": "LibraryFinesPage",
+    "src": "resources/js/pages/school/library/LibraryFinesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_circle-check-big-m3pW6LMz.js"
+    ]
+  },
+  "resources/js/pages/school/library/LibraryReportsPage.jsx": {
+    "file": "assets/LibraryReportsPage-uNZDKd6r.js",
+    "name": "LibraryReportsPage",
+    "src": "resources/js/pages/school/library/LibraryReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/live/LiveClassesPage.jsx": {
+    "file": "assets/LiveClassesPage-DE0ifMO-.js",
+    "name": "LiveClassesPage",
+    "src": "resources/js/pages/school/live/LiveClassesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/live/LiveRecordingsPage.jsx": {
+    "file": "assets/LiveRecordingsPage-Co8JFUz2.js",
+    "name": "LiveRecordingsPage",
+    "src": "resources/js/pages/school/live/LiveRecordingsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/messages/MessageComposerPage.jsx": {
+    "file": "assets/MessageComposerPage-Cbnh0QII.js",
+    "name": "MessageComposerPage",
+    "src": "resources/js/pages/school/messages/MessageComposerPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/messages/MessageLogsPage.jsx": {
+    "file": "assets/MessageLogsPage-B-zTEnUI.js",
+    "name": "MessageLogsPage",
+    "src": "resources/js/pages/school/messages/MessageLogsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/messages/MessageTemplatesPage.jsx": {
+    "file": "assets/MessageTemplatesPage-CZR9T1aL.js",
+    "name": "MessageTemplatesPage",
+    "src": "resources/js/pages/school/messages/MessageTemplatesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/online_test/OnlineTestResultsPage.jsx": {
+    "file": "assets/OnlineTestResultsPage-BMx1NLPw.js",
+    "name": "OnlineTestResultsPage",
+    "src": "resources/js/pages/school/online_test/OnlineTestResultsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/online_test/OnlineTestsPage.jsx": {
+    "file": "assets/OnlineTestsPage-DYTaw3lh.js",
+    "name": "OnlineTestsPage",
+    "src": "resources/js/pages/school/online_test/OnlineTestsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/online_test/QuestionBankPage.jsx": {
+    "file": "assets/QuestionBankPage-fwOmNHKE.js",
+    "name": "QuestionBankPage",
+    "src": "resources/js/pages/school/online_test/QuestionBankPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/profile/ProfilePage.jsx": {
+    "file": "assets/ProfilePage-BEPCJWA_.js",
+    "name": "ProfilePage",
+    "src": "resources/js/pages/school/profile/ProfilePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/question/QuestionCategoriesPage.jsx": {
+    "file": "assets/QuestionCategoriesPage-DBXIbNiM.js",
+    "name": "QuestionCategoriesPage",
+    "src": "resources/js/pages/school/question/QuestionCategoriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/question/QuestionDeskPage.jsx": {
+    "file": "assets/QuestionDeskPage-CXTp0dtH.js",
+    "name": "QuestionDeskPage",
+    "src": "resources/js/pages/school/question/QuestionDeskPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/settings/SettingsPage.jsx": {
+    "file": "assets/SettingsPage-DE5kKqXg.js",
+    "name": "SettingsPage",
+    "src": "resources/js/pages/school/settings/SettingsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_trash-UBMeDbbE.js",
+      "_printer-U1neKOCa.js",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/ClassUpgradePage.jsx": {
+    "file": "assets/ClassUpgradePage-_JYLHbIK.js",
+    "name": "ClassUpgradePage",
+    "src": "resources/js/pages/school/student/ClassUpgradePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/student/ExistingAdmissionPage.jsx": {
+    "file": "assets/ExistingAdmissionPage-DKnRQTeu.js",
+    "name": "ExistingAdmissionPage",
+    "src": "resources/js/pages/school/student/ExistingAdmissionPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/FamiliesPage.jsx": {
+    "file": "assets/FamiliesPage-Du2FNj2l.js",
+    "name": "FamiliesPage",
+    "src": "resources/js/pages/school/student/FamiliesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/student/ManageRollPage.jsx": {
+    "file": "assets/ManageRollPage-D62XNxN5.js",
+    "name": "ManageRollPage",
+    "src": "resources/js/pages/school/student/ManageRollPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/NewAdmissionPage.jsx": {
+    "file": "assets/NewAdmissionPage-kUf9X5MJ.js",
+    "name": "NewAdmissionPage",
+    "src": "resources/js/pages/school/student/NewAdmissionPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/RegistrationListPage.jsx": {
+    "file": "assets/RegistrationListPage-DuKWT-FO.js",
+    "name": "RegistrationListPage",
+    "src": "resources/js/pages/school/student/RegistrationListPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/student/RegistrationPage.jsx": {
+    "file": "assets/RegistrationPage-BUONtXLu.js",
+    "name": "RegistrationPage",
+    "src": "resources/js/pages/school/student/RegistrationPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/SectionTransferPage.jsx": {
+    "file": "assets/SectionTransferPage-DgObq63B.js",
+    "name": "SectionTransferPage",
+    "src": "resources/js/pages/school/student/SectionTransferPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/student/StudentDocumentsPage.jsx": {
+    "file": "assets/StudentDocumentsPage-B9aQVb5V.js",
+    "name": "StudentDocumentsPage",
+    "src": "resources/js/pages/school/student/StudentDocumentsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/student/StudentEditPage.jsx": {
+    "file": "assets/StudentEditPage-LHiefbxA.js",
+    "name": "StudentEditPage",
+    "src": "resources/js/pages/school/student/StudentEditPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_save-Fbo50ov0.js"
+    ]
+  },
+  "resources/js/pages/school/student/StudentShowPage.jsx": {
+    "file": "assets/StudentShowPage-NXDJ0q5i.js",
+    "name": "StudentShowPage",
+    "src": "resources/js/pages/school/student/StudentShowPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js"
+    ]
+  },
+  "resources/js/pages/school/student/StudentStatusPage.jsx": {
+    "file": "assets/StudentStatusPage-C7Z1LdpT.js",
+    "name": "StudentStatusPage",
+    "src": "resources/js/pages/school/student/StudentStatusPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/student/StudentsPage.jsx": {
+    "file": "assets/StudentsPage-nxOvfptv.js",
+    "name": "StudentsPage",
+    "src": "resources/js/pages/school/student/StudentsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_pencil-qpSVTWHg.js"
+    ]
+  },
+  "resources/js/pages/school/student/TeachersPage.jsx": {
+    "file": "assets/TeachersPage-BmPlDKX4.js",
+    "name": "TeachersPage",
+    "src": "resources/js/pages/school/student/TeachersPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/DriversPage.jsx": {
+    "file": "assets/DriversPage-DOOzElcx.js",
+    "name": "DriversPage",
+    "src": "resources/js/pages/school/transport/DriversPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/RouteFeesPage.jsx": {
+    "file": "assets/RouteFeesPage-CQYlbnnu.js",
+    "name": "RouteFeesPage",
+    "src": "resources/js/pages/school/transport/RouteFeesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/RoutesPage.jsx": {
+    "file": "assets/RoutesPage-BGWGsHEQ.js",
+    "name": "RoutesPage",
+    "src": "resources/js/pages/school/transport/RoutesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/StopsPage.jsx": {
+    "file": "assets/StopsPage-Ck8t1aDu.js",
+    "name": "StopsPage",
+    "src": "resources/js/pages/school/transport/StopsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/StudentTransportPage.jsx": {
+    "file": "assets/StudentTransportPage-BoApq6tb.js",
+    "name": "StudentTransportPage",
+    "src": "resources/js/pages/school/transport/StudentTransportPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/TransportAttendancePage.jsx": {
+    "file": "assets/TransportAttendancePage-CpnIjFC1.js",
+    "name": "TransportAttendancePage",
+    "src": "resources/js/pages/school/transport/TransportAttendancePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/transport/TransportGpsPage.jsx": {
+    "file": "assets/TransportGpsPage-CJRdR69k.js",
+    "name": "TransportGpsPage",
+    "src": "resources/js/pages/school/transport/TransportGpsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/transport/TransportReportsPage.jsx": {
+    "file": "assets/TransportReportsPage-DPzIjUxz.js",
+    "name": "TransportReportsPage",
+    "src": "resources/js/pages/school/transport/TransportReportsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/pages/school/transport/VehiclesPage.jsx": {
+    "file": "assets/VehiclesPage-CSY-R4HZ.js",
+    "name": "VehiclesPage",
+    "src": "resources/js/pages/school/transport/VehiclesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/video/VideoAssignPage.jsx": {
+    "file": "assets/VideoAssignPage-DIJw_MLI.js",
+    "name": "VideoAssignPage",
+    "src": "resources/js/pages/school/video/VideoAssignPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/video/VideoCategoriesPage.jsx": {
+    "file": "assets/VideoCategoriesPage-bSrDD669.js",
+    "name": "VideoCategoriesPage",
+    "src": "resources/js/pages/school/video/VideoCategoriesPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/video/VideoLibraryPage.jsx": {
+    "file": "assets/VideoLibraryPage-BYIbXKlg.js",
+    "name": "VideoLibraryPage",
+    "src": "resources/js/pages/school/video/VideoLibraryPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  },
+  "resources/js/pages/school/video/VideoPlaylistsPage.jsx": {
+    "file": "assets/VideoPlaylistsPage-DNIPZLY_.js",
+    "name": "VideoPlaylistsPage",
+    "src": "resources/js/pages/school/video/VideoPlaylistsPage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ErpCrudPage-DxvTCZu5.js",
+      "_pencil-qpSVTWHg.js",
+      "_trash-UBMeDbbE.js"
+    ]
+  }
+}
