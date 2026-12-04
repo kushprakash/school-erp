@@ -17,6 +17,7 @@ import SchoolLogin from './pages/SchoolLogin';
 import SchoolDashboard from './pages/SchoolDashboard';
 import SchoolPublicWebsite from './pages/public/SchoolPublicWebsite';
 import TestOnboardPage from './pages/public/TestOnboardPage';
+import StudentParentPortalPage from './pages/StudentParentPortalPage';
 
 const KNOWN_ERP_SECTIONS = new Set([
     'dashboard', 'admin-access', 'front-office', 'academics', 'students',
@@ -73,6 +74,7 @@ function App() {
                 <Route path="/master/dashboard" element={<MasterDashboard />} />
                 <Route path="/partner/dashboard" element={<PartnerDashboard />} />
                 <Route path="/school" element={<SchoolLogin />} />
+                <Route path="/portal" element={<StudentParentPortalPage />} />
                 <Route path="/school/dashboard" element={<SchoolDashboard />} />
                 <Route path="/school/:section" element={<SchoolSectionOrWebsite />} />
                 <Route path="/school/:section/:sub" element={<SchoolSectionOrWebsite />} />

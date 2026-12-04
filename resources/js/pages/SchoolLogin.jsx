@@ -40,6 +40,7 @@ export default function SchoolLogin() {
     const [previewSchool, setPreviewSchool] = useState(null);
     const [verifiedSchool, setVerifiedSchool] = useState(null);
 
+    const [loginMode, setLoginMode] = useState('staff'); // 'staff' | 'parent' | 'student'
     const [loginId, setLoginId] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -141,13 +142,32 @@ export default function SchoolLogin() {
         e.preventDefault();
         setError('');
         setLoading(true);
+        const code = verifiedSchool?.school_code || schoolCode;
         try {
-            await apiRequest('/api/school/login', {
-                method: 'POST',
-                headers: { 'X-School-Code': verifiedSchool?.school_code || schoolCode },
-                body: JSON.stringify({ login_id: loginId.trim(), password }),
-            });
-            navigate('/school/dashboard');
+            if (loginMode === 'staff') {
+                await apiRequest('/api/school/login', {
+                    method: 'POST',
+                    headers: { 'X-School-Code': code },
+                    body: JSON.stringify({ login_id: loginId.trim(), password }),
+                });
+                navigate('/school/dashboard');
+            } else {
+                const res = await apiRequest('/api/portal/login', {
+                    method: 'POST',
+                    headers: { 'X-School-Code': code },
+                    body: JSON.stringify({
+                        school_code: code,
+                        login_type: loginMode,
+                        identifier: loginId.trim(),
+                        password,
+                    }),
+                });
+                if (res?.token) {
+                    localStorage.setItem('enexa_portal_token', res.token);
+                    localStorage.setItem('enexa_portal_school_code', code);
+                }
+                navigate('/portal');
+            }
         } catch (err) {
             setError(err.message || 'Login failed. Please check your credentials.');
         } finally {
@@ -383,7 +403,7 @@ export default function SchoolLogin() {
                             <form onSubmit={handleStep2Submit}>
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <span className="small text-muted fw-medium">
-                                        Sign in with your Employee Code
+                                        Select Portal &amp; Sign In
                                     </span>
                                     <button
                                         type="button"
@@ -394,9 +414,37 @@ export default function SchoolLogin() {
                                     </button>
                                 </div>
 
+                                {/* Role Switcher: Staff / Parent / Student */}
+                                <div className="btn-group w-100 mb-3" role="group">
+                                    {[
+                                        { id: 'staff', label: 'Staff / Admin' },
+                                        { id: 'parent', label: 'Parent' },
+                                        { id: 'student', label: 'Student' },
+                                    ].map((m) => (
+                                        <button
+                                            key={m.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setLoginMode(m.id);
+                                                setError('');
+                                            }}
+                                            className={`btn btn-sm fw-semibold py-2 ${
+                                                loginMode === m.id ? 'text-white' : 'btn-outline-secondary'
+                                            }`}
+                                            style={loginMode === m.id ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
+                                        >
+                                            {m.label}
+                                        </button>
+                                    ))}
+                                </div>
+
                                 <div className="mb-3">
                                     <label className="form-label small fw-bold text-secondary">
-                                        EMPLOYEE CODE / LOGIN ID
+                                        {loginMode === 'staff'
+                                            ? 'EMPLOYEE CODE / LOGIN ID'
+                                            : loginMode === 'parent'
+                                                ? 'REGISTERED MOBILE NUMBER / EMAIL'
+                                                : 'ADMISSION NO / MOBILE / EMAIL'}
                                     </label>
                                     <div
                                         className="d-flex align-items-center border rounded-3 bg-white overflow-hidden"
@@ -412,7 +460,13 @@ export default function SchoolLogin() {
                                             type="text"
                                             className="form-control border-0 shadow-none h-100 px-3"
                                             style={{ borderRadius: 0, fontSize: '14px' }}
-                                            placeholder="e.g. EMP001 or registered email"
+                                            placeholder={
+                                                loginMode === 'staff'
+                                                    ? 'e.g. EMP001 or registered email'
+                                                    : loginMode === 'parent'
+                                                        ? 'e.g. 9876543210'
+                                                        : 'e.g. ADM-001 or mobile'
+                                            }
                                             value={loginId}
                                             onChange={(e) => setLoginId(e.target.value)}
                                             autoFocus
@@ -423,7 +477,7 @@ export default function SchoolLogin() {
 
                                 <div className="mb-4">
                                     <label className="form-label small fw-bold text-secondary">
-                                        PASSWORD
+                                        {loginMode === 'staff' ? 'PASSWORD' : 'PASSWORD / DOB (YYYY-MM-DD)'}
                                     </label>
                                     <div
                                         className="d-flex align-items-center border rounded-3 bg-white overflow-hidden"
@@ -466,7 +520,15 @@ export default function SchoolLogin() {
                                         height: '48px',
                                     }}
                                 >
-                                    <span>{loading ? 'Signing in...' : 'Login to School ERP'}</span>
+                                    <span>
+                                        {loading
+                                            ? 'Signing in...'
+                                            : loginMode === 'staff'
+                                                ? 'Login to School ERP'
+                                                : loginMode === 'parent'
+                                                    ? 'Login to Parent Portal'
+                                                    : 'Login to Student Portal'}
+                                    </span>
                                     <ArrowRight size={16} />
                                 </button>
                             </form>

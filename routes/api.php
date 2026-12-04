@@ -417,3 +417,11 @@ Route::prefix('school')->group(function () {
         Route::delete('/{id}', [ModuleCrudApiController::class, 'destroy']);
     });
 });
+
+// Parent & Student Portal APIs (Web Session + Mobile App Bearer Token)
+Route::prefix('portal')->group(function () {
+    Route::post('/login', [\App\Http\Controllers\Api\School\PortalApiController::class, 'login']);
+    Route::get('/me', [\App\Http\Controllers\Api\School\PortalApiController::class, 'me']);
+    Route::post('/logout', [\App\Http\Controllers\Api\School\PortalApiController::class, 'logout']);
+    Route::get('/dashboard', [\App\Http\Controllers\Api\School\PortalApiController::class, 'dashboard']);
+});
