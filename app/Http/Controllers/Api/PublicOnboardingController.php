@@ -291,6 +291,10 @@ class PublicOnboardingController extends Controller
         $plan = Plan::findOrFail($validated['plan_id']);
 
         try {
+            $dbHost = config('database.connections.mysql.host', '127.0.0.1');
+            $dbUser = config('database.connections.mysql.username', 'root');
+            $dbPass = config('database.connections.mysql.password', '');
+
             DB::connection('mysql')->statement("CREATE DATABASE IF NOT EXISTS `{$dbName}`");
 
             $school = School::create([
@@ -303,9 +307,9 @@ class PublicOnboardingController extends Controller
                 'favicon' => null,
                 'theme_color' => '#0ea5e9',
                 'database_name' => $dbName,
-                'database_host' => '127.0.0.1',
-                'database_username' => 'root',
-                'database_password' => '',
+                'database_host' => $dbHost,
+                'database_username' => $dbUser,
+                'database_password' => $dbPass,
                 'subdomain' => $subdomain,
                 'custom_domain' => null,
                 'status' => 'active',
@@ -347,10 +351,10 @@ class PublicOnboardingController extends Controller
             }
 
             config([
-                'database.connections.tenant.host' => '127.0.0.1',
+                'database.connections.tenant.host' => $dbHost,
                 'database.connections.tenant.database' => $dbName,
-                'database.connections.tenant.username' => 'root',
-                'database.connections.tenant.password' => '',
+                'database.connections.tenant.username' => $dbUser,
+                'database.connections.tenant.password' => $dbPass,
             ]);
             DB::purge('tenant');
 

@@ -56,12 +56,13 @@ if (isset($_POST['apply_db_perms']) || isset($_GET['apply_db_perms'])) {
         $root_pdo = new PDO("mysql:host=localhost", "root", $mysql_root_pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
         ]);
-        $root_pdo->exec("GRANT CREATE ON *.* TO '{$env_db_user}'@'localhost'");
-        $root_pdo->exec("GRANT ALL PRIVILEGES ON `tenant_%`.* TO '{$env_db_user}'@'localhost'");
-        $root_pdo->exec("GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'localhost'");
-        $root_pdo->exec("GRANT CREATE ON *.* TO '{$env_db_user}'@'127.0.0.1'");
-        $root_pdo->exec("GRANT ALL PRIVILEGES ON `tenant_%`.* TO '{$env_db_user}'@'127.0.0.1'");
-        $root_pdo->exec("GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'127.0.0.1'");
+        foreach (['localhost', '127.0.0.1', '%'] as $host) {
+            try {
+                $root_pdo->exec("GRANT CREATE ON *.* TO '{$env_db_user}'@'{$host}'");
+                $root_pdo->exec("GRANT ALL PRIVILEGES ON `tenant_%`.* TO '{$env_db_user}'@'{$host}'");
+                $root_pdo->exec("GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'{$host}'");
+            } catch (\Throwable $ignored) {}
+        }
         $root_pdo->exec("FLUSH PRIVILEGES");
         $grant_feedback = [
             'success' => true,
