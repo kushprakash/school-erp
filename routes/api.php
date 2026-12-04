@@ -82,6 +82,19 @@ Route::prefix('school')->group(function () {
     Route::get('/fees', [SchoolApiController::class, 'fees']);
     Route::get('/settings', [SchoolApiController::class, 'settings']);
     Route::post('/settings', [SchoolApiController::class, 'updateSettings']);
+    Route::post('/settings/test-smtp', [SchoolApiController::class, 'testSmtp']);
+    Route::post('/settings/test-sms', [SchoolApiController::class, 'testSms']);
+    Route::get('/subscription', [SchoolApiController::class, 'subscription']);
+
+    // Custom Domain Management APIs (Same as Shoppy)
+    Route::prefix('domains')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\School\SchoolDomainController::class, 'getDomain']);
+        Route::post('/', [\App\Http\Controllers\Api\School\SchoolDomainController::class, 'connectDomain']);
+        Route::post('/{id}/verify', [\App\Http\Controllers\Api\School\SchoolDomainController::class, 'verifyDomain']);
+        Route::post('/{id}/retry', [\App\Http\Controllers\Api\School\SchoolDomainController::class, 'retryDomain']);
+        Route::delete('/{id}', [\App\Http\Controllers\Api\School\SchoolDomainController::class, 'removeDomain']);
+    });
+
     Route::get('/profile', [SchoolApiController::class, 'profile']);
     Route::post('/profile', [SchoolApiController::class, 'updateProfile']);
 

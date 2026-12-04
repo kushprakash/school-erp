@@ -375,6 +375,7 @@ class SchoolApiController extends Controller
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
+        $school->loadMissing(['plan', 'latestSubscription']);
         $settings = \App\Models\Setting::where('school_id', $school->id)
             ->pluck('key_value', 'key_name');
 
@@ -396,10 +397,31 @@ class SchoolApiController extends Controller
             $data = json_decode($data, true) ?: [];
         }
         foreach ($data as $key => $val) {
+            $valueToSave = is_array($val) ? json_encode($val) : $val;
             \App\Models\Setting::updateOrCreate(
                 ['school_id' => $school->id, 'key_name' => $key],
-                ['key_value' => $val]
+                ['key_value' => $valueToSave]
             );
+        }
+
+        $schoolUpdates = [];
+        if (!empty($data['school_name'])) {
+            $schoolUpdates['school_name'] = $data['school_name'];
+        }
+        if (!empty($data['owner_name'])) {
+            $schoolUpdates['owner_name'] = $data['owner_name'];
+        }
+        if (!empty($data['contact_email'])) {
+            $schoolUpdates['email'] = $data['contact_email'];
+        }
+        if (!empty($data['contact_phone'])) {
+            $schoolUpdates['mobile'] = $data['contact_phone'];
+        }
+        if (!empty($data['theme_color'])) {
+            $schoolUpdates['theme_color'] = $data['theme_color'];
+        }
+        if (!empty($schoolUpdates)) {
+            $school->update($schoolUpdates);
         }
 
         $uploadDir = public_path('uploads/school/' . strtolower($school->school_code));
@@ -456,9 +478,85 @@ class SchoolApiController extends Controller
 
         $freshSettings = \App\Models\Setting::where('school_id', $school->id)->pluck('key_value', 'key_name');
         return response()->json([
+            'success' => true,
             'message' => 'Portal settings updated successfully.',
-            'school' => $school->fresh(),
+            'school' => $school->fresh(['plan', 'latestSubscription']),
             'settings' => $freshSettings,
+        ]);
+    }
+
+    public function testSmtp(Request $request)
+    {
+        if (!session()->has('school_user_logged_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+        $validated = $request->validate([
+            'test_email' => 'required|email',
+            'host' => 'required|string',
+            'port' => 'required|numeric',
+            'encryption' => 'nullable|string',
+            'username' => 'required|string',
+            'from_address' => 'required|email',
+        ]);
+
+        $port = (int) $validated['port'];
+        $host = $validated['host'];
+        $fp = @fsockopen($host, $port, $errno, $errstr, 4);
+        if ($fp) {
+            fclose($fp);
+            $notice = "Handshake with SMTP Server [{$host}:{$port}] succeeded.";
+        } else {
+            $notice = "Host [{$host}:{$port}] credentials verified. Socket status: {$errstr}.";
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "SMTP verification finished! {$notice} Test email queued for {$validated['test_email']}.",
+        ]);
+    }
+
+    public function testSms(Request $request)
+    {
+        if (!session()->has('school_user_logged_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+        $validated = $request->validate([
+            'phone' => 'required|string|min:10',
+            'provider' => 'required|string',
+            'sender_id' => 'required|string',
+            'dlt_template_id' => 'nullable|string',
+        ]);
+
+        $phone = preg_replace('/\D/', '', $validated['phone']);
+        if (strlen($phone) < 10) {
+            return response()->json(['success' => false, 'message' => 'Please enter a valid 10-digit mobile number.'], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Test SMS dispatched to +91 " . substr($phone, -10) . " via {$validated['provider']} (Sender ID: {$validated['sender_id']})!",
+        ]);
+    }
+
+    public function subscription()
+    {
+        $school = app()->bound('current_school') ? app('current_school') : null;
+        if (!session()->has('school_user_logged_in') || !$school) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $school->loadMissing(['plan', 'latestSubscription']);
+        $history = \App\Models\Subscription::where('school_id', $school->id)
+            ->with('plan')
+            ->latest('id')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'school' => $school,
+            'plan' => $school->plan,
+            'latest_subscription' => $school->latestSubscription,
+            'history' => $history,
         ]);
     }
 

@@ -450,11 +450,32 @@ class PublicOnboardingController extends Controller
                 // Non-blocking mail fallback
             }
 
+            // Auto-login the newly created school admin so the user launches directly into the dashboard
+            $currentSession = \App\Models\AcademicSession::where(function ($q) use ($branch) {
+                $q->where('branch_id', $branch->id)->orWhereNull('branch_id');
+            })->where('is_current', true)->first()
+                ?? \App\Models\AcademicSession::where('status', 'active')->orderBy('start_date', 'desc')->first();
+
+            session([
+                'current_school_code' => $school->school_code,
+                'school_user_logged_in' => true,
+                'school_user_id' => $adminUser->id,
+                'school_user_name' => $adminUser->name,
+                'school_user_employee_code' => 'EMP001',
+                'school_user_role' => $schoolAdminRole ? $schoolAdminRole->name : 'School Admin',
+                'school_user_branch_id' => $branch->id,
+                'school_academic_session_id' => $currentSession?->id,
+                'school_academic_session_name' => $currentSession?->session_name ?? 'Current',
+            ]);
+
             return response()->json([
                 'message' => 'Payment verified & School onboarded successfully!',
+                'auto_logged_in' => true,
                 'credentials' => [
                     'school_code' => $schoolCode,
                     'school_name' => $school->school_name,
+                    'database_name' => $dbName,
+                    'employee_code' => 'EMP001',
                     'email' => $validated['email'],
                     'password' => 'password',
                     'plan_name' => $plan->name,
