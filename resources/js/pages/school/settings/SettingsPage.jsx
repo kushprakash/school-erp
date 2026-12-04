@@ -1004,7 +1004,7 @@ export default function SettingsPage() {
                                 <div className="h5 fw-bold text-dark mb-1">
                                     {subscriptionData?.latest_subscription?.end_date || schoolInfo?.latest_subscription?.end_date || 'Active'}
                                 </div>
-                                <div className="small text-muted">Database: <code>{schoolInfo?.database_name || 'Isolated Tenant DB'}</code></div>
+                                <div className="small text-muted">Cloud Status: <strong className="text-success">Active &amp; Isolated</strong></div>
                             </div>
                         </div>
                         <div className="col-md-4">

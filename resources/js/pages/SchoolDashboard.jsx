@@ -266,7 +266,6 @@ export default function SchoolDashboard() {
                 <ErpTopbar
                     title={school?.school_name || 'School ERP'}
                     codePill={school?.school_code}
-                    dbPill={`Tenant DB: ${school?.database_name || 'Isolated'}`}
                     ctaLabel={data?.userRole === 'Student' ? 'My Results' : 'Fee Counter'}
                     onCtaClick={() =>
                         data?.userRole === 'Student'
@@ -329,7 +328,6 @@ export default function SchoolDashboard() {
                             </span>
                         </div>
                         <div className="d-flex align-items-center gap-2 flex-wrap">
-                            <span className="erp-pill-db">Tenant DB: {school?.database_name || 'Isolated'}</span>
                             <span className="badge bg-white text-secondary border" style={{ fontSize: '11px' }}>
                                 Session: {data?.sessionName || 'Active'}
                             </span>
