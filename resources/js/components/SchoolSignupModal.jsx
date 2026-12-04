@@ -309,7 +309,7 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
                                     Back
                                 </button>
                                 <button type="submit" disabled={submitting} className="btn d-inline-flex align-items-center gap-2" style={gradientBtn}>
-                                    <span>{submitting ? 'Generating QR...' : 'Proceed to Paytm UPI Payment'}</span>
+                                    <span>{submitting ? 'Opening Payment...' : 'Proceed to Payment'}</span>
                                     <ArrowRight size={15} />
                                 </button>
                             </div>
