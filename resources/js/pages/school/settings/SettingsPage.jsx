@@ -146,6 +146,10 @@ export default function SettingsPage() {
         leader_2_msg: '',
         testimonial_1_name: '',
         testimonial_1_text: '',
+        news_items: [
+            { category: 'Education', title: 'Admissions Open for New Session', desc: 'Online enquiries and campus tours are now open for all classes.' },
+            { category: 'Events', title: 'Annual Science & Innovation Fair', desc: 'Students showcase creative STEM projects, robotics, and art exhibits.' },
+        ],
     });
 
     const [testSmsPhone, setTestSmsPhone] = useState('');
@@ -617,6 +621,70 @@ export default function SettingsPage() {
                                                     const arr = [...(cms.curriculum_features || [])];
                                                     arr[idx] = { ...arr[idx], desc: e.target.value };
                                                     setCms({ ...cms, curriculum_features: arr });
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="col-12 mt-3">
+                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                <label className="form-label small fw-bold text-muted mb-0">SCHOOL NEWS &amp; UPDATES (SHOWN ON WEBSITE)</label>
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                                    onClick={() => setCms({ ...cms, news_items: [...(cms.news_items || []), { category: 'News', title: '', desc: '' }] })}
+                                >
+                                    <Plus size={13} /> Add News
+                                </button>
+                            </div>
+                            <div className="row g-2">
+                                {(cms.news_items || []).map((item, idx) => (
+                                    <div key={idx} className="col-md-6">
+                                        <div className="p-2 border rounded-3 bg-light">
+                                            <div className="d-flex gap-2 mb-1">
+                                                <input
+                                                    type="text"
+                                                    className="form-control form-control-sm"
+                                                    style={{ maxWidth: 110 }}
+                                                    placeholder="Category"
+                                                    value={item.category || ''}
+                                                    onChange={(e) => {
+                                                        const arr = [...(cms.news_items || [])];
+                                                        arr[idx] = { ...arr[idx], category: e.target.value };
+                                                        setCms({ ...cms, news_items: arr });
+                                                    }}
+                                                />
+                                                <input
+                                                    type="text"
+                                                    className="form-control form-control-sm fw-bold"
+                                                    placeholder="News Title"
+                                                    value={item.title || ''}
+                                                    onChange={(e) => {
+                                                        const arr = [...(cms.news_items || [])];
+                                                        arr[idx] = { ...arr[idx], title: e.target.value };
+                                                        setCms({ ...cms, news_items: arr });
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-danger"
+                                                    onClick={() => setCms({ ...cms, news_items: (cms.news_items || []).filter((_, i) => i !== idx) })}
+                                                >
+                                                    <Trash2 size={13} />
+                                                </button>
+                                            </div>
+                                            <textarea
+                                                rows={2}
+                                                className="form-control form-control-sm"
+                                                placeholder="News summary / details"
+                                                value={item.desc || ''}
+                                                onChange={(e) => {
+                                                    const arr = [...(cms.news_items || [])];
+                                                    arr[idx] = { ...arr[idx], desc: e.target.value };
+                                                    setCms({ ...cms, news_items: arr });
                                                 }}
                                             />
                                         </div>

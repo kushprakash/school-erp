@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import StudentParentPortalSection from '../../../components/public/StudentParentPortalSection';
 import { Link } from 'react-router-dom';
 import {
     ArrowUp,
@@ -22,7 +23,7 @@ import {
     X,
 } from 'lucide-react';
 
-export default function ThemeOnePreschool({ school, cms, notices, classes, EnquiryBox, initialPage = 'home', onNavigatePage }) {
+export default function ThemeOnePreschool({ school, cms, notices, homeworks = [], news = [], classes, EnquiryBox, initialPage = 'home', onNavigatePage }) {
     const [activePage, setActivePage] = useState(initialPage || 'home');
     const [menuOpen, setMenuOpen] = useState(false);
     const [enquiryModal, setEnquiryModal] = useState(false);
@@ -914,6 +915,15 @@ export default function ThemeOnePreschool({ school, cms, notices, classes, Enqui
                             </div>
                         </div>
                     </section>
+
+                    {/* Student & Parent Corner: Dynamic Homework, Notifications & News */}
+                    <StudentParentPortalSection
+                        accentColor={orange}
+                        homeworks={homeworks}
+                        notices={notices}
+                        news={news}
+                        classes={classes}
+                    />
 
                     {/* Read Latest News & Blog */}
                     <section className="py-5" style={{ backgroundColor: goldBg }}>

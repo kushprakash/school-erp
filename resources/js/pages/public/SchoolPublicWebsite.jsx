@@ -4,6 +4,7 @@ import { Building2 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
 import ThemeOnePreschool from './themes/ThemeOnePreschool';
 import ThemeTwoInternational from './themes/ThemeTwoInternational';
+import StudentParentPortalSection from '../../components/public/StudentParentPortalSection';
 
 function EnquiryBox({ schoolCode, classes, accentColor, buttonText = 'Submit Enquiry' }) {
     const [form, setForm] = useState({ name: '', phone: '', email: '', class_id: '', address: '' });
@@ -103,7 +104,7 @@ const EXTRA_THEMES = {
     theme5: { primary: '#0f172a', secondary: '#0ea5e9', bg: '#f0f9ff' },
 };
 
-function ExtraThemeLayout({ themeKey, school, cms, notices, classes }) {
+function ExtraThemeLayout({ themeKey, school, cms, notices, homeworks = [], news = [], classes }) {
     const palette = EXTRA_THEMES[themeKey] || EXTRA_THEMES.theme3;
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", backgroundColor: '#fff' }}>
@@ -137,19 +138,15 @@ function ExtraThemeLayout({ themeKey, school, cms, notices, classes }) {
                 <div className="container">
                     <h3 className="fw-bold mb-3" style={{ color: palette.primary }}>About Our School</h3>
                     <p className="text-secondary">{cms.about_description || `${school.school_name} is committed to academic excellence and all-round student development.`}</p>
-                    <h4 className="fw-bold mt-4 mb-3">Latest Notices</h4>
-                    <div className="row g-3">
-                        {notices.map((n) => (
-                            <div key={n.id} className="col-md-4">
-                                <div className="border rounded-3 p-3 h-100">
-                                    <div className="fw-bold">{n.title}</div>
-                                    <div className="small text-muted">{n.description}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
                 </div>
             </section>
+            <StudentParentPortalSection
+                accentColor={palette.primary}
+                homeworks={homeworks}
+                notices={notices}
+                news={news}
+                classes={classes}
+            />
             <footer className="py-4 text-white text-center small" style={{ backgroundColor: palette.primary }}>
                 &copy; {new Date().getFullYear()} {school.school_name} • {school.address} • {school.phone}
             </footer>
@@ -267,13 +264,13 @@ export default function SchoolPublicWebsite({ schoolCode: propCode, initialPage 
         );
     }
 
-    const { school, theme, cms, notices, classes } = site;
+    const { school, theme, cms, notices, homeworks, news, classes } = site;
 
     if (theme === 'theme2') {
-        return <ThemeTwoInternational school={school} cms={cms || {}} notices={notices || []} classes={classes || []} EnquiryBox={EnquiryBox} initialPage={page} onNavigatePage={handleNavigatePage} />;
+        return <ThemeTwoInternational school={school} cms={cms || {}} notices={notices || []} homeworks={homeworks || []} news={news || []} classes={classes || []} EnquiryBox={EnquiryBox} initialPage={page} onNavigatePage={handleNavigatePage} />;
     }
     if (theme === 'theme3' || theme === 'theme4' || theme === 'theme5') {
-        return <ExtraThemeLayout themeKey={theme} school={school} cms={cms || {}} notices={notices || []} classes={classes || []} />;
+        return <ExtraThemeLayout themeKey={theme} school={school} cms={cms || {}} notices={notices || []} homeworks={homeworks || []} news={news || []} classes={classes || []} />;
     }
-    return <ThemeOnePreschool school={school} cms={cms || {}} notices={notices || []} classes={classes || []} EnquiryBox={EnquiryBox} initialPage={page} onNavigatePage={handleNavigatePage} />;
+    return <ThemeOnePreschool school={school} cms={cms || {}} notices={notices || []} homeworks={homeworks || []} news={news || []} classes={classes || []} EnquiryBox={EnquiryBox} initialPage={page} onNavigatePage={handleNavigatePage} />;
 }

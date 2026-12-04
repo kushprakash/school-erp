@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StudentParentPortalSection from '../../../components/public/StudentParentPortalSection';
 import { Link } from 'react-router-dom';
 import {
     ArrowDown,
@@ -26,7 +27,7 @@ import {
 } from 'lucide-react';
 import ThemeTwoSubPages from './ThemeTwoSubPages';
 
-export default function ThemeTwoInternational({ school, cms, notices, classes, EnquiryBox, initialPage = 'home', onNavigatePage }) {
+export default function ThemeTwoInternational({ school, cms, notices, homeworks = [], news = [], classes, EnquiryBox, initialPage = 'home', onNavigatePage }) {
     const [activePage, setActivePage] = useState(initialPage || 'home');
     const [menuOpen, setMenuOpen] = useState(false);
     const [expandedLeader, setExpandedLeader] = useState(null);
@@ -461,6 +462,15 @@ export default function ThemeTwoInternational({ school, cms, notices, classes, E
                             </div>
                         </div>
                     </section>
+
+                    {/* Student & Parent Corner: Dynamic Homework, Notifications & News */}
+                    <StudentParentPortalSection
+                        accentColor={maroon}
+                        homeworks={homeworks}
+                        notices={notices}
+                        news={news}
+                        classes={classes}
+                    />
 
                     {/* News, events and notices in one place */}
                     <section className="py-5" style={{ backgroundColor: ivory }}>

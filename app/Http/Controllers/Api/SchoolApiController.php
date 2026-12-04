@@ -613,12 +613,44 @@ class SchoolApiController extends Controller
         $settings = \App\Models\Setting::where('school_id', $school->id)->pluck('key_value', 'key_name');
         $branch = Branch::first();
         $session = \App\Models\AcademicSession::where('is_current', 1)->first() ?: \App\Models\AcademicSession::first();
-        $notices = Notice::latest('id')->take(6)->get(['id', 'title', 'description', 'created_at']);
+        $notices = Notice::latest('id')->take(20)->get(['id', 'title', 'description', 'created_at']);
         $classes = \App\Models\SchoolClass::orderBy('id')->get(['id', 'name']);
+
+        $homeworks = [];
+        try {
+            $homeworks = \App\Models\Homework::with(['class:id,name', 'section:id,name', 'subject:id,name'])
+                ->where(function ($q) {
+                    $q->where('status', 'active')->orWhereNull('status');
+                })
+                ->orderByDesc('homework_date')
+                ->orderByDesc('id')
+                ->take(40)
+                ->get()
+                ->map(fn ($hw) => [
+                    'id' => $hw->id,
+                    'title' => $hw->title,
+                    'description' => $hw->description,
+                    'class_id' => $hw->class_id,
+                    'class_name' => $hw->class?->name ?? 'All Classes',
+                    'section_name' => $hw->section?->name ?? '',
+                    'subject_name' => $hw->subject?->name ?? 'General',
+                    'homework_date' => $hw->homework_date?->format('Y-m-d'),
+                    'submission_date' => $hw->submission_date?->format('Y-m-d'),
+                ])
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            $homeworks = [];
+        }
 
         $cms = json_decode($settings['website_cms'] ?? '{}', true);
         if (!is_array($cms)) {
             $cms = [];
+        }
+
+        $news = [];
+        if (!empty($cms['news_items']) && is_array($cms['news_items'])) {
+            $news = array_values(array_filter($cms['news_items'], fn ($n) => !empty($n['title'])));
         }
 
         return response()->json([
@@ -640,6 +672,8 @@ class SchoolApiController extends Controller
             'theme' => $settings['website_theme'] ?? 'theme1',
             'cms' => $cms,
             'notices' => $notices,
+            'homeworks' => $homeworks,
+            'news' => $news,
             'classes' => $classes,
         ]);
     }
