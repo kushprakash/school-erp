@@ -100,6 +100,42 @@ class TenantDatabaseResolver
             // Share current school instance globally
             app()->instance('current_school', $school);
             \Illuminate\Support\Facades\View::share('current_school', $school);
+
+            // Block any ERP write/insert action if no active Academic Session exists yet
+            if (
+                $request->is('api/school/*')
+                && in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+                && session()->has('school_user_logged_in')
+                && !$request->is(
+                    'api/school/login',
+                    'api/school/logout',
+                    'api/school/select-school',
+                    'api/school/switch-session',
+                    'api/school/admin/academic-sessions',
+                    'api/school/admin/academic-sessions/*',
+                    'api/school/settings',
+                    'api/school/settings/*',
+                    'api/school/profile',
+                    'api/school/website-cms',
+                    'api/school/domains',
+                    'api/school/domains/*',
+                    'api/school/public-site/*',
+                    'api/school/renew/*'
+                )
+            ) {
+                $hasActiveSession = false;
+                try {
+                    $hasActiveSession = \App\Models\AcademicSession::where('status', 'active')->exists();
+                } catch (\Throwable $e) {
+                    $hasActiveSession = true;
+                }
+                if (!$hasActiveSession) {
+                    return response()->json([
+                        'message' => 'Please create an Active Academic Session first before adding or modifying any records.',
+                        'requires_session' => true,
+                    ], 422);
+                }
+            }
         }
 
         return $next($request);

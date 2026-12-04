@@ -98,6 +98,15 @@ export default function SchoolDashboard() {
     const [data, setData] = useState(null);
     const [sessions, setSessions] = useState([]);
     const [currentSessionId, setCurrentSessionId] = useState('');
+    const [showSessionModal, setShowSessionModal] = useState(false);
+    const [sessionForm, setSessionForm] = useState({
+        session_name: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+        start_date: `${new Date().getFullYear()}-04-01`,
+        end_date: `${new Date().getFullYear() + 1}-03-31`,
+        is_current: true,
+    });
+    const [savingSession, setSavingSession] = useState(false);
+    const [sessionError, setSessionError] = useState('');
     const [loading, setLoading] = useState(true);
     const [collapsed, setCollapsed] = useState(false);
     const [dark, setDark] = useState(false);
@@ -130,7 +139,12 @@ export default function SchoolDashboard() {
                 apiRequest('/api/school/me').catch(() => null),
             ]);
             setData(dashRes);
-            if (meRes?.sessions) setSessions(meRes.sessions);
+            if (meRes?.sessions) {
+                setSessions(meRes.sessions);
+                if (meRes.sessions.length === 0) {
+                    setShowSessionModal(true);
+                }
+            }
             if (meRes?.currentSession?.id) setCurrentSessionId(String(meRes.currentSession.id));
             const iconHref = meRes?.school?.favicon || meRes?.school?.logo || dashRes?.school?.logo;
             if (iconHref) {
@@ -189,6 +203,30 @@ export default function SchoolDashboard() {
             loadDashboard();
         } catch (err) {
             alert(err.message);
+        }
+    };
+
+    const handleCreateFirstSession = async (e) => {
+        e.preventDefault();
+        setSavingSession(true);
+        setSessionError('');
+        try {
+            const res = await apiRequest('/api/school/admin/academic-sessions', {
+                method: 'POST',
+                body: JSON.stringify(sessionForm),
+            });
+            if (res?.item?.id) {
+                await apiRequest('/api/school/switch-session', {
+                    method: 'POST',
+                    body: JSON.stringify({ session_id: Number(res.item.id) }),
+                }).catch(() => {});
+            }
+            setShowSessionModal(false);
+            await loadDashboard();
+        } catch (err) {
+            setSessionError(err.message || 'Could not create academic session.');
+        } finally {
+            setSavingSession(false);
         }
     };
 
@@ -262,6 +300,20 @@ export default function SchoolDashboard() {
                 />
 
                 <div className="page-container flex-grow-1">
+                    {sessions.length === 0 && (
+                        <div className="alert alert-warning border-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3 mb-3 rounded-3 shadow-sm">
+                            <div className="small fw-semibold text-dark">
+                                ⚠️ <strong>No Active Academic Session found!</strong> Create an Academic Session first — all new insert/entry actions are locked until an active session is created.
+                            </div>
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-warning fw-bold"
+                                onClick={() => setShowSessionModal(true)}
+                            >
+                                + Create Academic Session Now
+                            </button>
+                        </div>
+                    )}
                     <div className="erp-breadcrumb-bar">
                         <div className="d-flex align-items-center gap-2 text-secondary" style={{ fontSize: '12.5px' }}>
                             <button
@@ -582,6 +634,80 @@ export default function SchoolDashboard() {
                     )}
                 </div>
             </div>
+            {/* Auto-open Academic Session Setup Modal when no active session exists */}
+            {showSessionModal && (
+                <div className="modal d-block" style={{ background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(3px)', zIndex: 2100 }}>
+                    <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '460px' }}>
+                        <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div className="px-4 py-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                <div>
+                                    <h6 className="fw-bold text-dark mb-0">Create Active Academic Session</h6>
+                                    <div className="text-muted" style={{ fontSize: '11.5px' }}>
+                                        Required before adding students, fees, attendance, or exams
+                                    </div>
+                                </div>
+                                <button type="button" className="btn-close btn-sm" onClick={() => setShowSessionModal(false)} />
+                            </div>
+                            <form onSubmit={handleCreateFirstSession} className="p-4">
+                                {sessionError && <div className="alert alert-danger py-2 px-3 small">{sessionError}</div>}
+                                <div className="mb-3">
+                                    <label className="form-label small fw-bold text-muted">SESSION NAME *</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="e.g. 2026-2027"
+                                        value={sessionForm.session_name}
+                                        onChange={(e) => setSessionForm({ ...sessionForm, session_name: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                                <div className="row g-3 mb-3">
+                                    <div className="col-6">
+                                        <label className="form-label small fw-bold text-muted">START DATE *</label>
+                                        <input
+                                            type="date"
+                                            className="form-control"
+                                            value={sessionForm.start_date}
+                                            onChange={(e) => setSessionForm({ ...sessionForm, start_date: e.target.value })}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="col-6">
+                                        <label className="form-label small fw-bold text-muted">END DATE *</label>
+                                        <input
+                                            type="date"
+                                            className="form-control"
+                                            value={sessionForm.end_date}
+                                            onChange={(e) => setSessionForm({ ...sessionForm, end_date: e.target.value })}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-check mb-4">
+                                    <input
+                                        className="form-check-input"
+                                        type="checkbox"
+                                        id="modalCurrentSession"
+                                        checked={sessionForm.is_current}
+                                        onChange={(e) => setSessionForm({ ...sessionForm, is_current: e.target.checked })}
+                                    />
+                                    <label className="form-check-label small fw-semibold" htmlFor="modalCurrentSession">
+                                        Set as Current Active Session
+                                    </label>
+                                </div>
+                                <div className="d-flex justify-content-end gap-2">
+                                    <button type="button" className="btn btn-light border btn-sm" onClick={() => setShowSessionModal(false)}>
+                                        Later
+                                    </button>
+                                    <button type="submit" disabled={savingSession} className="btn btn-erp-primary btn-sm px-4">
+                                        {savingSession ? 'Creating...' : 'Create & Activate Session'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
