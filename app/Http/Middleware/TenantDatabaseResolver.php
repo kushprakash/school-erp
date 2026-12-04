@@ -17,7 +17,15 @@ class TenantDatabaseResolver
     {
         $rawHost = $request->header('X-Custom-Domain') ?: $request->header('X-Forwarded-Host') ?: $request->getHost();
         $host = strtolower(explode(':', trim((string) $rawHost))[0]);
-        $isMasterPath = $request->is('master') || $request->is('master/*') || $request->is('api/master') || $request->is('api/master/*');
+        $isMasterPath = $request->is('master')
+            || $request->is('master/*')
+            || $request->is('api/master')
+            || $request->is('api/master/*')
+            || $request->is('api/public')
+            || $request->is('api/public/*')
+            || $request->is('api/school/renew/*')
+            || $request->is('api/partner')
+            || $request->is('api/partner/*');
 
         if ($isMasterPath) {
             // Keep master database connection
