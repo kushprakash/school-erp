@@ -128,7 +128,13 @@ class FeeApiController extends Controller
         $data = $request->all();
         $data['branch_id'] = $this->branchId();
         if (in_array($type, ['fee-structures', 'fee-assignments', 'fee-discounts', 'fee-refunds'])) {
-            $data['session_id'] = $this->sessionId();
+            $sid = $this->sessionId();
+            if (!$sid) {
+                return response()->json([
+                    'message' => 'Please create an Academic Session first (Academic Sessions) before creating this record.',
+                ], 422);
+            }
+            $data['session_id'] = $sid;
         }
         $data['created_by'] = session('school_user_id');
 
