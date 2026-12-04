@@ -27,5 +27,18 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
+            if (
+                $request->is('api/*')
+                && !$e instanceof \Illuminate\Validation\ValidationException
+                && !$e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+            ) {
+                return response()->json([
+                    'message' => $e->getMessage() ?: 'Server Error',
+                    'exception' => class_basename($e),
+                    'file' => basename($e->getFile()) . ':' . $e->getLine(),
+                ], 500);
+            }
+            return null;
+        });
     })->create();
