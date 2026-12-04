@@ -435,7 +435,7 @@ class PublicOnboardingController extends Controller
                 'school_code' => $school->school_code,
                 'tagline' => 'Newly Onboarded • ' . $plan->name,
                 'image_url' => '/images/hero-school-erp-3d.jpg',
-                'caption' => "{$school->school_name} is now live on SchoolWala Cloud ERP.",
+                'caption' => "{$school->school_name} is now live on Enexa ERP.",
                 'status' => 'active',
             ]);
 
@@ -454,12 +454,26 @@ class PublicOnboardingController extends Controller
                             'local_domain' => $mailCfg['ehlo_domain'] ?? 'enexa.in',
                         ],
                     ]);
-                    \Illuminate\Support\Facades\Mail::mailer('enexa_smtp')->raw(
-                        "Welcome to SchoolWala ERP!\n\nSchool Name: {$school->school_name}\nSchool Code: {$schoolCode}\nLogin Email: {$validated['email']}\nPassword: password\nPlan: {$plan->name}\nExpiry Date: {$subscription->end_date}",
+                    $appUrl = rtrim((string) config('app.url', 'https://enexaerp.in'), '/');
+                    $emailData = [
+                        'ownerName' => $validated['owner_name'],
+                        'schoolName' => $school->school_name,
+                        'schoolCode' => $schoolCode,
+                        'employeeCode' => 'EMP001',
+                        'email' => $validated['email'],
+                        'password' => 'password',
+                        'planName' => $plan->name,
+                        'expiryDate' => $subscription->end_date,
+                        'loginUrl' => "{$appUrl}/school?school_code={$schoolCode}",
+                        'websiteUrl' => "{$appUrl}/school/{$schoolCode}",
+                    ];
+                    \Illuminate\Support\Facades\Mail::mailer('enexa_smtp')->send(
+                        ['emails.welcome_school', 'emails.welcome_school_plain'],
+                        $emailData,
                         function ($m) use ($validated, $mailCfg, $school) {
-                            $m->from($mailCfg['from_address'], $mailCfg['from_name'])
+                            $m->from($mailCfg['from_address'], $mailCfg['from_name'] ?: 'Enexa ERP')
                               ->to($validated['email'], $validated['owner_name'])
-                              ->subject("SchoolWala ERP Activated - {$school->school_name} ({$school->school_code})");
+                              ->subject("Welcome to Enexa ERP — {$school->school_name} ({$school->school_code}) Activated!");
                         }
                     );
                 }

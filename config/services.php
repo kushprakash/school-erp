@@ -63,7 +63,7 @@ return [
         'password' => env('MAIL_PASSWORD', 'lgjuvwsxcrsdnrqf'),
         'encryption' => env('MAIL_ENCRYPTION', 'ssl'),
         'from_address' => env('MAIL_FROM_ADDRESS', 'contact@enexa.in'),
-        'from_name' => env('MAIL_FROM_NAME', 'SchoolWala ERP - Enexa IT Solutions Private Limited'),
+        'from_name' => env('MAIL_FROM_NAME', 'Enexa ERP - Enexa IT Solutions Private Limited'),
         'ehlo_domain' => env('MAIL_EHLO_DOMAIN', 'enexa.in'),
     ],
 
