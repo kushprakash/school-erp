@@ -45,6 +45,9 @@ class StudentApiController extends Controller
     {
         $this->ensureAuth();
         $bid = $this->branchId();
+
+        $this->ensureDefaultStudentLookups($bid);
+
         return response()->json([
             'classes' => SchoolClass::where('branch_id', $bid)->get(['id', 'name', 'code']),
             'sections' => Section::where('branch_id', $bid)->get(['id', 'name', 'class_id']),
@@ -53,6 +56,8 @@ class StudentApiController extends Controller
             'categories' => CasteCategory::where('branch_id', $bid)->get(['id', 'name', 'religion_id']),
             'castes' => Caste::where('branch_id', $bid)->get(['id', 'name', 'religion_id', 'category_id']),
             'occupations' => Occupation::where('branch_id', $bid)->get(['id', 'name']),
+            'blood_groups' => \App\Models\BloodGroup::where('branch_id', $bid)->get(['id', 'name']),
+            'educations' => \App\Models\Education::where('branch_id', $bid)->get(['id', 'name']),
             'families' => Family::where('branch_id', $bid)->latest('id')->take(100)->get(['id', 'father_name', 'father_mobile', 'mother_name']),
             'registrations' => Student::where('branch_id', $bid)
                 ->where('status', 'registered')
@@ -60,6 +65,42 @@ class StudentApiController extends Controller
                 ->latest('id')
                 ->get(),
         ]);
+    }
+
+    protected function ensureDefaultStudentLookups(int $bid): void
+    {
+        try {
+            $schema = \Illuminate\Support\Facades\Schema::connection('tenant');
+            if (!$schema->hasTable('blood_groups')) {
+                DB::connection('tenant')->statement("CREATE TABLE IF NOT EXISTS `blood_groups` (`id` bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, `branch_id` bigint unsigned NOT NULL, `name` varchar(255) NOT NULL, `created_by` bigint unsigned NULL, `updated_by` bigint unsigned NULL, `created_at` timestamp NULL, `updated_at` timestamp NULL, `deleted_at` timestamp NULL)");
+            }
+            if (!$schema->hasTable('educations')) {
+                DB::connection('tenant')->statement("CREATE TABLE IF NOT EXISTS `educations` (`id` bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, `branch_id` bigint unsigned NOT NULL, `name` varchar(255) NOT NULL, `created_by` bigint unsigned NULL, `updated_by` bigint unsigned NULL, `created_at` timestamp NULL, `updated_at` timestamp NULL, `deleted_at` timestamp NULL)");
+            }
+            if (\App\Models\BloodGroup::where('branch_id', $bid)->count() === 0) {
+                foreach (['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg) {
+                    \App\Models\BloodGroup::firstOrCreate(['branch_id' => $bid, 'name' => $bg]);
+                }
+            }
+            if (\App\Models\Education::where('branch_id', $bid)->count() === 0) {
+                foreach ([
+                    'Below 10th', '10th Pass (Matric)', '12th Pass (Intermediate)',
+                    'Diploma / ITI', 'Graduate (BA / B.Sc / B.Com / B.Tech)',
+                    'Post Graduate (MA / M.Sc / M.Com / MBA)',
+                    'Professional (MBBS / CA / LLB)', 'Doctorate / PhD', 'Other',
+                ] as $edu) {
+                    \App\Models\Education::firstOrCreate(['branch_id' => $bid, 'name' => $edu]);
+                }
+            }
+            if (Occupation::where('branch_id', $bid)->count() === 0) {
+                foreach ([
+                    'Government Service', 'Private Job', 'Business', 'Agriculture / Farmer',
+                    'Doctor', 'Engineer', 'Teacher', 'Self Employed', 'Homemaker', 'Other',
+                ] as $occ) {
+                    Occupation::firstOrCreate(['branch_id' => $bid, 'name' => $occ]);
+                }
+            }
+        } catch (\Throwable $ignored) {}
     }
 
     // ─── Registrations ──────────────────────────────────────────

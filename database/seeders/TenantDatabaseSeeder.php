@@ -372,5 +372,37 @@ class TenantDatabaseSeeder extends Seeder
                 'name'      => $occ,
             ]);
         }
+
+        // Default Blood Groups
+        $defaultBloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+        if (\Illuminate\Support\Facades\Schema::connection('tenant')->hasTable('blood_groups')) {
+            foreach ($defaultBloodGroups as $bg) {
+                \App\Models\BloodGroup::firstOrCreate([
+                    'branch_id' => $branchId,
+                    'name'      => $bg,
+                ]);
+            }
+        }
+
+        // Default Education Qualifications
+        $defaultEducations = [
+            'Below 10th',
+            '10th Pass (Matric)',
+            '12th Pass (Intermediate)',
+            'Diploma / ITI',
+            'Graduate (BA / B.Sc / B.Com / B.Tech)',
+            'Post Graduate (MA / M.Sc / M.Com / MBA)',
+            'Professional (MBBS / CA / LLB)',
+            'Doctorate / PhD',
+            'Other',
+        ];
+        if (\Illuminate\Support\Facades\Schema::connection('tenant')->hasTable('educations')) {
+            foreach ($defaultEducations as $edu) {
+                \App\Models\Education::firstOrCreate([
+                    'branch_id' => $branchId,
+                    'name'      => $edu,
+                ]);
+            }
+        }
     }
 }

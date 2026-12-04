@@ -4,9 +4,20 @@ import { apiRequest } from '../../../services/api';
 
 export default function StudentEditPage({ routeParam, onNavigate }) {
     const [form, setForm] = useState(null);
+    const [meta, setMeta] = useState({ blood_groups: [], educations: [], occupations: [] });
     const [loadError, setLoadError] = useState('');
     const [saving, setSaving] = useState(false);
     const [feedback, setFeedback] = useState(null);
+
+    useEffect(() => {
+        apiRequest('/api/school/student/meta')
+            .then((m) => setMeta({
+                blood_groups: m?.blood_groups || [],
+                educations: m?.educations || [],
+                occupations: m?.occupations || [],
+            }))
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         if (!routeParam) {
@@ -125,7 +136,10 @@ export default function StudentEditPage({ routeParam, onNavigate }) {
                     </div>
                     <div className="col-md-4">
                         <label className="form-label text-muted small fw-bold">BLOOD GROUP</label>
-                        <input type="text" className="form-control form-control-sm" value={form.blood_group} onChange={(e) => setForm({ ...form, blood_group: e.target.value })} />
+                        <select className="form-select form-select-sm" value={form.blood_group} onChange={(e) => setForm({ ...form, blood_group: e.target.value })}>
+                            <option value="">-- Select Blood Group --</option>
+                            {meta.blood_groups.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+                        </select>
                     </div>
                     <div className="col-md-4">
                         <label className="form-label text-muted small fw-bold">MAIN PARENT / PRIMARY CONTACT</label>
@@ -150,11 +164,17 @@ export default function StudentEditPage({ routeParam, onNavigate }) {
                     </div>
                     <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">FATHER EDUCATION</label>
-                        <input type="text" className="form-control form-control-sm" value={form.father_education} onChange={(e) => setForm({ ...form, father_education: e.target.value })} />
+                        <select className="form-select form-select-sm" value={form.father_education} onChange={(e) => setForm({ ...form, father_education: e.target.value })}>
+                            <option value="">-- Select Education --</option>
+                            {meta.educations.map((ed) => <option key={ed.id} value={ed.name}>{ed.name}</option>)}
+                        </select>
                     </div>
                     <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">FATHER OCCUPATION</label>
-                        <input type="text" className="form-control form-control-sm" value={form.father_occupation} onChange={(e) => setForm({ ...form, father_occupation: e.target.value })} />
+                        <select className="form-select form-select-sm" value={form.father_occupation} onChange={(e) => setForm({ ...form, father_occupation: e.target.value })}>
+                            <option value="">-- Select Occupation --</option>
+                            {meta.occupations.map((oc) => <option key={oc.id} value={oc.name}>{oc.name}</option>)}
+                        </select>
                     </div>
 
                     <div className="col-md-3">
@@ -167,11 +187,17 @@ export default function StudentEditPage({ routeParam, onNavigate }) {
                     </div>
                     <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">MOTHER EDUCATION</label>
-                        <input type="text" className="form-control form-control-sm" value={form.mother_education} onChange={(e) => setForm({ ...form, mother_education: e.target.value })} />
+                        <select className="form-select form-select-sm" value={form.mother_education} onChange={(e) => setForm({ ...form, mother_education: e.target.value })}>
+                            <option value="">-- Select Education --</option>
+                            {meta.educations.map((ed) => <option key={ed.id} value={ed.name}>{ed.name}</option>)}
+                        </select>
                     </div>
                     <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">MOTHER OCCUPATION</label>
-                        <input type="text" className="form-control form-control-sm" value={form.mother_occupation} onChange={(e) => setForm({ ...form, mother_occupation: e.target.value })} />
+                        <select className="form-select form-select-sm" value={form.mother_occupation} onChange={(e) => setForm({ ...form, mother_occupation: e.target.value })}>
+                            <option value="">-- Select Occupation --</option>
+                            {meta.occupations.map((oc) => <option key={oc.id} value={oc.name}>{oc.name}</option>)}
+                        </select>
                     </div>
 
                     {form.primary_contact === 'guardian' && (
