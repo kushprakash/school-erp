@@ -474,15 +474,21 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
                                 <>
                             <div className="p-3 rounded-3 border mb-3 d-flex align-items-center justify-content-between" style={{ background: 'linear-gradient(90deg, #f0f9ff 0%, #ffffff 100%)', borderColor: '#bae6fd' }}>
                                 <div className="d-flex align-items-center gap-3">
-                                    <div className="d-flex align-items-center justify-content-center rounded-3 text-white" style={{ width: 38, height: 38, background: '#0ea5e9' }}>
-                                        <QrCode size={20} />
+                                    <div className="d-flex align-items-center justify-content-center rounded-3 text-white" style={{ width: 38, height: 38, background: qrData.checkout_url ? '#2563eb' : '#0ea5e9' }}>
+                                        {qrData.checkout_url ? <ShieldCheck size={20} /> : <QrCode size={20} />}
                                     </div>
                                     <div>
                                         <div className="d-flex align-items-center gap-2">
-                                            <strong className="text-dark" style={{ fontSize: '13px' }}>Paytm UPI &amp; Dynamic QR</strong>
+                                            <strong className="text-dark" style={{ fontSize: '13px' }}>
+                                                {qrData.checkout_url ? 'Enexa Secure Payment Gateway' : 'Paytm UPI & Dynamic QR'}
+                                            </strong>
                                             <span className="badge bg-info text-white" style={{ fontSize: '9.5px' }}>INSTANT ACTIVATION</span>
                                         </div>
-                                        <div className="text-muted" style={{ fontSize: '11px' }}>Scan with any UPI App &bull; Instant Automatic Database Provisioning</div>
+                                        <div className="text-muted" style={{ fontSize: '11px' }}>
+                                            {qrData.checkout_url
+                                                ? 'UPI, Cards, NetBanking & Wallets • Instant Automatic Database Provisioning'
+                                                : 'Scan with any UPI App • Instant Automatic Database Provisioning'}
+                                        </div>
                                     </div>
                                 </div>
                                 <ShieldCheck size={18} className="text-success flex-shrink-0" />
