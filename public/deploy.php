@@ -26,10 +26,21 @@ if (!$is_windows_env && !file_exists($env_file) && file_exists($env_example)) {
 }
 $env_content = file_exists($env_file) ? @file_get_contents($env_file) : '';
 $env_db_user = 'enexa-school-db';
+$env_db_pass = '';
+$env_db_host = '127.0.0.1';
 if (preg_match('/^DB_USERNAME=(.*)$/m', $env_content, $m_user)) {
     $parsed_user = trim($m_user[1], " \t\n\r\0\x0B\"'");
     if (!empty($parsed_user)) {
         $env_db_user = $parsed_user;
+    }
+}
+if (preg_match('/^DB_PASSWORD=(.*)$/m', $env_content, $m_pass)) {
+    $env_db_pass = trim($m_pass[1], " \t\n\r\0\x0B\"'");
+}
+if (preg_match('/^DB_HOST=(.*)$/m', $env_content, $m_host)) {
+    $parsed_host = trim($m_host[1], " \t\n\r\0\x0B\"'");
+    if (!empty($parsed_host)) {
+        $env_db_host = $parsed_host;
     }
 }
 
@@ -46,6 +57,34 @@ if (!empty($git_token) && isset($_POST['save_git_token']) && file_exists($env_fi
 // Fallback to GITHUB_TOKEN / GIT_TOKEN stored in .env
 if (empty($git_token) && preg_match('/^(?:GITHUB_TOKEN|GIT_TOKEN)=(.*)$/m', $env_content, $m_tok)) {
     $git_token = trim($m_tok[1], " \t\n\r\0\x0B\"'");
+}
+
+// 1-Click Test School Database Creation & Auto-Grant (?test_db=1)
+$test_db_feedback = null;
+if (isset($_GET['test_db'])) {
+    if (!$is_windows_env) {
+        // Attempt passwordless sudo mysql grant first if sudo is configured
+        $sql_grant = "GRANT CREATE ON *.* TO '{$env_db_user}'@'%'; GRANT ALL PRIVILEGES ON `tenant_%`.* TO '{$env_db_user}'@'%'; GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'%'; GRANT CREATE ON *.* TO '{$env_db_user}'@'localhost'; GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'localhost'; GRANT CREATE ON *.* TO '{$env_db_user}'@'127.0.0.1'; GRANT ALL PRIVILEGES ON `school_%`.* TO '{$env_db_user}'@'127.0.0.1'; FLUSH PRIVILEGES;";
+        @exec('sudo -n mysql -e ' . escapeshellarg($sql_grant) . ' 2>&1');
+    }
+    $test_db_name = 'school_test_' . time();
+    try {
+        $pdo = new PDO("mysql:host={$env_db_host}", $env_db_user, $env_db_pass, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+        ]);
+        $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$test_db_name}`");
+        $pdo->exec("CREATE TABLE `{$test_db_name}`.`_health_check` (id INT PRIMARY KEY)");
+        $pdo->exec("DROP DATABASE `{$test_db_name}`");
+        $test_db_feedback = [
+            'success' => true,
+            'message' => "SUCCESS! User '{$env_db_user}' created database '{$test_db_name}', created table, and cleaned up! School signup DB creation will now work."
+        ];
+    } catch (\Throwable $e) {
+        $test_db_feedback = [
+            'success' => false,
+            'message' => "DB Test Failed for '{$env_db_user}': " . $e->getMessage() . " — Enter MySQL Root Password below and click Auto-Grant Permissions."
+        ];
+    }
 }
 
 // Check if user requested to auto-grant MySQL permissions via Root
@@ -615,6 +654,12 @@ if (!$has_error) {
             CloudPanel me naye schools ke alag databases (jaise <code>tenant_...</code> / <code>school_...</code>) create karne ke liye database user <code><?php echo htmlspecialchars($env_db_user); ?></code> ke paas <strong>CREATE</strong> aur <strong>tenant_% / school_%</strong> permissions honi chahiye.
         </p>
 
+        <?php if (!empty($test_db_feedback)): ?>
+            <div style="padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 600; <?php echo $test_db_feedback['success'] ? 'background: #064e3b; color: #6ee7b7; border: 1px solid #059669;' : 'background: #881337; color: #fca5a5; border: 1px solid #e11d48;'; ?>">
+                <?php echo $test_db_feedback['success'] ? '✔ ' : '❌ '; ?><?php echo htmlspecialchars($test_db_feedback['message']); ?>
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($grant_feedback)): ?>
             <div style="padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 600; <?php echo $grant_feedback['success'] ? 'background: #064e3b; color: #6ee7b7; border: 1px solid #059669;' : 'background: #881337; color: #fca5a5; border: 1px solid #e11d48;'; ?>">
                 <?php echo $grant_feedback['success'] ? '✔ ' : '❌ '; ?><?php echo htmlspecialchars($grant_feedback['message']); ?>
@@ -626,6 +671,9 @@ if (!$has_error) {
             <button type="submit" name="apply_db_perms" value="1" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 12px; padding: 10px 18px;">
                 ⚡ Auto-Grant Permissions via Web
             </button>
+            <a href="?test_db=1" class="btn" style="background: linear-gradient(135deg, #0ea5e9, #2563eb); font-size: 12px; padding: 10px 18px;">
+                🧪 1-Click Test School DB Creation
+            </a>
             <a href="?run=1" class="btn" style="background: #334155; font-size: 12px; padding: 10px 18px;">
                 🔄 Re-run Check &amp; Sync Migrations
             </a>
@@ -634,11 +682,12 @@ if (!$has_error) {
         <details style="margin-top: 12px; font-size: 12px; color: #cbd5e1;">
             <summary style="cursor: pointer; font-weight: 700; color: #38bdf8; padding: 6px 0;">Or view SQL commands to run in SSH terminal as root:</summary>
             <div style="background: #020617; padding: 14px; border-radius: 10px; margin-top: 8px; font-family: monospace; font-size: 12px; color: #a5f3fc; line-height: 1.8;">
+                GRANT CREATE ON *.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'%';<br>
+                GRANT ALL PRIVILEGES ON `tenant_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'%';<br>
+                GRANT ALL PRIVILEGES ON `school_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'%';<br>
                 GRANT CREATE ON *.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'localhost';<br>
-                GRANT ALL PRIVILEGES ON `tenant_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'localhost';<br>
                 GRANT ALL PRIVILEGES ON `school_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'localhost';<br>
                 GRANT CREATE ON *.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'127.0.0.1';<br>
-                GRANT ALL PRIVILEGES ON `tenant_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'127.0.0.1';<br>
                 GRANT ALL PRIVILEGES ON `school_%`.* TO '<?php echo htmlspecialchars($env_db_user); ?>'@'127.0.0.1';<br>
                 FLUSH PRIVILEGES;
             </div>
