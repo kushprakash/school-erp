@@ -12,7 +12,8 @@ class Family extends Model
 
     protected $fillable = [
         'branch_id', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile',
-        'father_occupation', 'mother_occupation', 'address', 'primary_contact',
+        'father_occupation', 'mother_occupation', 'father_education', 'mother_education',
+        'parent_email', 'address', 'primary_contact',
         'guardian_name', 'guardian_mobile', 'guardian_relation', 'user_id',
         'created_by', 'updated_by'
     ];

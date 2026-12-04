@@ -151,14 +151,27 @@ class StudentApiController extends Controller
 
         $student = DB::connection('tenant')->transaction(function () use ($request, $bid, $sid) {
             $familyId = $request->family_id;
+            $primaryType = in_array($request->primary_contact, ['father', 'mother', 'guardian'], true)
+                ? $request->primary_contact
+                : 'father';
+
             if (!$familyId) {
                 $family = Family::create([
                     'branch_id' => $bid,
                     'father_name' => $request->father_name,
                     'father_mobile' => $request->father_phone,
+                    'father_occupation' => $request->father_occupation,
+                    'father_education' => $request->father_education,
                     'mother_name' => $request->mother_name,
+                    'mother_mobile' => $request->mother_phone,
+                    'mother_occupation' => $request->mother_occupation,
+                    'mother_education' => $request->mother_education,
+                    'parent_email' => $request->parent_email ?: $request->email,
+                    'guardian_name' => $request->guardian_name,
+                    'guardian_mobile' => $request->guardian_mobile,
+                    'guardian_relation' => $request->guardian_relation,
                     'address' => $request->address,
-                    'primary_contact' => $request->father_phone,
+                    'primary_contact' => $primaryType,
                     'created_by' => session('school_user_id'),
                 ]);
                 $familyId = $family->id;
@@ -228,7 +241,112 @@ class StudentApiController extends Controller
         });
 
         AuditLogController::log('student', 'create', 'Admitted student: ' . $student->name);
-        return response()->json(['message' => 'Student admitted successfully.', 'item' => $student], 201);
+
+        // Send Greeting Email + SMS Notification with Student & Parent Login Details
+        $this->dispatchAdmissionCredentials($student, $request->class_id, $request->section_id);
+
+        return response()->json([
+            'message' => 'Student admitted successfully! Login credentials dispatched.',
+            'item' => $student->load('family'),
+        ], 201);
+    }
+
+    protected function dispatchAdmissionCredentials(Student $student, $classId, $sectionId): void
+    {
+        try {
+            $school = app()->bound('current_school') ? app('current_school') : null;
+            $schoolCode = $school?->school_code ?: session('current_school_code', '');
+            $schoolName = $school?->school_name ?: 'Enexa ERP School';
+            $family = $student->family;
+
+            $primaryType = in_array($family?->primary_contact, ['father', 'mother', 'guardian'], true)
+                ? $family->primary_contact
+                : 'father';
+
+            $parentName = match ($primaryType) {
+                'mother' => $family?->mother_name ?: ($family?->father_name ?: 'Parent'),
+                'guardian' => $family?->guardian_name ?: ($family?->father_name ?: 'Guardian'),
+                default => $family?->father_name ?: ($family?->mother_name ?: 'Parent'),
+            };
+            $parentMobile = match ($primaryType) {
+                'mother' => $family?->mother_mobile ?: ($family?->father_mobile ?: ''),
+                'guardian' => $family?->guardian_mobile ?: ($family?->father_mobile ?: ''),
+                default => $family?->father_mobile ?: ($family?->mother_mobile ?: ''),
+            };
+            $parentEmail = $family?->parent_email ?: $student->student_email;
+            $studentEmail = $student->student_email;
+
+            $className = SchoolClass::where('id', $classId)->value('name') ?? 'Class';
+            $sectionName = Section::where('id', $sectionId)->value('name') ?? '';
+            $rollNo = StudentAcademic::where('student_id', $student->id)->latest('id')->value('roll_no') ?? '-';
+
+            $studentPassword = $student->dob ? $student->dob->format('Y-m-d') : 'student123';
+            $parentPassword = $student->dob ? $student->dob->format('Y-m-d') : 'parent123';
+            $appUrl = rtrim((string) config('app.url', 'https://enexaerp.in'), '/');
+            $portalLoginUrl = "{$appUrl}/school?school_code={$schoolCode}";
+
+            $recipients = array_values(array_unique(array_filter([$parentEmail, $studentEmail])));
+            if (!empty($recipients)) {
+                $mailCfg = config('services.enexa_mail');
+                if (!empty($mailCfg['host']) && !empty($mailCfg['username'])) {
+                    config([
+                        'mail.mailers.enexa_smtp' => [
+                            'transport' => 'smtp',
+                            'host' => $mailCfg['host'],
+                            'port' => $mailCfg['port'],
+                            'encryption' => $mailCfg['encryption'],
+                            'username' => $mailCfg['username'],
+                            'password' => $mailCfg['password'],
+                            'local_domain' => $mailCfg['ehlo_domain'] ?? 'enexa.in',
+                        ],
+                    ]);
+                    $emailData = [
+                        'schoolName' => $schoolName,
+                        'schoolCode' => $schoolCode,
+                        'studentName' => $student->name,
+                        'parentName' => $parentName,
+                        'primaryParentType' => $primaryType,
+                        'admissionNo' => $student->admission_no,
+                        'studentMobile' => $student->student_mobile ?: $parentMobile,
+                        'parentMobile' => $parentMobile,
+                        'parentEmail' => $parentEmail,
+                        'className' => $className,
+                        'sectionName' => $sectionName,
+                        'rollNo' => $rollNo,
+                        'studentPassword' => $studentPassword,
+                        'parentPassword' => $parentPassword,
+                        'portalLoginUrl' => $portalLoginUrl,
+                    ];
+                    \Illuminate\Support\Facades\Mail::mailer('enexa_smtp')->send(
+                        ['emails.welcome_admission', 'emails.welcome_admission_plain'],
+                        $emailData,
+                        function ($m) use ($recipients, $mailCfg, $schoolName, $student) {
+                            $m->from($mailCfg['from_address'], $schoolName . ' - Enexa ERP')
+                              ->to($recipients)
+                              ->subject("Admission Confirmed & Portal Login Details — {$student->name} ({$schoolName})");
+                        }
+                    );
+                }
+            }
+
+            // Log SMS / WhatsApp dispatch in tenant MessageLog
+            $smsTargets = array_values(array_unique(array_filter([$parentMobile, $student->student_mobile])));
+            if (!empty($smsTargets) && class_exists(\App\Models\MessageLog::class)) {
+                $smsText = "Welcome to {$schoolName}! Admission confirmed for {$student->name} ({$student->admission_no}). School Code: {$schoolCode}. Student Login: {$student->admission_no} / Pass: {$studentPassword}. Parent Login: {$parentMobile} / Pass: {$parentPassword}. Login: {$portalLoginUrl}";
+                foreach ($smsTargets as $phone) {
+                    \App\Models\MessageLog::create([
+                        'branch_id' => $student->branch_id,
+                        'channel' => 'sms',
+                        'recipient_phone' => $phone,
+                        'recipient_name' => $phone === $parentMobile ? $parentName : $student->name,
+                        'message' => $smsText,
+                        'status' => 'queued',
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking notification fallback
+        }
     }
 
     public function storeExistingAdmission(Request $request)

@@ -22,7 +22,17 @@ export default function NewAdmissionPage({ onNavigate }) {
         caste_id: '',
         father_name: '',
         father_phone: '',
+        father_education: '',
+        father_occupation: '',
         mother_name: '',
+        mother_phone: '',
+        mother_education: '',
+        mother_occupation: '',
+        primary_contact: 'father',
+        guardian_name: '',
+        guardian_mobile: '',
+        guardian_relation: '',
+        parent_email: '',
         phone: '',
         email: '',
         address: '',
@@ -223,18 +233,79 @@ export default function NewAdmissionPage({ onNavigate }) {
                         <input type="email" className="form-control form-control-sm" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                     </div>
 
+                    <div className="col-12 mt-3 pt-2 border-top">
+                        <h6 className="fw-bold text-primary mb-0" style={{ fontSize: '13px' }}>
+                            Parent &amp; Guardian Details (Used for Parent Portal Login &amp; Credentials)
+                        </h6>
+                    </div>
+
                     <div className="col-md-4">
+                        <label className="form-label text-muted small fw-bold">MAIN PARENT / PRIMARY CONTACT *</label>
+                        <select className="form-select form-select-sm" value={form.primary_contact} onChange={(e) => setForm({ ...form, primary_contact: e.target.value })}>
+                            <option value="father">Father</option>
+                            <option value="mother">Mother</option>
+                            <option value="guardian">Guardian (Other)</option>
+                        </select>
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label text-muted small fw-bold">PARENT EMAIL (FOR LOGIN CREDENTIALS)</label>
+                        <input type="email" className="form-control form-control-sm" placeholder="parent@email.com" value={form.parent_email} onChange={(e) => setForm({ ...form, parent_email: e.target.value })} />
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label text-muted small fw-bold">STUDENT MOBILE (FOR STUDENT LOGIN)</label>
+                        <input type="text" className="form-control form-control-sm" placeholder="Optional student mobile" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                    </div>
+
+                    <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">FATHER NAME *</label>
                         <input type="text" className="form-control form-control-sm" value={form.father_name} onChange={(e) => setForm({ ...form, father_name: e.target.value })} required />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">FATHER PHONE *</label>
                         <input type="text" className="form-control form-control-sm" value={form.father_phone} onChange={(e) => setForm({ ...form, father_phone: e.target.value })} required />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
+                        <label className="form-label text-muted small fw-bold">FATHER EDUCATION</label>
+                        <input type="text" className="form-control form-control-sm" placeholder="e.g. Graduate, MBA" value={form.father_education} onChange={(e) => setForm({ ...form, father_education: e.target.value })} />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label text-muted small fw-bold">FATHER OCCUPATION</label>
+                        <input type="text" className="form-control form-control-sm" placeholder="e.g. Business, Govt Job" value={form.father_occupation} onChange={(e) => setForm({ ...form, father_occupation: e.target.value })} />
+                    </div>
+
+                    <div className="col-md-3">
                         <label className="form-label text-muted small fw-bold">MOTHER NAME</label>
                         <input type="text" className="form-control form-control-sm" value={form.mother_name} onChange={(e) => setForm({ ...form, mother_name: e.target.value })} />
                     </div>
+                    <div className="col-md-3">
+                        <label className="form-label text-muted small fw-bold">MOTHER PHONE</label>
+                        <input type="text" className="form-control form-control-sm" value={form.mother_phone} onChange={(e) => setForm({ ...form, mother_phone: e.target.value })} />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label text-muted small fw-bold">MOTHER EDUCATION</label>
+                        <input type="text" className="form-control form-control-sm" placeholder="e.g. Graduate, B.Ed" value={form.mother_education} onChange={(e) => setForm({ ...form, mother_education: e.target.value })} />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label text-muted small fw-bold">MOTHER OCCUPATION</label>
+                        <input type="text" className="form-control form-control-sm" placeholder="e.g. Homemaker, Teacher" value={form.mother_occupation} onChange={(e) => setForm({ ...form, mother_occupation: e.target.value })} />
+                    </div>
+
+                    {form.primary_contact === 'guardian' && (
+                        <>
+                            <div className="col-md-4">
+                                <label className="form-label text-muted small fw-bold">GUARDIAN NAME *</label>
+                                <input type="text" className="form-control form-control-sm" value={form.guardian_name} onChange={(e) => setForm({ ...form, guardian_name: e.target.value })} required />
+                            </div>
+                            <div className="col-md-4">
+                                <label className="form-label text-muted small fw-bold">GUARDIAN PHONE *</label>
+                                <input type="text" className="form-control form-control-sm" value={form.guardian_mobile} onChange={(e) => setForm({ ...form, guardian_mobile: e.target.value })} required />
+                            </div>
+                            <div className="col-md-4">
+                                <label className="form-label text-muted small fw-bold">RELATION WITH STUDENT</label>
+                                <input type="text" className="form-control form-control-sm" placeholder="e.g. Uncle, Grandfather" value={form.guardian_relation} onChange={(e) => setForm({ ...form, guardian_relation: e.target.value })} />
+                            </div>
+                        </>
+                    )}
 
                     <div className="col-12">
                         <label className="form-label text-muted small fw-bold">ADDRESS</label>

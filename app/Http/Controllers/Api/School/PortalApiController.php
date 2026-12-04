@@ -110,12 +110,13 @@ class PortalApiController extends Controller
 
         if ($loginType === 'parent') {
             $family = Family::where(function ($q) use ($identifier, $digits) {
+                $q->where('parent_email', $identifier);
                 if ($digits && strlen($digits) >= 8) {
-                    $q->where('father_mobile', 'like', '%' . substr($digits, -10))
+                    $q->orWhere('father_mobile', 'like', '%' . substr($digits, -10))
                         ->orWhere('mother_mobile', 'like', '%' . substr($digits, -10))
                         ->orWhere('guardian_mobile', 'like', '%' . substr($digits, -10));
                 } else {
-                    $q->where('father_mobile', $identifier)->orWhere('mother_mobile', $identifier);
+                    $q->orWhere('father_mobile', $identifier)->orWhere('mother_mobile', $identifier);
                 }
             })->first();
 
