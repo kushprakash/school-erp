@@ -424,4 +424,9 @@ Route::prefix('portal')->group(function () {
     Route::get('/me', [\App\Http\Controllers\Api\School\PortalApiController::class, 'me']);
     Route::post('/logout', [\App\Http\Controllers\Api\School\PortalApiController::class, 'logout']);
     Route::get('/dashboard', [\App\Http\Controllers\Api\School\PortalApiController::class, 'dashboard']);
+    Route::post('/homework/{homeworkId}/submit', [\App\Http\Controllers\Api\School\PortalApiController::class, 'submitHomework']);
+    Route::post('/complaints', [\App\Http\Controllers\Api\School\PortalApiController::class, 'storeComplaint']);
+    Route::post('/notifications/read', [\App\Http\Controllers\Api\School\PortalApiController::class, 'markNotificationsRead']);
+    Route::get('/receipt/{collectionId}', [\App\Http\Controllers\Api\School\PortalApiController::class, 'receipt']);
+    Route::get('/report-card/{examId}', [\App\Http\Controllers\Api\School\PortalApiController::class, 'reportCard']);
 });

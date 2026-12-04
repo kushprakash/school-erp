@@ -40,7 +40,10 @@ export default function SchoolLogin() {
     const [previewSchool, setPreviewSchool] = useState(null);
     const [verifiedSchool, setVerifiedSchool] = useState(null);
 
-    const [loginMode, setLoginMode] = useState('staff'); // 'staff' | 'parent' | 'student'
+    const initialMode = ['staff', 'parent', 'student'].includes((searchParams.get('mode') || '').toLowerCase())
+        ? searchParams.get('mode').toLowerCase()
+        : 'staff';
+    const [loginMode, setLoginMode] = useState(initialMode); // 'staff' | 'parent' | 'student'
     const [loginId, setLoginId] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -261,11 +264,24 @@ export default function SchoolLogin() {
                         </p>
 
                         <div className="d-flex flex-column gap-2 w-100 align-items-center">
-                            {[
-                                'Dedicated School Database',
-                                'Employee Code Secure Login',
-                                '100% Cloud ERP Access',
-                            ].map((item) => (
+                            {(loginMode === 'parent'
+                                ? [
+                                      'Real-time Child Analytics & Rank',
+                                      'Fee Ledger, Receipts & Alerts',
+                                      'Attendance, Homework & Birthdays',
+                                  ]
+                                : loginMode === 'student'
+                                  ? [
+                                        'Smart Study Hub & Timetable',
+                                        'Achievement Badges & Class Rank',
+                                        'Exam Results & Birthday Wishes',
+                                    ]
+                                  : [
+                                        'Dedicated School Database',
+                                        'Employee Code Secure Login',
+                                        '100% Cloud ERP Access',
+                                    ]
+                            ).map((item) => (
                                 <div
                                     key={item}
                                     className="d-flex align-items-center gap-2 px-4 py-2 rounded-pill w-100"
@@ -383,6 +399,13 @@ export default function SchoolLogin() {
                                     <div className="form-text small text-muted mt-2">
                                         School Code dalte hi aapke school ka logo aur naam upar load ho jayega.
                                     </div>
+                                    {loginMode !== 'staff' && (
+                                        <div className="form-text small text-muted mt-1">
+                                            {loginMode === 'parent'
+                                                ? 'Tip: Use your portal password, registered mobile, or child DOB (YYYY-MM-DD).'
+                                                : 'Tip: Use your portal password or your Date of Birth (YYYY-MM-DD).'}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <button
@@ -508,6 +531,13 @@ export default function SchoolLogin() {
                                             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                                         </button>
                                     </div>
+                                    {loginMode !== 'staff' && (
+                                        <div className="form-text small text-muted mt-1">
+                                            {loginMode === 'parent'
+                                                ? 'Tip: Use your portal password, registered mobile, or child DOB (YYYY-MM-DD).'
+                                                : 'Tip: Use your portal password or your Date of Birth (YYYY-MM-DD).'}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <button
