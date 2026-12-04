@@ -448,11 +448,21 @@ class StudentApiController extends Controller
             'updated_by' => session('school_user_id'),
         ]);
 
-        if ($student->family && ($request->filled('father_name') || $request->filled('father_phone'))) {
+        if ($student->family) {
             $student->family->update([
                 'father_name' => $request->father_name ?? $student->family->father_name,
                 'father_mobile' => $request->father_phone ?? $student->family->father_mobile,
+                'father_education' => $request->father_education ?? $student->family->father_education,
+                'father_occupation' => $request->father_occupation ?? $student->family->father_occupation,
                 'mother_name' => $request->mother_name ?? $student->family->mother_name,
+                'mother_mobile' => $request->mother_phone ?? $student->family->mother_mobile,
+                'mother_education' => $request->mother_education ?? $student->family->mother_education,
+                'mother_occupation' => $request->mother_occupation ?? $student->family->mother_occupation,
+                'primary_contact' => $request->primary_contact ?? $student->family->primary_contact,
+                'parent_email' => $request->parent_email ?? $student->family->parent_email,
+                'guardian_name' => $request->guardian_name ?? $student->family->guardian_name,
+                'guardian_mobile' => $request->guardian_mobile ?? $student->family->guardian_mobile,
+                'guardian_relation' => $request->guardian_relation ?? $student->family->guardian_relation,
                 'address' => $request->address ?? $student->family->address,
             ]);
         }
