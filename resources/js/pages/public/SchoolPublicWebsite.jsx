@@ -115,6 +115,7 @@ function ExtraThemeLayout({ themeKey, school, cms, notices, homeworks = [], news
                         {school.school_name}
                     </span>
                     <div className="d-flex align-items-center gap-3 small">
+                        <a href="#student-parent-corner" className="text-white text-decoration-none fw-semibold">Homework &amp; Notices</a>
                         <span>Session: {school.session_name}</span>
                         <Link to={`/school?school_code=${encodeURIComponent(school.school_code)}`} className="btn btn-sm btn-light fw-semibold">ERP Login</Link>
                     </div>

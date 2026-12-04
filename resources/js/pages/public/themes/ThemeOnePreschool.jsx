@@ -201,6 +201,7 @@ export default function ThemeOnePreschool({ school, cms, notices, homeworks = []
         { key: 'home', label: 'Home' },
         { key: 'about', label: 'About Us' },
         { key: 'curriculum', label: 'Curriculum' },
+        { key: 'homework', label: 'Homework' },
         { key: 'news', label: 'News' },
         { key: 'contact', label: 'Contact' },
     ];
@@ -1358,6 +1359,18 @@ export default function ThemeOnePreschool({ school, cms, notices, homeworks = []
                     </>
                 );
             })()}
+
+            {/* HOMEWORK PAGE */}
+            {activePage === 'homework' && (
+                <StudentParentPortalSection
+                    accentColor={orange}
+                    homeworks={homeworks}
+                    notices={notices}
+                    news={news}
+                    classes={classes}
+                    initialTab="homework"
+                />
+            )}
 
             {/* NEWS PAGE */}
             {activePage === 'news' && (

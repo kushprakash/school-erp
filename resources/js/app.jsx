@@ -45,6 +45,7 @@ function App() {
                         <Route path="/" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="home" />} />
                         <Route path="/about" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="about" />} />
                         <Route path="/curriculum" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="curriculum" />} />
+                        <Route path="/homework" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="homework" />} />
                         <Route path="/news" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="news" />} />
                         <Route path="/contact" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="contact" />} />
                         <Route path="/admissions" element={<SchoolPublicWebsite schoolCode={customSchoolCode} initialPage="admissions" />} />

@@ -28,6 +28,7 @@ import {
     X,
 } from 'lucide-react';
 import { apiRequest } from '../../../services/api';
+import StudentParentPortalSection from '../../../components/public/StudentParentPortalSection';
 
 const MAROON = '#7b1f24';
 const MAROON_DARK = '#4c1117';
@@ -220,6 +221,8 @@ export default function ThemeTwoSubPages({
     school,
     cms,
     notices,
+    homeworks = [],
+    news = [],
     classes,
     stages,
     leaders,
@@ -596,6 +599,33 @@ export default function ThemeTwoSubPages({
 
     return (
         <div style={{ backgroundColor: IVORY }}>
+            {/* HOMEWORK PAGE */}
+            {activePage === 'homework' && (
+                <>
+                    <section style={{ background: `linear-gradient(135deg, ${MAROON_DARK}, ${MAROON})`, color: '#fff', padding: '56px 0' }}>
+                        <div className="bomis-wrap">
+                            <div className="text-uppercase fw-bold mb-2" style={{ color: GOLD_LIGHT, fontSize: '11px', letterSpacing: '1.6px' }}>
+                                STUDENT &amp; PARENT PORTAL
+                            </div>
+                            <h1 className="mb-2" style={{ ...serif, fontSize: 'clamp(32px, 3.6vw, 48px)', fontWeight: 500 }}>
+                                Daily Homework &amp; Notices
+                            </h1>
+                            <p className="mb-0" style={{ color: 'rgba(255,255,255,0.85)', maxWidth: 620, fontSize: '14.5px' }}>
+                                Filter by your class to view daily homework assignments, submission dates, and live school circulars from {school.school_name}.
+                            </p>
+                        </div>
+                    </section>
+                    <StudentParentPortalSection
+                        accentColor={MAROON}
+                        homeworks={homeworks}
+                        notices={notices}
+                        news={news}
+                        classes={classes}
+                        initialTab="homework"
+                    />
+                </>
+            )}
+
             {/* 1. ABOUT PAGE */}
             {activePage === 'about' && (
                 <>

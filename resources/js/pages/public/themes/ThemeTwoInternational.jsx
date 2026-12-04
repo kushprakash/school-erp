@@ -128,6 +128,7 @@ export default function ThemeTwoInternational({ school, cms, notices, homeworks 
         { key: 'home', label: 'Home' },
         { key: 'about', label: 'About' },
         { key: 'academics', label: 'Academics' },
+        { key: 'homework', label: 'Homework' },
         { key: 'campus-life', label: 'Campus life' },
         { key: 'admissions', label: 'Admissions' },
         { key: 'news', label: 'News' },
@@ -907,6 +908,8 @@ export default function ThemeTwoInternational({ school, cms, notices, homeworks 
                     school={school}
                     cms={cms}
                     notices={notices}
+                    homeworks={homeworks}
+                    news={news}
                     classes={classes}
                     stages={stages}
                     leaders={leaders}
