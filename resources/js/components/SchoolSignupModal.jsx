@@ -16,7 +16,7 @@ import {
 import { apiRequest } from '../services/api';
 import { openEnexaBlankPopup, navigateEnexaPopup } from '../utils/enexaPopup';
 
-export default function SchoolSignupModal({ open, onClose, plans = [], initialPlanId = '' }) {
+export default function SchoolSignupModal({ open, onClose, plans = [], initialPlanId = '', bypassPayment = false }) {
     const [step, setStep] = useState(1); // 1: Plan Summary, 2: School Form, 3: Paytm QR, 4: Done
     const [form, setForm] = useState({
         plan_id: initialPlanId || (plans[0]?.id ? String(plans[0].id) : ''),
@@ -53,68 +53,77 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
         }
     }, [open, initialPlanId, plans]);
 
+    const runProvisioningAnimation = async (requestFn, orderLabel) => {
+        setError('');
+        setProvisioningPhase('blink');
+        try {
+            const onboardRes = await requestFn();
+            const creds = onboardRes.credentials || {};
+            setResult(creds);
+
+            // Phase 1: Keep blink for 1.5s then move to live database provisioning checklist
+            setTimeout(() => {
+                setProvisioningPhase('progress');
+                setProvisionStepIndex(0);
+                setProvisionProgress(5);
+
+                const stepSequence = [
+                    { step: 1, progress: 18 },
+                    { step: 2, progress: 35 },
+                    { step: 3, progress: 52 },
+                    { step: 4, progress: 68 },
+                    { step: 5, progress: 82 },
+                    { step: 6, progress: 95 },
+                    { step: 7, progress: 100 },
+                ];
+
+                stepSequence.forEach((item, idx) => {
+                    setTimeout(() => {
+                        setProvisionStepIndex(item.step);
+                        setProvisionProgress(item.progress);
+
+                        if (idx === stepSequence.length - 1) {
+                            setTimeout(() => {
+                                setProvisioningPhase('done');
+                                setStep(4);
+
+                                // Auto-launch School Dashboard immediately (same as Shoppy)
+                                setTimeout(() => {
+                                    onClose?.();
+                                    window.location.href = '/school/dashboard';
+                                }, 2500);
+                            }, 600);
+                        }
+                    }, (idx + 1) * 550);
+                });
+            }, 1500);
+        } catch (err) {
+            setProvisioningPhase('idle');
+            if (bypassPayment) setStep(2);
+            setError(err.message || `Provisioning failed (${orderLabel}). Please try again.`);
+        }
+    };
+
     // Auto-verify payment every 2 seconds on Step 3 + listen for popup postMessage
     useEffect(() => {
-        if (step !== 3 || !qrData?.order_id || result || provisioningPhase !== 'idle') return;
+        if (bypassPayment || step !== 3 || !qrData?.order_id || result || provisioningPhase !== 'idle') return;
         let locked = false;
 
         const completeOnboard = async () => {
             if (locked) return;
             locked = true;
-            setError('');
-            setProvisioningPhase('blink');
-            try {
-                const onboardRes = await apiRequest('/api/public/onboard/verify-qr', {
+            await runProvisioningAnimation(
+                () => apiRequest('/api/public/onboard/verify-qr', {
                     method: 'POST',
                     body: JSON.stringify({
                         order_id: qrData.order_id,
                         school_data: form,
                     }),
-                });
-                const creds = onboardRes.credentials || {};
-                setResult(creds);
-
-                // Phase 1: Keep blink for 1.5s then move to live database provisioning checklist
-                setTimeout(() => {
-                    setProvisioningPhase('progress');
-                    setProvisionStepIndex(0);
-                    setProvisionProgress(5);
-
-                    const stepSequence = [
-                        { step: 1, progress: 18 },
-                        { step: 2, progress: 35 },
-                        { step: 3, progress: 52 },
-                        { step: 4, progress: 68 },
-                        { step: 5, progress: 82 },
-                        { step: 6, progress: 95 },
-                        { step: 7, progress: 100 },
-                    ];
-
-                    stepSequence.forEach((item, idx) => {
-                        setTimeout(() => {
-                            setProvisionStepIndex(item.step);
-                            setProvisionProgress(item.progress);
-
-                            if (idx === stepSequence.length - 1) {
-                                setTimeout(() => {
-                                    setProvisioningPhase('done');
-                                    setStep(4);
-
-                                    // Auto-launch School Dashboard immediately (same as Shoppy)
-                                    setTimeout(() => {
-                                        onClose?.();
-                                        window.location.href = '/school/dashboard';
-                                    }, 2500);
-                                }, 600);
-                            }
-                        }, (idx + 1) * 550);
-                    });
-                }, 1500);
-            } catch (err) {
+                }),
+                qrData.order_id
+            ).catch(() => {
                 locked = false;
-                setProvisioningPhase('idle');
-                setError(err.message || 'Verification failed. Please try again.');
-            }
+            });
         };
 
         const handleMessage = (event) => {
@@ -169,6 +178,19 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
 
     const handleInitiateQr = async (e) => {
         e.preventDefault();
+        if (bypassPayment) {
+            const testOrderId = 'DIRECT_' + Date.now();
+            setQrData({ order_id: testOrderId });
+            setStep(3);
+            await runProvisioningAnimation(
+                () => apiRequest('/api/public/onboard-school', {
+                    method: 'POST',
+                    body: JSON.stringify(form),
+                }),
+                testOrderId
+            );
+            return;
+        }
         setSubmitting(true);
         setError('');
         const popup = openEnexaBlankPopup();
@@ -361,7 +383,11 @@ export default function SchoolSignupModal({ open, onClose, plans = [], initialPl
                                     Back
                                 </button>
                                 <button type="submit" disabled={submitting} className="btn d-inline-flex align-items-center gap-2" style={gradientBtn}>
-                                    <span>{submitting ? 'Opening Payment...' : 'Proceed to Payment'}</span>
+                                    <span>
+                                        {bypassPayment
+                                            ? (submitting ? 'Provisioning...' : 'Create School Now (No Payment)')
+                                            : (submitting ? 'Opening Payment...' : 'Proceed to Payment')}
+                                    </span>
                                     <ArrowRight size={15} />
                                 </button>
                             </div>

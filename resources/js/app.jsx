@@ -16,6 +16,7 @@ import PartnerDashboard from './pages/PartnerDashboard';
 import SchoolLogin from './pages/SchoolLogin';
 import SchoolDashboard from './pages/SchoolDashboard';
 import SchoolPublicWebsite from './pages/public/SchoolPublicWebsite';
+import TestOnboardPage from './pages/public/TestOnboardPage';
 
 const KNOWN_ERP_SECTIONS = new Set([
     'dashboard', 'admin-access', 'front-office', 'academics', 'students',
@@ -63,6 +64,7 @@ function App() {
                         <Route path="/blog" element={<BlogPage />} />
                         <Route path="/blog/:slug" element={<BlogDetailPage />} />
                         <Route path="/contact" element={<ContactPage />} />
+                        <Route path="/test-onboard" element={<TestOnboardPage />} />
                     </>
                 )}
 
