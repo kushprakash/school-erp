@@ -5,7 +5,6 @@ import {
     Building2,
     Lock,
     ArrowRight,
-    ArrowLeft,
     CheckCircle2,
     UserCheck,
     Eye,
@@ -176,13 +175,6 @@ export default function SchoolLogin() {
         } finally {
             setLoading(false);
         }
-    };
-
-    const handleChangeSchool = () => {
-        setStep(1);
-        setVerifiedSchool(null);
-        setError('');
-        setPassword('');
     };
 
     const activeSchool = verifiedSchool || previewSchool;
@@ -399,13 +391,6 @@ export default function SchoolLogin() {
                                     <div className="form-text small text-muted mt-2">
                                         School Code dalte hi aapke school ka logo aur naam upar load ho jayega.
                                     </div>
-                                    {loginMode !== 'staff' && (
-                                        <div className="form-text small text-muted mt-1">
-                                            {loginMode === 'parent'
-                                                ? 'Tip: Use your portal password, registered mobile, or child DOB (YYYY-MM-DD).'
-                                                : 'Tip: Use your portal password or your Date of Birth (YYYY-MM-DD).'}
-                                        </div>
-                                    )}
                                 </div>
 
                                 <button
@@ -428,13 +413,6 @@ export default function SchoolLogin() {
                                     <span className="small text-muted fw-medium">
                                         Select Portal &amp; Sign In
                                     </span>
-                                    <button
-                                        type="button"
-                                        onClick={handleChangeSchool}
-                                        className="btn btn-sm btn-link text-decoration-none p-0 d-inline-flex align-items-center gap-1 text-secondary fw-semibold"
-                                    >
-                                        <ArrowLeft size={13} /> Change School
-                                    </button>
                                 </div>
 
                                 {/* Role Switcher: Staff / Parent / Student */}
