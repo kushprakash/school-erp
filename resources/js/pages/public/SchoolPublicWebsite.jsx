@@ -219,6 +219,10 @@ export default function SchoolPublicWebsite({ schoolCode: propCode, initialPage 
                 title: `Latest News & Notices — ${schoolName}`,
                 desc: `Stay updated with latest news, announcements, and events from ${schoolName}${addr}.`,
             },
+            admissions: {
+                title: `Admission Enquiry — ${schoolName}`,
+                desc: `Submit your Admission Enquiry online for ${schoolName}${addr}.`,
+            },
             contact: {
                 title: `Contact & Admission Enquiry — ${schoolName}`,
                 desc: `Contact ${schoolName}${addr}. Call ${school.phone || ''} or submit an online admission enquiry for ${school.session_name || 'upcoming session'}.`,

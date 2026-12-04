@@ -236,21 +236,17 @@ export default function ThemeTwoSubPages({
     const [activeStory, setActiveStory] = useState(null);
     const [lightboxItem, setLightboxItem] = useState(null);
 
-    // Admission enquiry form state
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    // Admission enquiry form state (Matches ERP Front Office Enquiries)
     const [admForm, setAdmForm] = useState({
-        student_name: '',
-        dob: '',
-        class_id: '',
-        current_school: '',
-        parent_name: '',
-        city: '',
+        name: '',
         phone: '',
         email: '',
-        preferred_contact: 'Phone call',
-        transport: 'Not sure yet',
-        visit_date: '',
-        source: 'Google search',
-        notes: '',
+        class_id: '',
+        enquiry_date: todayStr,
+        next_follow_up_date: '',
+        address: '',
     });
     const [admSubmitting, setAdmSubmitting] = useState(false);
     const [admStatus, setAdmStatus] = useState(null);
@@ -272,20 +268,13 @@ export default function ThemeTwoSubPages({
         setAdmStatus(null);
         try {
             const payload = {
-                name: admForm.student_name || admForm.parent_name,
+                name: admForm.name,
                 phone: admForm.phone,
-                email: admForm.email,
-                class_id: admForm.class_id,
-                address: [
-                    admForm.city ? `City: ${admForm.city}` : '',
-                    admForm.parent_name ? `Parent: ${admForm.parent_name}` : '',
-                    admForm.preferred_contact ? `Contact: ${admForm.preferred_contact}` : '',
-                    admForm.transport ? `Transport: ${admForm.transport}` : '',
-                    admForm.visit_date ? `Visit: ${admForm.visit_date}` : '',
-                    admForm.notes || '',
-                ]
-                    .filter(Boolean)
-                    .join(' | '),
+                email: admForm.email || null,
+                class_id: admForm.class_id || null,
+                enquiry_date: admForm.enquiry_date || todayStr,
+                next_follow_up_date: admForm.next_follow_up_date || null,
+                address: admForm.address || null,
             };
             const res = await apiRequest(`/api/school/public-site/${school.school_code}/enquiry`, {
                 method: 'POST',
@@ -293,19 +282,13 @@ export default function ThemeTwoSubPages({
             });
             setAdmStatus({ type: 'success', text: res.message || 'Admission enquiry submitted successfully!' });
             setAdmForm({
-                student_name: '',
-                dob: '',
-                class_id: '',
-                current_school: '',
-                parent_name: '',
-                city: '',
+                name: '',
                 phone: '',
                 email: '',
-                preferred_contact: 'Phone call',
-                transport: 'Not sure yet',
-                visit_date: '',
-                source: 'Google search',
-                notes: '',
+                class_id: '',
+                enquiry_date: todayStr,
+                next_follow_up_date: '',
+                address: '',
             });
         } catch (err) {
             setAdmStatus({ type: 'danger', text: err.message || 'Unable to submit enquiry right now.' });
@@ -1138,10 +1121,10 @@ export default function ThemeTwoSubPages({
             {/* 4. ADMISSIONS PAGE */}
             {activePage === 'admissions' && (
                 <>
-                    <BreadcrumbBar label="Admissions" goPage={goPage} />
+                    <BreadcrumbBar label="Admission Enquiry" goPage={goPage} />
                     <InnerHero
                         eyebrow={`ADMISSIONS ${school.session_name}`}
-                        title="A clear first step towards a brighter learning journey."
+                        title="Admission Enquiry"
                         summary="Tell us a little about your child and our admissions team will guide you through availability, a campus visit, documents, and the next steps."
                         serif={serif}
                     />
@@ -1356,102 +1339,20 @@ export default function ThemeTwoSubPages({
                                         <div className="row g-3">
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Student name *
+                                                    APPLICANT NAME *
                                                 </label>
                                                 <input
                                                     type="text"
                                                     className="form-control"
                                                     style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.student_name}
-                                                    onChange={(e) => setAdmForm({ ...admForm, student_name: e.target.value })}
+                                                    value={admForm.name}
+                                                    onChange={(e) => setAdmForm({ ...admForm, name: e.target.value })}
                                                     required
                                                 />
                                             </div>
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Date of birth
-                                                </label>
-                                                <input
-                                                    type="date"
-                                                    className="form-control"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.dob}
-                                                    onChange={(e) => setAdmForm({ ...admForm, dob: e.target.value })}
-                                                />
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Grade applying for *
-                                                </label>
-                                                <select
-                                                    className="form-select"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.class_id}
-                                                    onChange={(e) => setAdmForm({ ...admForm, class_id: e.target.value })}
-                                                    required
-                                                >
-                                                    <option value="">Select grade</option>
-                                                    {(classes.length > 0 ? classes : [
-                                                        { id: 'Nursery', name: 'Nursery' },
-                                                        { id: 'LKG', name: 'LKG' },
-                                                        { id: 'UKG', name: 'UKG' },
-                                                        { id: 'Grade I', name: 'Grade I' },
-                                                        { id: 'Grade II', name: 'Grade II' },
-                                                        { id: 'Grade III', name: 'Grade III' },
-                                                        { id: 'Grade IV', name: 'Grade IV' },
-                                                        { id: 'Grade V', name: 'Grade V' },
-                                                        { id: 'Grade VI', name: 'Grade VI' },
-                                                        { id: 'Grade VII', name: 'Grade VII' },
-                                                        { id: 'Grade VIII', name: 'Grade VIII' },
-                                                        { id: 'Grade IX', name: 'Grade IX' },
-                                                        { id: 'Grade X', name: 'Grade X' },
-                                                        { id: 'Grade XI', name: 'Grade XI' },
-                                                        { id: 'Grade XII', name: 'Grade XII' },
-                                                    ]).map((c) => (
-                                                        <option key={c.id} value={c.id}>{c.name}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Current school
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.current_school}
-                                                    onChange={(e) => setAdmForm({ ...admForm, current_school: e.target.value })}
-                                                />
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Parent / guardian name *
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.parent_name}
-                                                    onChange={(e) => setAdmForm({ ...admForm, parent_name: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Town / city
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.city}
-                                                    onChange={(e) => setAdmForm({ ...admForm, city: e.target.value })}
-                                                />
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Mobile number *
+                                                    PHONE NUMBER *
                                                 </label>
                                                 <input
                                                     type="tel"
@@ -1464,7 +1365,7 @@ export default function ThemeTwoSubPages({
                                             </div>
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Email address
+                                                    EMAIL
                                                 </label>
                                                 <input
                                                     type="email"
@@ -1476,74 +1377,55 @@ export default function ThemeTwoSubPages({
                                             </div>
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Preferred contact *
+                                                    ENQUIRING FOR CLASS
                                                 </label>
                                                 <select
                                                     className="form-select"
                                                     style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.preferred_contact}
-                                                    onChange={(e) => setAdmForm({ ...admForm, preferred_contact: e.target.value })}
+                                                    value={admForm.class_id}
+                                                    onChange={(e) => setAdmForm({ ...admForm, class_id: e.target.value })}
                                                 >
-                                                    <option>Phone call</option>
-                                                    <option>WhatsApp</option>
-                                                    <option>Email</option>
+                                                    <option value="">-- Select --</option>
+                                                    {classes.map((c) => (
+                                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                                    ))}
                                                 </select>
                                             </div>
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    School transport
-                                                </label>
-                                                <select
-                                                    className="form-select"
-                                                    style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.transport}
-                                                    onChange={(e) => setAdmForm({ ...admForm, transport: e.target.value })}
-                                                >
-                                                    <option>Not sure yet</option>
-                                                    <option>Yes, please share availability</option>
-                                                    <option>Not required</option>
-                                                </select>
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Preferred campus visit
+                                                    ENQUIRY DATE *
                                                 </label>
                                                 <input
                                                     type="date"
                                                     className="form-control"
                                                     style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.visit_date}
-                                                    onChange={(e) => setAdmForm({ ...admForm, visit_date: e.target.value })}
+                                                    value={admForm.enquiry_date}
+                                                    onChange={(e) => setAdmForm({ ...admForm, enquiry_date: e.target.value })}
+                                                    required
                                                 />
                                             </div>
                                             <div className="col-md-6">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    How did you hear about us?
+                                                    NEXT FOLLOW UP DATE
                                                 </label>
-                                                <select
-                                                    className="form-select"
+                                                <input
+                                                    type="date"
+                                                    className="form-control"
                                                     style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.source}
-                                                    onChange={(e) => setAdmForm({ ...admForm, source: e.target.value })}
-                                                >
-                                                    <option>Google search</option>
-                                                    <option>Social media</option>
-                                                    <option>Friend or family</option>
-                                                    <option>Outdoor advertising</option>
-                                                    <option>School event</option>
-                                                    <option>Other</option>
-                                                </select>
+                                                    value={admForm.next_follow_up_date}
+                                                    onChange={(e) => setAdmForm({ ...admForm, next_follow_up_date: e.target.value })}
+                                                />
                                             </div>
                                             <div className="col-12">
                                                 <label className="form-label text-uppercase fw-bold" style={{ fontSize: '11px', color: '#4E4841', letterSpacing: '0.06em' }}>
-                                                    Anything we should know?
+                                                    ADDRESS
                                                 </label>
                                                 <textarea
                                                     rows={3}
                                                     className="form-control"
                                                     style={{ borderRadius: 12, border: '1px solid #CFC5B7', padding: '11px 13px' }}
-                                                    value={admForm.notes}
-                                                    onChange={(e) => setAdmForm({ ...admForm, notes: e.target.value })}
+                                                    value={admForm.address}
+                                                    onChange={(e) => setAdmForm({ ...admForm, address: e.target.value })}
                                                 />
                                             </div>
                                         </div>

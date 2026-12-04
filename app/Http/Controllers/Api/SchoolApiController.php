@@ -691,6 +691,8 @@ class SchoolApiController extends Controller
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string|max:500',
             'class_id' => 'nullable|integer',
+            'enquiry_date' => 'nullable|date',
+            'next_follow_up_date' => 'nullable|date',
         ]);
 
         $branchId = Branch::first()->id ?? 1;
@@ -704,7 +706,8 @@ class SchoolApiController extends Controller
             'email' => $data['email'] ?? null,
             'address' => $data['address'] ?? null,
             'class_id' => !empty($data['class_id']) ? (int) $data['class_id'] : null,
-            'enquiry_date' => date('Y-m-d'),
+            'enquiry_date' => $data['enquiry_date'] ?? date('Y-m-d'),
+            'next_follow_up_date' => $data['next_follow_up_date'] ?? null,
             'source' => 'Website',
             'status' => 'new',
         ]);
