@@ -883,6 +883,8 @@ CREATE TABLE `fee_structures` (
   `fee_group_id` bigint(20) unsigned NOT NULL,
   `name` varchar(255) NOT NULL,
   `total_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `applicable_months` json DEFAULT NULL,
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,

@@ -145,6 +145,11 @@ class FeeApiController extends Controller
             }
             $data['total_amount'] = $amount;
             if ($request->has('applicable_months')) {
+                try {
+                    if (!\Illuminate\Support\Facades\Schema::connection('tenant')->hasColumn('fee_structures', 'applicable_months')) {
+                        \Illuminate\Support\Facades\DB::connection('tenant')->statement('ALTER TABLE `fee_structures` ADD COLUMN `applicable_months` JSON NULL AFTER `total_amount`');
+                    }
+                } catch (\Throwable $ignored) {}
                 $data['applicable_months'] = array_values(array_unique(array_map('intval', (array) $request->input('applicable_months', []))));
             }
             $item = $model::create($data);
@@ -227,6 +232,11 @@ class FeeApiController extends Controller
             }
             $data['total_amount'] = $amount;
             if ($request->has('applicable_months')) {
+                try {
+                    if (!\Illuminate\Support\Facades\Schema::connection('tenant')->hasColumn('fee_structures', 'applicable_months')) {
+                        \Illuminate\Support\Facades\DB::connection('tenant')->statement('ALTER TABLE `fee_structures` ADD COLUMN `applicable_months` JSON NULL AFTER `total_amount`');
+                    }
+                } catch (\Throwable $ignored) {}
                 $data['applicable_months'] = array_values(array_unique(array_map('intval', (array) $request->input('applicable_months', []))));
             }
             $item->update($data);
