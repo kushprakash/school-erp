@@ -54,7 +54,7 @@ export default function PricingPlanCards({ plans = [], onSelectPlan }) {
     }
 
     return (
-        <div className="row g-4">
+        <div className="row g-3 g-xl-4">
             {plans.map((plan, idx) => {
                 const theme = RIBBON_THEMES[idx % RIBBON_THEMES.length];
                 const ribbonLabel = extractRibbonLabel(plan, idx);
@@ -62,9 +62,9 @@ export default function PricingPlanCards({ plans = [], onSelectPlan }) {
                 const isPopular = plan.min_students === 251 || plan.min_students === 751;
 
                 return (
-                    <div className="col-12 col-md-6 col-lg-4" key={plan.id}>
+                    <div className="col-12 col-md-6 col-lg-3" key={plan.id}>
                         <div
-                            className="bg-white rounded-4 p-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden transition-all"
+                            className="bg-white rounded-4 p-3 p-xl-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden transition-all"
                             style={{
                                 border: isPopular ? `2px solid ${theme.accent}` : '1px solid #e2e8f0',
                                 boxShadow: isPopular
