@@ -437,3 +437,57 @@ Route::prefix('portal')->group(function () {
     Route::get('/receipt/{collectionId}', [\App\Http\Controllers\Api\School\PortalApiController::class, 'receipt']);
     Route::get('/report-card/{examId}', [\App\Http\Controllers\Api\School\PortalApiController::class, 'reportCard']);
 });
+
+// Unified Mobile App APIs (Parent, Student & Class Teacher)
+Route::prefix('mobile')->group(function () {
+    Route::prefix('auth')->group(function () {
+        Route::post('/login', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'login']);
+        Route::post('/refresh', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'refresh']);
+        Route::get('/me', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'me']);
+        Route::post('/logout', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'logout']);
+        Route::post('/forgot-password', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'forgotPassword']);
+        Route::post('/reset-password', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'resetPassword']);
+        Route::post('/change-password', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'changePassword']);
+    });
+
+    Route::get('/profile', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'profile']);
+    Route::post('/profile', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'updateProfile']);
+
+    Route::post('/device-token', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'registerDeviceToken']);
+    Route::delete('/device-token', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'removeDeviceToken']);
+    Route::get('/notifications', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'notifications']);
+    Route::post('/notifications/read', [\App\Http\Controllers\Api\Mobile\MobileAuthController::class, 'markNotificationsRead']);
+
+    Route::prefix('teacher')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'dashboard']);
+        Route::get('/students', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'students']);
+        Route::get('/students/{studentId}', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'studentDetail'])->whereNumber('studentId');
+        Route::post('/students/{studentId}/remarks', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'addStudentRemark'])->whereNumber('studentId');
+
+        Route::get('/attendance', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'attendance']);
+        Route::post('/attendance', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'storeAttendance']);
+        Route::get('/leaves', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'leaves']);
+        Route::post('/leaves/{id}/review', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'reviewLeave'])->whereNumber('id');
+
+        Route::get('/homeworks', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'homeworks']);
+        Route::post('/homeworks', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'storeHomework']);
+        Route::put('/homeworks/{id}', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'updateHomework'])->whereNumber('id');
+        Route::delete('/homeworks/{id}', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'destroyHomework'])->whereNumber('id');
+        Route::get('/homeworks/{id}/submissions', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'homeworkSubmissions'])->whereNumber('id');
+        Route::post('/submissions/{submissionId}/review', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'reviewSubmission'])->whereNumber('submissionId');
+
+        Route::get('/exams', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'exams']);
+        Route::get('/marks', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'marks']);
+        Route::post('/marks', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'storeMarks']);
+        Route::get('/analytics', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'analytics']);
+
+        Route::get('/communication', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'communication']);
+        Route::post('/notices', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'storeNotice']);
+        Route::post('/messages', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'sendMessage']);
+        Route::post('/meetings', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'storeMeeting']);
+        Route::post('/queries/{id}/reply', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'replyQuery'])->whereNumber('id');
+
+        Route::get('/birthdays', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'birthdays']);
+        Route::post('/birthdays/wish', [\App\Http\Controllers\Api\Mobile\TeacherMobileApiController::class, 'sendBirthdayWish']);
+    });
+});

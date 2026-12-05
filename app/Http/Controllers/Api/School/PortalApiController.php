@@ -61,8 +61,8 @@ class PortalApiController extends Controller
     {
         $bearer = $request->bearerToken() ?: $request->header('X-Portal-Token');
         if ($bearer) {
-            $cached = Cache::get("portal_token_{$bearer}");
-            if (is_array($cached) && !empty($cached['school_code'])) {
+            $cached = Cache::get("portal_token_{$bearer}") ?: Cache::get("mobile_token_{$bearer}");
+            if (is_array($cached) && !empty($cached['school_code']) && in_array($cached['role'] ?? '', ['parent', 'student'], true)) {
                 $this->connectSchoolByCode($cached['school_code']);
                 return $cached;
             }
@@ -1620,8 +1620,66 @@ class PortalApiController extends Controller
             ->take(20)
             ->get(['id', 'complaint_type', 'description', 'action_taken', 'status', 'date', 'created_at']);
 
+        $classId = $student->currentAcademic?->class_id;
+        $sectionId = $student->currentAcademic?->section_id;
+
+        \App\Models\ClassNotice::ensureTableExists();
+        $classNotices = $classId
+            ? \App\Models\ClassNotice::where('branch_id', $student->branch_id ?: 1)
+                ->where('class_id', $classId)
+                ->when($sectionId, fn ($q) => $q->where(fn ($s) => $s->whereNull('section_id')->orWhere('section_id', $sectionId)))
+                ->latest('id')
+                ->take(15)
+                ->get()
+                ->map(fn ($cn) => [
+                    'id' => $cn->id,
+                    'title' => $cn->title,
+                    'description' => $cn->description,
+                    'teacher_name' => $cn->teacher_name,
+                    'created_at' => $cn->created_at?->setTimezone($tz)?->format('d M Y'),
+                ])
+            : collect();
+
+        \App\Models\ParentTeacherMeeting::ensureTableExists();
+        $meetings = $classId
+            ? \App\Models\ParentTeacherMeeting::where('branch_id', $student->branch_id ?: 1)
+                ->where('class_id', $classId)
+                ->when($sectionId, fn ($q) => $q->where(fn ($s) => $s->whereNull('section_id')->orWhere('section_id', $sectionId)))
+                ->where(fn ($q) => $q->whereNull('student_id')->orWhere('student_id', $student->id))
+                ->orderByDesc('meeting_date')
+                ->take(15)
+                ->get()
+                ->map(fn ($m) => [
+                    'id' => $m->id,
+                    'title' => $m->title,
+                    'teacher_name' => $m->teacher_name,
+                    'meeting_date' => $m->meeting_date?->format('Y-m-d'),
+                    'start_time' => $m->start_time,
+                    'end_time' => $m->end_time,
+                    'location' => $m->location,
+                    'notes' => $m->notes,
+                    'status' => $m->status,
+                ])
+            : collect();
+
+        \App\Models\StudentRemark::ensureTableExists();
+        $teacherRemarks = \App\Models\StudentRemark::where('student_id', $student->id)
+            ->latest('id')
+            ->take(15)
+            ->get()
+            ->map(fn ($r) => [
+                'id' => $r->id,
+                'category' => $r->category,
+                'remark' => $r->remark,
+                'teacher_name' => $r->teacher_name,
+                'created_at' => $r->created_at?->setTimezone($tz)?->format('d M Y'),
+            ]);
+
         return [
             'notices' => $notices,
+            'class_notices' => $classNotices,
+            'meetings' => $meetings,
+            'teacher_remarks' => $teacherRemarks,
             'events' => $events,
             'class_teacher' => $classTeacher,
             'school_contact' => [
