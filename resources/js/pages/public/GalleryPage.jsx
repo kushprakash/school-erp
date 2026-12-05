@@ -25,7 +25,7 @@ export default function GalleryPage() {
                     <h1 className="fw-bold mt-2 mb-2" style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(28px, 3.6vw, 42px)', color: '#1e293b' }}>
                         Onboarded Schools &amp; Campus Showcase
                     </h1>
-                    <p className="text-secondary mb-0">Explore schools running live on SchoolWala Cloud ERP across India</p>
+                    <p className="text-secondary mb-0">Explore schools running live on Enexa Cloud ERP across India</p>
                 </div>
             </section>
 

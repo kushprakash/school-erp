@@ -83,7 +83,7 @@
 
             <!-- Modern Compact Footer -->
             <footer class="py-3 px-4 bg-white border-top text-center text-muted small mt-auto sticky-bottom" style="z-index: 999;">
-                <div>&copy; {{ date('Y') }} {{ $current_school->school_name ?? 'SchoolWala ERP' }}. All rights reserved.</div>
+                <div>&copy; {{ date('Y') }} {{ $current_school->school_name ?? 'Enexa ERP' }}. All rights reserved.</div>
             </footer>
         </div>
     </div>

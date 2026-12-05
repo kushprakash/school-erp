@@ -251,7 +251,7 @@ export default function SchoolDashboard() {
     return (
         <div className={`app-wrapper ${collapsed ? 'sidebar-collapsed-active' : ''}`}>
             <ErpSidebar
-                brandTitle={school?.school_name || 'SchoolWala ERP'}
+                brandTitle={school?.school_name || 'Enexa ERP'}
                 brandSub={`ID: ${school?.school_code || 'SCHOOL'}`}
                 brandIcon={GraduationCap}
                 sections={sections}

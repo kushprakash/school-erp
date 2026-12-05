@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SchoolWala.com | Super Admin Master Panel</title>
+    <title>Enexa ERP | Super Admin Master Panel</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons (Local) -->
@@ -23,7 +23,7 @@
                     <i class="bi bi-hdd-network-fill"></i>
                 </div>
                 <div class="sidebar-brand-meta">
-                    <div class="sidebar-brand-title">SchoolWala</div>
+                    <div class="sidebar-brand-title">Enexa ERP</div>
                     <div class="sidebar-brand-sub">ID: SAAS-MASTER</div>
                 </div>
             </div>
@@ -131,7 +131,7 @@
                         <i class="bi bi-layout-sidebar fs-5"></i>
                     </button>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold text-dark" style="font-size: 14px;">SchoolWala Master</span>
+                        <span class="fw-bold text-dark" style="font-size: 14px;">Enexa ERP Master</span>
                         <span class="erp-pill-id d-none d-md-inline-block">SAAS-CORE</span>
                         <span class="erp-pill-db d-none d-lg-inline-flex">Master DB: Connected</span>
                     </div>
@@ -193,7 +193,7 @@
             </div>
 
             <footer class="py-3 px-4 bg-white border-top text-center text-muted small mt-auto">
-                <div>&copy; {{ date('Y') }} SchoolWala SaaS Master Portal. All rights reserved.</div>
+                <div>&copy; {{ date('Y') }} Enexa ERP SaaS Master Portal. All rights reserved.</div>
             </footer>
         </div>
     </div>

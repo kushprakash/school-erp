@@ -9,7 +9,7 @@
             @endif
         </div>
         <div class="sidebar-brand-meta">
-            <div class="sidebar-brand-title">{{ $current_school->school_name ?? 'SchoolWala ERP' }}</div>
+            <div class="sidebar-brand-title">{{ $current_school->school_name ?? 'Enexa ERP' }}</div>
             <div class="sidebar-brand-sub">ID: {{ $current_school->school_code ?? 'ERP-PORTAL' }}</div>
         </div>
     </div>

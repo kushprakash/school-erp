@@ -81,7 +81,7 @@ export default function PublicLayout({ children, siteData: externalSiteData }) {
     }, [location.pathname]);
 
     const settings = siteData?.settings || {};
-    const siteName = settings.site_name || 'SchoolWala ERP';
+    const siteName = settings.site_name || 'Enexa ERP';
 
     useEffect(() => {
         if (settings.meta_title) document.title = settings.meta_title;
@@ -269,7 +269,7 @@ export default function PublicLayout({ children, siteData: externalSiteData }) {
                     </div>
 
                     <div className="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" style={{ fontSize: '12px', color: '#94a3b8' }}>
-                        <div>{settings.copyright_text || '© 2026 SchoolWala ERP. All rights reserved.'}</div>
+                        <div>{settings.copyright_text || '© 2026 Enexa ERP. All rights reserved.'}</div>
                         <div>Privacy Policy &bull; Terms of Service &bull; Refund Policy</div>
                     </div>
                 </div>

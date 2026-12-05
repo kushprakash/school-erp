@@ -68,7 +68,7 @@ class PublicOnboardingController extends Controller
         $vpa = config('services.paytm.upi', 'paytm.s1lcife@pty');
         $mid = config('services.paytm.key', 'oMLHAD02125387471881');
         $paytmSign = config('services.paytm.salt', '');
-        $merchantName = 'SchoolWala ERP';
+        $merchantName = 'Enexa ERP';
 
         $amount = (float) $plan->price;
         $formattedAmount = number_format($amount, 2, '.', '');

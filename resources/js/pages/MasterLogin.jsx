@@ -57,7 +57,7 @@ export default function MasterLogin() {
                     </div>
                     <div>
                         <h5 className="fw-bold text-dark mb-0">
-                            {tab === 'admin' ? 'SchoolWala Master' : 'Channel Partner Portal'}
+                            {tab === 'admin' ? 'Enexa ERP Master' : 'Channel Partner Portal'}
                         </h5>
                         <div className="text-muted" style={{ fontSize: '12px' }}>
                             {tab === 'admin' ? 'SaaS Super Admin Console' : 'Partner Commission & Passbook'}

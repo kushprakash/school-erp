@@ -13,7 +13,7 @@ export default function ContactPage() {
                         <div className="container-fluid px-3 px-md-4 px-xl-5 py-3 text-center" style={WIDE_CONTAINER}>
                             <span className="erp-pill-id">CONTACT &amp; LOCATION</span>
                             <h1 className="fw-bold mt-2 mb-2" style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(28px, 3.6vw, 42px)', color: '#1e293b' }}>
-                                Get in Touch with {settings.site_name || 'SchoolWala ERP'}
+                                Get in Touch with {settings.site_name || 'Enexa ERP'}
                             </h1>
                             <p className="text-secondary mb-0">Reach out for live school demos, custom integrations, or onboarding support</p>
                         </div>
@@ -24,7 +24,7 @@ export default function ContactPage() {
                             <div className="row g-4">
                                 <div className="col-lg-5 d-flex flex-column gap-3">
                                     <div className="erp-kpi-card">
-                                        <h5 className="fw-bold text-dark mb-3">{settings.company_name || 'SchoolWala ERP'}</h5>
+                                        <h5 className="fw-bold text-dark mb-3">{settings.company_name || 'Enexa ERP'}</h5>
                                         <div className="d-flex flex-column gap-3 small text-secondary">
                                             <div className="d-flex gap-2"><MapPin size={16} className="text-info flex-shrink-0 mt-1" /> <span>{settings.contact_address}</span></div>
                                             <div className="d-flex gap-2"><Phone size={16} className="text-info flex-shrink-0" /> <span>{settings.contact_phone}</span></div>

@@ -140,9 +140,9 @@ class MasterApiController extends Controller
         $promo = Promotion::create([
             'school_name' => $validated['school_name'],
             'school_code' => $validated['school_code'] ?? null,
-            'tagline' => $validated['tagline'] ?? 'Onboarded on SchoolWala ERP',
+            'tagline' => $validated['tagline'] ?? 'Onboarded on Enexa ERP',
             'image_url' => $imageUrl,
-            'caption' => $validated['caption'] ?? 'Digital Campus Powered by SchoolWala Cloud ERP.',
+            'caption' => $validated['caption'] ?? 'Digital Campus Powered by Enexa Cloud ERP.',
             'status' => $validated['status'] ?? 'active',
         ]);
 
@@ -636,7 +636,7 @@ class MasterApiController extends Controller
                 'school_code' => $school->school_code,
                 'tagline' => 'Newly Onboarded • ' . ($plan->name ?? 'Cloud ERP'),
                 'image_url' => '/images/hero-school-erp-3d.jpg',
-                'caption' => "{$school->school_name} is now live on SchoolWala Cloud ERP.",
+                'caption' => "{$school->school_name} is now live on Enexa Cloud ERP.",
                 'status' => 'active',
             ]);
 

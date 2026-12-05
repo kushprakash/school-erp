@@ -449,7 +449,7 @@ export default function MasterDashboard() {
     return (
         <div className={`app-wrapper ${collapsed ? 'sidebar-collapsed-active' : ''}`}>
             <ErpSidebar
-                brandTitle="SchoolWala"
+                brandTitle="Enexa ERP"
                 brandSub="ID: SAAS-MASTER"
                 brandIcon={Server}
                 sections={MASTER_SECTIONS}
@@ -462,7 +462,7 @@ export default function MasterDashboard() {
 
             <div className="main-wrapper">
                 <ErpTopbar
-                    title="SchoolWala Master"
+                    title="Enexa ERP Master"
                     codePill="SAAS-CORE"
                     dbPill="Master DB: Connected"
                     ctaLabel="Register School"
@@ -768,7 +768,7 @@ export default function MasterDashboard() {
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label text-muted small fw-bold">UPI MERCHANT NAME</label>
-                                        <input type="text" className="form-control" value={siteSettings.upi_merchant_name || ''} onChange={(e) => setSiteSettings({ ...siteSettings, upi_merchant_name: e.target.value })} placeholder="e.g. SchoolWala ERP" />
+                                        <input type="text" className="form-control" value={siteSettings.upi_merchant_name || ''} onChange={(e) => setSiteSettings({ ...siteSettings, upi_merchant_name: e.target.value })} placeholder="e.g. Enexa ERP" />
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label text-muted small fw-bold">CIN NUMBER</label>
@@ -798,7 +798,7 @@ export default function MasterDashboard() {
                             <div>
                                 <div className="d-flex align-items-center gap-2 flex-wrap mb-2">
                                     <span className="badge bg-info-subtle text-info border border-info-subtle" style={{ fontSize: '11px' }}>
-                                        SchoolWala SaaS
+                                        Enexa ERP SaaS
                                     </span>
                                     <span className="badge bg-light text-secondary border" style={{ fontSize: '11px' }}>MASTER-CONTROL</span>
                                 </div>

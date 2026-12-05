@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $initialSite['settings']['meta_title'] ?? 'SchoolWala ERP' }}</title>
+    <title>{{ $initialSite['settings']['meta_title'] ?? 'Enexa ERP — Complete Cloud School ERP Software' }}</title>
     <meta name="description" content="{{ $initialSite['settings']['meta_description'] ?? '' }}">
     <meta name="keywords" content="{{ $initialSite['settings']['meta_keywords'] ?? '' }}">
     @if(!empty($initialSite['settings']['favicon_url']))
